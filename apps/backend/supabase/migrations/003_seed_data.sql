@@ -1,6 +1,27 @@
 -- HackMate seed data (Dev 2 backend)
 -- Demo fixture data only; clearly non-production. Mirrors MockData in the
 -- Flutter client so Dev 1 can wire real data against it.
+--
+-- Creates auth.users first so all foreign-key references (teams.created_by,
+-- profiles.id, task assignees/reviewers, etc.) resolve correctly.
+
+-- Demo auth users (email-confirmed, no email verification flow needed)
+insert into auth.users (id, email, encrypted_password, email_confirmed_at,
+  created_at, updated_at, raw_app_meta_data, raw_user_meta_data, role)
+values
+  ('3e55396a-d826-4d66-a3b5-f005a708f0a4', 'aarav@meridian.demo',
+   crypt('password', gen_salt('bf')), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}', 'authenticated'),
+  ('55cf249a-4a7e-4338-b66e-a749a252fc62', 'priya@meridian.demo',
+   crypt('password', gen_salt('bf')), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}', 'authenticated'),
+  ('d1edbb58-7393-47c7-b839-4da09c1e24e7', 'rohan@meridian.demo',
+   crypt('password', gen_salt('bf')), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}', 'authenticated'),
+  ('20abb487-cac6-40ab-a85e-b1f1f9f85d1e', 'elena@meridian.demo',
+   crypt('password', gen_salt('bf')), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}', '{}', 'authenticated')
+on conflict (id) do nothing;
 
 -- Demo team
 insert into teams (id, name, slug, created_by)
