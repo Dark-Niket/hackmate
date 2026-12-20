@@ -10,6 +10,6 @@ final SupabaseClient supabase = Supabase.instance.client;
 Future<void> initSupabase() async {
   await Supabase.initialize(
     url: AppConfig.supabaseUrl,
-    anonKey: AppConfig.supabaseAnonKey,
+    publishableKey: AppConfig.supabasePublishableKey,
   );
 }

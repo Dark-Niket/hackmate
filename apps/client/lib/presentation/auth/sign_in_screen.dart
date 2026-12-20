@@ -39,7 +39,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     try {
       final email = _emailController.text.trim();
-      final displayName = email.split('@').first;
       await ref.read(authUserProvider.notifier).signInWithGoogle();
       if (mounted) {
         context.go('/');

@@ -368,6 +368,8 @@ class TaskDetailPane extends ConsumerWidget {
               ),
               FilledButton(
                 onPressed: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final messenger = ScaffoldMessenger.of(context);
                   try {
                     final branch = branchController.text.trim();
                     final pr = prController.text.trim();
@@ -378,14 +380,14 @@ class TaskDetailPane extends ConsumerWidget {
                           linkedBranch: branch.isEmpty ? null : branch,
                           pullRequestUrl: pr.isEmpty ? null : pr,
                         );
-                    Navigator.of(dialogContext).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    navigator.pop();
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Text('Task submitted for human review.'),
                       ),
                     );
                   } on StateError catch (error) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(content: Text(error.message)),
                     );
                   }
@@ -441,6 +443,8 @@ class TaskDetailPane extends ConsumerWidget {
               ),
               FilledButton(
                 onPressed: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final messenger = ScaffoldMessenger.of(context);
                   try {
                     await ref.read(tasksProvider.notifier).reviewTask(
                           taskId: task.id,
@@ -449,13 +453,13 @@ class TaskDetailPane extends ConsumerWidget {
                               ? title
                               : commentController.text.trim(),
                         );
-                    Navigator.of(dialogContext).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    navigator.pop();
+                    messenger.showSnackBar(
                       SnackBar(content: Text('Review recorded: $title.')),
                     );
                   } on StateError catch (error) {
-                    Navigator.of(dialogContext).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    navigator.pop();
+                    messenger.showSnackBar(
                       SnackBar(content: Text(error.message)),
                     );
                   }
@@ -514,6 +518,8 @@ class TaskDetailPane extends ConsumerWidget {
               ),
               FilledButton(
                 onPressed: () async {
+                  final navigator = Navigator.of(dialogContext);
+                  final messenger = ScaffoldMessenger.of(context);
                   try {
                     final note = noteController.text.trim();
                     await ref.read(tasksProvider.notifier).acknowledgeHandoff(
@@ -521,14 +527,14 @@ class TaskDetailPane extends ConsumerWidget {
                           status: HandoffAckStatus.acknowledged,
                           note: note.isEmpty ? null : note,
                         );
-                    Navigator.of(dialogContext).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    navigator.pop();
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Text('Handoff acknowledged.'),
                       ),
                     );
                   } on StateError catch (error) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(content: Text(error.message)),
                     );
                   }

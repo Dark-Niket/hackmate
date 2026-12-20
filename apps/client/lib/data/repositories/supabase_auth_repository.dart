@@ -84,10 +84,10 @@ class SupabaseAuthRepository implements AuthRepository {
     }
 
     // No profile exists yet: create one from the Supabase auth user metadata.
-    final displayName = user.userMetadata?['full_name'] ??
+    final displayName = (user.userMetadata?['full_name'] ??
         user.userMetadata?['name'] ??
         user.email?.split('@').first ??
-        'User';
+        'User') as String;
     final email = user.email ?? '';
 
     await supabase.from('profiles').insert({
@@ -113,7 +113,6 @@ class SupabaseAuthRepository implements AuthRepository {
 
     final members = <TeamMember>[];
     for (final m in memberships) {
-      final team = m['teams'] as Map<String, dynamic>?;
       members.add(
         TeamMember(
           id: userId,

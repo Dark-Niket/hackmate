@@ -13,8 +13,8 @@ class AppConfig {
 
   /// Supabase anon (public) key. Safe to embed in the client; RLS enforces
   /// server-side authorization.
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
+  static const String supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: '',
   );
 

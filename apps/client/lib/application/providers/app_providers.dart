@@ -197,7 +197,9 @@ class TasksNotifier extends Notifier<List<HackTask>> {
 
     final data = result as Map<String, dynamic>;
     if (data.containsKey('error')) {
-      throw StateError(data['message'] as String? ?? 'Submit for review failed');
+      throw StateError(
+        data['message'] as String? ?? 'Submit for review failed',
+      );
     }
 
     final updated = task.copyWith(
@@ -252,7 +254,9 @@ class TasksNotifier extends Notifier<List<HackTask>> {
 
     final now = DateTime.now().toUtc();
     final newStatus = TaskStatus.values.firstWhere(
-      (s) => s.name == (data['status'] as String? ?? TaskStateMachine.applyReview(task, decision).name),
+      (s) => s.name ==
+          (data['status'] as String?
+                  ?? TaskStateMachine.applyReview(task, decision).name),
       orElse: () => TaskStateMachine.applyReview(task, decision),
     );
     final review = TaskReview(
