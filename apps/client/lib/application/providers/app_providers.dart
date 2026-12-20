@@ -12,7 +12,7 @@ import '../../domain/services/state_machine.dart';
 // ---------------------------------------------------------------------------
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const SupabaseAuthRepository(),
+  (ref) => SupabaseAuthRepository(),
 );
 
 final hackathonRepositoryProvider = Provider<HackathonRepository>(
@@ -188,16 +188,16 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       );
     }
 
-    final result = await supabase.rpc('submit_task_for_review', params: {
-      'task_id': taskId,
-      if (handoffNotes != null) 'handoff_notes': handoffNotes,
-      if (linkedBranch != null) 'linked_branch': linkedBranch,
-      if (pullRequestUrl != null) 'pull_request_url': pullRequestUrl,
-    });
+    final params = <String, dynamic>{'task_id': taskId};
+    if (handoffNotes != null) params['handoff_notes'] = handoffNotes;
+    if (linkedBranch != null) params['linked_branch'] = linkedBranch;
+    if (pullRequestUrl != null) params['pull_request_url'] = pullRequestUrl;
+
+    final result = await supabase.rpc('submit_task_for_review', params: params);
 
     final data = result as Map<String, dynamic>;
     if (data.containsKey('error')) {
-      throw StateError(data['message'] ?? 'Submit for review failed');
+      throw StateError(data['message'] as String? ?? 'Submit for review failed');
     }
 
     final updated = task.copyWith(
@@ -237,15 +237,17 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       throw StateError('Self-approval is not allowed by default.');
     }
 
-    final result = await supabase.rpc('review_task', params: {
+    final reviewParams = <String, dynamic>{
       'task_id': taskId,
       'decision': decision.name,
-      if (comment.isNotEmpty) 'comment': comment,
-    });
+    };
+    if (comment.isNotEmpty) reviewParams['comment'] = comment;
+
+    final result = await supabase.rpc('review_task', params: reviewParams);
 
     final data = result as Map<String, dynamic>;
     if (data.containsKey('error')) {
-      throw StateError(data['message'] ?? 'Review failed');
+      throw StateError(data['message'] as String? ?? 'Review failed');
     }
 
     final now = DateTime.now().toUtc();
@@ -306,15 +308,19 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       throw StateError('Authentication required to acknowledge handoff.');
     }
 
-    final result = await supabase.rpc('acknowledge_handoff', params: {
+    final ackParams = <String, dynamic>{
       'task_id': taskId,
       'status': status.name,
-      if (note != null && note.isNotEmpty) 'note': note,
-    });
+    };
+    if (note != null && note.isNotEmpty) ackParams['note'] = note;
+
+    final result = await supabase.rpc('acknowledge_handoff', params: ackParams);
 
     final data = result as Map<String, dynamic>;
     if (data.containsKey('error')) {
-      throw StateError(data['message'] ?? 'Handoff acknowledgement failed');
+      throw StateError(
+        data['message'] as String? ?? 'Handoff acknowledgement failed',
+      );
     }
 
     final now = DateTime.now().toUtc();

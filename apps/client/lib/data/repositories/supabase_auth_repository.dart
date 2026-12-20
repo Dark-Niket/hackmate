@@ -19,10 +19,6 @@ class SupabaseAuthRepository implements AuthRepository {
 
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: <String>['email', 'profile'],
-    serverClientId: const String.fromEnvironment(
-      'GOOGLE_WEB_CLIENT_ID',
-      defaultValue: '',
-    ),
   );
 
   UserProfile? _profile;
@@ -61,7 +57,7 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       _profile = await _fetchOrCreateProfile(user);
-      await _loadTeamMembers(user.id);
+      await _loadTeamMembers(user.id.toString());
       return _profile;
     } on Exception catch (error) {
       throw Exception('Google sign-in failed: $error');
@@ -69,7 +65,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   Future<UserProfile?> _fetchOrCreateProfile(
-    AuthUser user,
+    User user,
   ) async {
     final profileData = await supabase
         .from('profiles')
