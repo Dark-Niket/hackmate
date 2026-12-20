@@ -193,9 +193,12 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     if (linkedBranch != null) params['linked_branch'] = linkedBranch;
     if (pullRequestUrl != null) params['pull_request_url'] = pullRequestUrl;
 
-    final result = await supabase.rpc('submit_task_for_review', params: params);
+    final result = await supabase.rpc<Map<String, dynamic>>(
+      'submit_task_for_review',
+      params: params,
+    );
 
-    final data = result as Map<String, dynamic>;
+    final data = result;
     if (data.containsKey('error')) {
       throw StateError(
         data['message'] as String? ?? 'Submit for review failed',
@@ -245,9 +248,12 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     };
     if (comment.isNotEmpty) reviewParams['comment'] = comment;
 
-    final result = await supabase.rpc('review_task', params: reviewParams);
+    final result = await supabase.rpc<Map<String, dynamic>>(
+      'review_task',
+      params: reviewParams,
+    );
 
-    final data = result as Map<String, dynamic>;
+    final data = result;
     if (data.containsKey('error')) {
       throw StateError(data['message'] as String? ?? 'Review failed');
     }
@@ -318,9 +324,12 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     };
     if (note != null && note.isNotEmpty) ackParams['note'] = note;
 
-    final result = await supabase.rpc('acknowledge_handoff', params: ackParams);
+    final result = await supabase.rpc<Map<String, dynamic>>(
+      'acknowledge_handoff',
+      params: ackParams,
+    );
 
-    final data = result as Map<String, dynamic>;
+    final data = result;
     if (data.containsKey('error')) {
       throw StateError(
         data['message'] as String? ?? 'Handoff acknowledgement failed',
