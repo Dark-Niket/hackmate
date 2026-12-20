@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackMate Desktop — Task &amp; Dependency Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#9B4500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCA',
+        'light-on-secondary-container': '#331200',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#390C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#146C43',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1F4E0',
+        'light-on-success-container': '#083B22',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#451A03',
+        'light-blocked': '#4B5563',
+        'light-on-blocked': '#FFFFFF',
+        'light-blocked-container': '#E5E7EB',
+        'light-on-blocked-container': '#1F2937',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E3A8A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#EFEFFF',
+        'dark-secondary': '#FFB68E',
+        'dark-on-secondary': '#532200',
+        'dark-secondary-container': '#763300',
+        'dark-on-secondary-container': '#FFEDE5',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#832700',
+        'dark-on-tertiary-container': '#FFEDE8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#6EE7B7',
+        'dark-on-success': '#064E3B',
+        'dark-success-container': '#065F46',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-warning': '#FCD34D',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-blocked': '#9CA3AF',
+        'dark-on-blocked': '#111827',
+        'dark-blocked-container': '#374151',
+        'dark-on-blocked-container': '#F3F4F6',
+        'dark-info': '#93C5FD',
+        'dark-on-info': '#1E3A8A',
+        'dark-info-container': '#1E40AF',
+        'dark-on-info-container': '#DBEAFE',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#0C0E16',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+        'desktop-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-7 h-7 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center font-mono text-mono-sm font-medium" aria-hidden="true">[·→]</div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">HackMate</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-1.5 py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">Ctrl+K</span>
+          </div>
+
+          <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between text-left hover:border-light-primary transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">CivicRoute</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Meridian Build</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant">unfold_more</span>
+          </button>
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">home</span>
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#hackathons" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">flag</span>
+            <span data-design-text-token="label-md">Hackathons</span>
+          </a>
+          <a href="#tasks" aria-current="page" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]">check_box</span>
+              <span data-design-text-token="label-md">Tasks &amp; handoffs</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">3</span>
+          </a>
+          <a href="#dependencies" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">account_tree</span>
+            <span data-design-text-token="label-md">Dependencies</span>
+          </a>
+          <a href="#git" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">commit</span>
+            <span data-design-text-token="label-md">Git repository</span>
+          </a>
+          <a href="#calendar" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">calendar_today</span>
+            <span data-design-text-token="label-md">Deadlines</span>
+          </a>
+          <a href="#vault" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">folder_zip</span>
+            <span data-design-text-token="label-md">Submission vault</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-full bg-light-surface-container-high border border-light-outline-variant flex items-center justify-center font-label text-label-sm text-light-on-surface">AA</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Aanya</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Team Lead · PST</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded-DEFAULT flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[18px]">settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content: Dependency Map + Task List -->
+    <main class="flex-1 min-w-0 p-desktop-margin flex flex-col gap-gutter-xl">
+      <header class="flex items-center justify-between gap-gutter-lg pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Tasks &amp; dependency flow</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CivicRoute · Sequential handoffs and parallel tracks</p>
+        </div>
+
+        <!-- Segmented View Switcher (from Component Kit tabs-with-icon) -->
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Task view mode" class="inline-flex items-center p-gutter-xs rounded-DEFAULT bg-light-surface-container border border-light-outline-variant gap-gutter-xs">
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_list</span>
+              <span data-design-text-token="label-md">List</span>
+            </button>
+            <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-md">Board</span>
+            </button>
+            <button role="tab" aria-selected="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-md">Dependencies</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Signature Module C: Dependency Map (Sequential & Parallel Tracks) -->
+      <section aria-labelledby="dep-map-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="dep-map-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Execution tracks</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Approval unlocks downstream tasks</span>
+        </div>
+
+        <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Track 1: Sequential Critical Path -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Track A · Sequential critical path</span>
+            <div class="grid grid-cols-11 gap-gutter-sm items-center">
+              <!-- Node 1: Done -->
+              <div class="col-span-3 p-gutter-md rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-11</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-success">Approved</span>
+                </div>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">DB schema &amp; migrations</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Aanya · Handed off</span>
+              </div>
+
+              <div class="col-span-1 flex items-center justify-center text-light-on-surface-variant" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+              </div>
+
+              <!-- Node 2: Selected / Ready for Review -->
+              <div class="col-span-3 p-gutter-md rounded-DEFAULT bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TASK-14</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-info">In review</span>
+                </div>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Implement authentication API</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Rohan → Aanya</span>
+              </div>
+
+              <div class="col-span-1 flex items-center justify-center text-light-on-surface-variant" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">lock_clock</span>
+              </div>
+
+              <!-- Node 3: Blocked -->
+              <div class="col-span-3 p-gutter-md rounded-DEFAULT bg-light-surface-container border border-light-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-15</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-blocked">Locked</span>
+                </div>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Dashboard integration</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Mira · Waits on TASK-14</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Track 2: Parallel Independent Work -->
+          <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Track B · Parallel work (No upstream blocker)</span>
+            <div class="grid grid-cols-11 gap-gutter-sm items-center">
+              <div class="col-span-3 p-gutter-md rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-16</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-warning">Handoff pending</span>
+                </div>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Fix map tile loading</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Dev → Aanya (ack needed)</span>
+              </div>
+
+              <div class="col-span-1 flex items-center justify-center text-light-on-surface-variant" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+              </div>
+
+              <div class="col-span-3 p-gutter-md rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-18</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">In progress</span>
+                </div>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Record demo walkthrough</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Mira · Due Dec 21</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Task Table -->
+      <section aria-labelledby="task-rows-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="task-rows-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">All CivicRoute tasks</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <div class="px-gutter-lg py-gutter-sm bg-light-primary-container/30 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TASK-14</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Implement authentication API</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">PR #12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-info">Ready for review</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-15</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Dashboard integration</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">PR #15</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-blocked">Blocked by TASK-14</span>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TASK-16</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Fix map tile loading</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">fix/map-loading</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-warning">Ack pending</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Split-Pane Right Inspector: Selected Task Detail -->
+    <aside aria-label="Task inspector" class="w-96 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-l border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">TASK-14 · Selected</span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Implement authentication API</h2>
+          </div>
+          <button type="button" aria-label="Close inspector" class="w-8 h-8 rounded-DEFAULT flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Linked Git Activity -->
+        <div class="p-gutter-md rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">PR #12 Authentication API</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-success">2/2 checks</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">feature/auth-api · Rohan · 14m ago</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-warning">Checks passing ≠ task approved</span>
+        </div>
+
+        <!-- Acceptance Checklist -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Acceptance criteria (2/3)</span>
+          <label class="flex items-start gap-gutter-sm text-light-on-surface">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline text-light-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">JWT + HttpOnly refresh cookie</span>
+          </label>
+          <label class="flex items-start gap-gutter-sm text-light-on-surface">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline text-light-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">401 on expired/revoked token</span>
+          </label>
+          <label class="flex items-start gap-gutter-sm text-light-on-surface">
+            <input type="checkbox" class="mt-0.5 rounded-sm border-light-outline text-light-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Share API contract with Mira</span>
+          </label>
+        </div>
+
+        <!-- Handoff Timeline -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Handoff chain</span>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">1. Rohan submitted</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">21:40 PST</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary">2. Aanya reviewing</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-info">Now</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">3. Hand off to Mira</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ack pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector Actions -->
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
+        <button type="button" class="flex-1 py-gutter-sm px-gutter-md rounded-DEFAULT border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+          <span data-design-text-token="label-md">Request changes</span>
+        </button>
+        <button type="button" class="flex-1 py-gutter-sm px-gutter-md rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-90">
+          <span data-design-text-token="label-md">Approve &amp; hand off</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+
+</body></html>

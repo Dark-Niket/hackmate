@@ -1,0 +1,171 @@
+# API and Client Contract — Initial Agreement
+
+The client may use Supabase-generated typed access for straightforward CRUD, but workflow transitions, invitations, GitHub privileged operations and other security-sensitive actions must go through trusted backend functions/RPCs with server-side authorization.
+
+This document is the shared contract. Dev 1 must not guess shapes; Dev 2 must update this file when changing them.
+
+## Conventions
+
+- IDs: UUID strings.
+- Timestamps: ISO-8601 UTC strings.
+- Timezones: IANA identifiers, e.g. `Asia/Kolkata`.
+- JSON keys: snake_case at API boundary unless the team explicitly standardizes otherwise.
+- Errors: stable `code`, human-readable `message`, optional `details`.
+- Pagination: cursor or limit/offset; choose consistently per endpoint.
+- All operations require authenticated session unless explicitly public.
+
+## Core entities (illustrative shapes)
+
+### Hackathon
+```json
+{
+  "id": "uuid",
+  "team_id": "uuid-or-null",
+  "name": "Meridian Hackathon",
+  "organizer": "Organizer",
+  "description": null,
+  "website_url": "https://example.org",
+  "timezone": "Asia/Kolkata",
+  "starts_at": null,
+  "ends_at": null,
+  "participation_status": "registered",
+  "created_at": "2026-12-20T06:00:00Z"
+}
+```
+
+### Milestone
+```json
+{
+  "id": "uuid",
+  "hackathon_id": "uuid",
+  "title": "PPT submission",
+  "category": "ppt_submission",
+  "due_at": "2027-01-12T14:30:00Z",
+  "timezone": "Asia/Kolkata",
+  "status": "in_progress",
+  "owner_user_id": "uuid-or-null",
+  "submission_portal_url": null,
+  "submitted_at": null
+}
+```
+
+### Task
+```json
+{
+  "id": "uuid",
+  "hackathon_id": "uuid",
+  "milestone_id": "uuid-or-null",
+  "title": "Implement authentication API",
+  "status": "in_progress",
+  "priority": "high",
+  "reviewer_id": "uuid-or-null",
+  "due_at": null,
+  "assignee_ids": ["uuid"]
+}
+```
+
+## Required workflow actions
+
+### Submit task for review
+Input:
+```json
+{
+  "task_id": "uuid",
+  "handoff_notes": "API endpoints are documented in README.",
+  "linked_branch": "feature/auth-api",
+  "pull_request_url": "https://github.com/org/repo/pull/12"
+}
+```
+Expected behaviour:
+- Verify caller is an assignee or authorized admin.
+- Validate required checklist/transition rules.
+- Set status to `ready_for_review`.
+- Create activity event.
+- Notify assigned reviewer.
+- Do not infer approval from Git metadata.
+
+### Review task
+Input:
+```json
+{
+  "task_id": "uuid",
+  "decision": "approved",
+  "comment": "Acceptance criteria satisfied."
+}
+```
+Decision allowed: `approved`, `changes_requested`, `blocked`.
+
+Expected behaviour:
+- Verify caller is assigned reviewer or authorized admin.
+- Prevent self-approval by default.
+- Record immutable review event.
+- Update task state.
+- Re-evaluate dependent tasks.
+- Notify assignee and newly eligible downstream assignees.
+
+### Acknowledge handoff
+Input:
+```json
+{
+  "task_id": "uuid",
+  "note": "Received API details; starting integration."
+}
+```
+Expected behaviour:
+- Verify caller is an eligible downstream assignee.
+- Record acknowledgement.
+- Notify upstream owner if configured.
+
+## Git integration contract
+
+Client-facing repository summary:
+```json
+{
+  "repository_id": "uuid",
+  "full_name": "team/meridian",
+  "html_url": "https://github.com/team/meridian",
+  "default_branch": "main",
+  "last_push_at": "2026-12-20T10:45:00Z",
+  "branches_count": 5,
+  "open_pull_requests_count": 2
+}
+```
+
+Client-facing Git event:
+```json
+{
+  "id": "uuid",
+  "event_type": "push",
+  "actor_login": "developer-one",
+  "ref_name": "feature/auth-api",
+  "commit_sha": "abcdef123456",
+  "summary": "Update authentication endpoint",
+  "occurred_at": "2026-12-20T10:45:00Z"
+}
+```
+
+Never return installation tokens or webhook secrets.
+
+## Error codes (initial set)
+
+- `unauthenticated`
+- `forbidden`
+- `not_found`
+- `validation_error`
+- `invalid_transition`
+- `dependency_cycle`
+- `dependency_not_satisfied`
+- `reviewer_required`
+- `self_approval_not_allowed`
+- `github_not_connected`
+- `github_permission_missing`
+- `rate_limited`
+- `integration_unavailable`
+
+## Contract change protocol
+
+1. Open a PR changing this file.
+2. Explain compatibility impact.
+3. Dev 1 and Dev 2 agree on migration strategy.
+4. Update backend tests and client models/mocks in the same feature branch or coordinated PRs.
+5. Do not merge a breaking contract change while the other developer's branch still relies on the old shape.

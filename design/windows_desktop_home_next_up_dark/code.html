@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackMate Desktop — Home &amp; Next Up (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#9B4500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCA',
+        'light-on-secondary-container': '#331200',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCF',
+        'light-on-tertiary-container': '#390C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#146C43',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D1F4E0',
+        'light-on-success-container': '#083B22',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#451A03',
+        'light-blocked': '#4B5563',
+        'light-on-blocked': '#FFFFFF',
+        'light-blocked-container': '#E5E7EB',
+        'light-on-blocked-container': '#1F2937',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E3A8A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#EFEFFF',
+        'dark-secondary': '#FFB68E',
+        'dark-on-secondary': '#532200',
+        'dark-secondary-container': '#763300',
+        'dark-on-secondary-container': '#FFEDE5',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#832700',
+        'dark-on-tertiary-container': '#FFEDE8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#6EE7B7',
+        'dark-on-success': '#064E3B',
+        'dark-success-container': '#065F46',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-warning': '#FCD34D',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-blocked': '#9CA3AF',
+        'dark-on-blocked': '#111827',
+        'dark-blocked-container': '#374151',
+        'dark-on-blocked-container': '#F3F4F6',
+        'dark-info': '#93C5FD',
+        'dark-on-info': '#1E3A8A',
+        'dark-info-container': '#1E40AF',
+        'dark-on-info-container': '#DBEAFE',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#0C0E16',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+        'desktop-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-low border-r border-dark-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand & Workspace Switcher -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-7 h-7 rounded-sm bg-dark-primary text-dark-on-primary flex items-center justify-center font-mono text-mono-sm font-medium" aria-hidden="true">[·→]</div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">HackMate</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant px-1.5 py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant">Ctrl+K</span>
+          </div>
+
+          <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant flex items-center justify-between text-left hover:border-dark-primary transition-colors duration-state-change">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">CivicRoute</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Meridian Build</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant">unfold_more</span>
+          </button>
+        </div>
+
+        <!-- Primary Sidebar Navigation -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#home" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">home</span>
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#hackathons" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">flag</span>
+            <span data-design-text-token="label-md">Hackathons</span>
+          </a>
+          <a href="#tasks" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]">check_box</span>
+              <span data-design-text-token="label-md">Tasks &amp; handoffs</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">3</span>
+          </a>
+          <a href="#dependencies" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">account_tree</span>
+            <span data-design-text-token="label-md">Dependencies</span>
+          </a>
+          <a href="#git" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">commit</span>
+            <span data-design-text-token="label-md">Git repository</span>
+          </a>
+          <a href="#calendar" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">calendar_today</span>
+            <span data-design-text-token="label-md">Deadlines</span>
+          </a>
+          <a href="#vault" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">folder_zip</span>
+            <span data-design-text-token="label-md">Submission vault</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User & Theme Status -->
+      <div class="pt-gutter-md border-t border-dark-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center font-label text-label-sm text-dark-on-surface">AA</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Aanya</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Team Lead · PST</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded-DEFAULT flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]">settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Region -->
+    <main class="flex-1 min-w-0 p-desktop-margin flex flex-col gap-gutter-xl">
+      <header class="flex items-center justify-between gap-gutter-lg pb-gutter-md border-b border-dark-outline-variant">
+        <div class="flex flex-col gap-0.5">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Workspace overview</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Meridian Build Challenge · 4 active builders · GitHub synced 2m ago</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">New task</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">Open submission vault</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Signature Module A: Next Up Deadline Banner -->
+      <section aria-labelledby="desktop-next-up" class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-xl grid grid-cols-12 gap-gutter-lg items-center">
+        <div class="col-span-6 flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-secondary uppercase tracking-wider">Next up milestone</span>
+            <span data-component-id="badge-warning-dark" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-dark-warning-container text-dark-on-warning-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-sm">Prepared · Not submitted</span>
+            </span>
+          </div>
+          <h2 id="desktop-next-up" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Prototype repository — CivicRoute</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Owner: Aanya · Requires passing main branch checks &amp; portal confirmation</p>
+        </div>
+
+        <div class="col-span-3 flex flex-col border-l border-dark-outline-variant pl-gutter-lg">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Countdown</span>
+          <span data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-surface font-mono tabular-nums">04:12:18</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Due Dec 20, 23:59 PST</span>
+        </div>
+
+        <div class="col-span-3 flex justify-end">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-lg hover:opacity-90 whitespace-nowrap">
+            <span data-design-text-token="label-lg">Verify &amp; submit</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Needs My Action Queue -->
+      <section aria-labelledby="desktop-action-queue" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="desktop-action-queue" data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Needs my action</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">3 items blocking downstream work</span>
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-component-id="badge-status-dark" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-dark-info-container text-dark-on-info-container font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Ready for review</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface text-balance">Implement authentication API</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Rohan → Aanya · Unlocks Mira&#39;s Dashboard integration</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-lg shrink-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">PR #12 · feature/auth-api</span>
+              <button type="button" class="px-gutter-md py-1.5 rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">Review &amp; hand off</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg hover:bg-dark-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span data-component-id="badge-warning-dark" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm bg-dark-warning-container text-dark-on-warning-container font-label text-label-sm shrink-0">
+                <span data-design-text-token="label-sm">Handoff pending</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">Verify tile cache fallback</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Dev handed off 22m ago · Acknowledgement required</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-lg shrink-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">fix/map-loading</span>
+              <button type="button" class="px-gutter-md py-1.5 rounded-DEFAULT border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-md">Acknowledge</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Git Repository Pulse -->
+      <section aria-labelledby="desktop-git-pulse" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="desktop-git-pulse" data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">GitHub repository activity</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">civicroute/app · main protected</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-lg items-stretch">
+          <article class="h-full rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">feature/auth-api</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-success">2/2 checks</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">PR #12 Authentication API — awaiting Aanya&#39;s approval</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Last push: Rohan · 14m ago</span>
+          </article>
+
+          <article class="h-full rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">feature/dashboard</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-blocked">Draft PR #15</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Dashboard integration — blocked on Auth API approval</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Last push: Mira · 1h ago</span>
+          </article>
+
+          <article class="h-full rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface">fix/map-loading</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-success">Checks passing</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Offline tile cache fallback — ready for handoff ack</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Last push: Dev · 22m ago</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Optional Right-Side Contextual Inspector -->
+    <aside aria-label="Milestone readiness inspector" class="w-80 shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center justify-between pb-gutter-md border-b border-dark-outline-variant">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Milestone readiness</h2>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">2 / 4</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <div class="p-gutter-md rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">Idea deck PDF</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-success">Confirmed</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Submitted Dec 18 · 19:12 PST</span>
+        </div>
+
+        <div class="p-gutter-md rounded-DEFAULT bg-dark-surface-container border border-dark-secondary flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">Prototype repository</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-warning">Prepared</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Due Dec 20 · 23:59 PST</span>
+        </div>
+
+        <div class="p-gutter-md rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">Demo video</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">In progress</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Due Dec 21 · 10:00 PST</span>
+        </div>
+
+        <div class="p-gutter-md rounded-DEFAULT bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">Final pitch</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Scheduled</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Due Dec 21 · 15:00 PST</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+
+</body></html>
