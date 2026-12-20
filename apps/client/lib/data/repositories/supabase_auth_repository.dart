@@ -49,7 +49,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
       final response = await supabase.auth.signInWithIdToken(
         idToken: idToken,
-        provider: 'google',
+        provider: OAuthProvider.google,
       );
       final user = response.user;
       if (user == null) {
@@ -97,7 +97,7 @@ class SupabaseAuthRepository implements AuthRepository {
     });
 
     return UserProfile(
-      id: user.id,
+      id: user.id.toString(),
       displayName: displayName,
       email: email,
       timezone: 'UTC',
