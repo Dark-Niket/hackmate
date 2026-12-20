@@ -260,9 +260,10 @@ class TasksNotifier extends Notifier<List<HackTask>> {
 
     final now = DateTime.now().toUtc();
     final newStatus = TaskStatus.values.firstWhere(
-      (s) => s.name ==
-          (data['status'] as String?
-                  ?? TaskStateMachine.applyReview(task, decision).name),
+      (s) =>
+          s.name ==
+          (data['status'] as String? ??
+              TaskStateMachine.applyReview(task, decision).name),
       orElse: () => TaskStateMachine.applyReview(task, decision),
     );
     final review = TaskReview(

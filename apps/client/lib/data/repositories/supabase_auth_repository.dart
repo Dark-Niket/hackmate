@@ -27,9 +27,8 @@ class SupabaseAuthRepository implements AuthRepository {
   UserProfile? getCurrentUser() => _profile;
 
   @override
-  List<TeamMember> getTeamMembers() => _profile == null
-      ? const []
-      : _teamMembersCache[_profile!.id] ?? const [];
+  List<TeamMember> getTeamMembers() =>
+      _profile == null ? const [] : _teamMembersCache[_profile!.id] ?? const [];
 
   final Map<String, List<TeamMember>> _teamMembersCache = {};
 
