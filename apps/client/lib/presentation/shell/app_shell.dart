@@ -581,7 +581,8 @@ class _MobileShell extends ConsumerWidget {
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 ),
                 title: Text(
-                    isDark ? 'Switch to light theme' : 'Switch to dark theme'),
+                  isDark ? 'Switch to light theme' : 'Switch to dark theme',
+                ),
                 onTap: () {
                   ref.read(themeModeProvider.notifier).toggle();
                   Navigator.pop(sheetContext);

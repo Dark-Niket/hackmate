@@ -738,8 +738,9 @@ String _formatCountdown(Duration d) {
   if (d.isNegative) {
     final abs = d.abs();
     if (abs.inDays > 0) return '${abs.inDays}d ${abs.inHours % 24}h overdue';
-    if (abs.inHours > 0)
+    if (abs.inHours > 0) {
       return '${abs.inHours}h ${abs.inMinutes % 60}m overdue';
+    }
     return '${abs.inMinutes}m overdue';
   }
   if (d.inDays > 0) return '${d.inDays}d ${d.inHours % 24}h left';
