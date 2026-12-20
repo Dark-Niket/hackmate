@@ -13,7 +13,7 @@ defaults:
 jobs:
   build-windows:
     name: Build Windows Release
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
