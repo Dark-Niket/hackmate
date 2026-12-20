@@ -1,0 +1,312 @@
+import 'package:flutter/material.dart';
+
+/// Semantic and surface color tokens for HackMate light and dark themes.
+@immutable
+class AppColorTokens extends ThemeExtension<AppColorTokens> {
+  const AppColorTokens({
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.secondary,
+    required this.onSecondary,
+    required this.secondaryContainer,
+    required this.onSecondaryContainer,
+    required this.error,
+    required this.onError,
+    required this.errorContainer,
+    required this.onErrorContainer,
+    required this.success,
+    required this.onSuccess,
+    required this.successContainer,
+    required this.onSuccessContainer,
+    required this.warning,
+    required this.onWarning,
+    required this.warningContainer,
+    required this.onWarningContainer,
+    required this.blocked,
+    required this.onBlocked,
+    required this.blockedContainer,
+    required this.onBlockedContainer,
+    required this.info,
+    required this.onInfo,
+    required this.infoContainer,
+    required this.onInfoContainer,
+    required this.surface,
+    required this.surfaceContainerLowest,
+    required this.surfaceContainerLow,
+    required this.surfaceContainer,
+    required this.surfaceContainerHigh,
+    required this.onSurface,
+    required this.onSurfaceVariant,
+    required this.outline,
+    required this.outlineVariant,
+  });
+
+  final Color primary;
+  final Color onPrimary;
+  final Color primaryContainer;
+  final Color onPrimaryContainer;
+  final Color secondary;
+  final Color onSecondary;
+  final Color secondaryContainer;
+  final Color onSecondaryContainer;
+  final Color error;
+  final Color onError;
+  final Color errorContainer;
+  final Color onErrorContainer;
+  final Color success;
+  final Color onSuccess;
+  final Color successContainer;
+  final Color onSuccessContainer;
+  final Color warning;
+  final Color onWarning;
+  final Color warningContainer;
+  final Color onWarningContainer;
+  final Color blocked;
+  final Color onBlocked;
+  final Color blockedContainer;
+  final Color onBlockedContainer;
+  final Color info;
+  final Color onInfo;
+  final Color infoContainer;
+  final Color onInfoContainer;
+  final Color surface;
+  final Color surfaceContainerLowest;
+  final Color surfaceContainerLow;
+  final Color surfaceContainer;
+  final Color surfaceContainerHigh;
+  final Color onSurface;
+  final Color onSurfaceVariant;
+  final Color outline;
+  final Color outlineVariant;
+
+  static const AppColorTokens light = AppColorTokens(
+    primary: Color(0xFF0037B0),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFDCE1FF),
+    onPrimaryContainer: Color(0xFF001551),
+    secondary: Color(0xFF9B4500),
+    onSecondary: Color(0xFFFFFFFF),
+    secondaryContainer: Color(0xFFFFDBCA),
+    onSecondaryContainer: Color(0xFF331200),
+    error: Color(0xFFBA1A1A),
+    onError: Color(0xFFFFFFFF),
+    errorContainer: Color(0xFFFFDAD6),
+    onErrorContainer: Color(0xFF410002),
+    success: Color(0xFF146C43),
+    onSuccess: Color(0xFFFFFFFF),
+    successContainer: Color(0xFFD1F4E0),
+    onSuccessContainer: Color(0xFF083B22),
+    warning: Color(0xFF92400E),
+    onWarning: Color(0xFFFFFFFF),
+    warningContainer: Color(0xFFFEF3C7),
+    onWarningContainer: Color(0xFF451A03),
+    blocked: Color(0xFF4B5563),
+    onBlocked: Color(0xFFFFFFFF),
+    blockedContainer: Color(0xFFE5E7EB),
+    onBlockedContainer: Color(0xFF1F2937),
+    info: Color(0xFF1E40AF),
+    onInfo: Color(0xFFFFFFFF),
+    infoContainer: Color(0xFFDBEAFE),
+    onInfoContainer: Color(0xFF1E3A8A),
+    surface: Color(0xFFFAF8FF),
+    surfaceContainerLowest: Color(0xFFFFFFFF),
+    surfaceContainerLow: Color(0xFFF3F2FE),
+    surfaceContainer: Color(0xFFEDEDF9),
+    surfaceContainerHigh: Color(0xFFE8E7F3),
+    onSurface: Color(0xFF1A1B23),
+    onSurfaceVariant: Color(0xFF434655),
+    outline: Color(0xFF747686),
+    outlineVariant: Color(0xFFC4C5D7),
+  );
+
+  static const AppColorTokens dark = AppColorTokens(
+    primary: Color(0xFFB7C4FF),
+    onPrimary: Color(0xFF002682),
+    primaryContainer: Color(0xFF1D4ED8),
+    onPrimaryContainer: Color(0xFFEFEFFF),
+    secondary: Color(0xFFFFB68E),
+    onSecondary: Color(0xFF532200),
+    secondaryContainer: Color(0xFF763300),
+    onSecondaryContainer: Color(0xFFFFEDE5),
+    error: Color(0xFFFFB4AB),
+    onError: Color(0xFF690005),
+    errorContainer: Color(0xFF93000A),
+    onErrorContainer: Color(0xFFFFDAD6),
+    success: Color(0xFF6EE7B7),
+    onSuccess: Color(0xFF064E3B),
+    successContainer: Color(0xFF065F46),
+    onSuccessContainer: Color(0xFFD1FAE5),
+    warning: Color(0xFFFCD34D),
+    onWarning: Color(0xFF451A03),
+    warningContainer: Color(0xFF78350F),
+    onWarningContainer: Color(0xFFFEF3C7),
+    blocked: Color(0xFF9CA3AF),
+    onBlocked: Color(0xFF111827),
+    blockedContainer: Color(0xFF374151),
+    onBlockedContainer: Color(0xFFF3F4F6),
+    info: Color(0xFF93C5FD),
+    onInfo: Color(0xFF1E3A8A),
+    infoContainer: Color(0xFF1E40AF),
+    onInfoContainer: Color(0xFFDBEAFE),
+    surface: Color(0xFF11131B),
+    surfaceContainerLowest: Color(0xFF0C0E16),
+    surfaceContainerLow: Color(0xFF1A1B23),
+    surfaceContainer: Color(0xFF1E1F27),
+    surfaceContainerHigh: Color(0xFF282932),
+    onSurface: Color(0xFFE2E1ED),
+    onSurfaceVariant: Color(0xFFC4C5D7),
+    outline: Color(0xFF8E90A0),
+    outlineVariant: Color(0xFF434655),
+  );
+
+  @override
+  AppColorTokens copyWith({
+    Color? primary,
+    Color? onPrimary,
+    Color? primaryContainer,
+    Color? onPrimaryContainer,
+    Color? secondary,
+    Color? onSecondary,
+    Color? secondaryContainer,
+    Color? onSecondaryContainer,
+    Color? error,
+    Color? onError,
+    Color? errorContainer,
+    Color? onErrorContainer,
+    Color? success,
+    Color? onSuccess,
+    Color? successContainer,
+    Color? onSuccessContainer,
+    Color? warning,
+    Color? onWarning,
+    Color? warningContainer,
+    Color? onWarningContainer,
+    Color? blocked,
+    Color? onBlocked,
+    Color? blockedContainer,
+    Color? onBlockedContainer,
+    Color? info,
+    Color? onInfo,
+    Color? infoContainer,
+    Color? onInfoContainer,
+    Color? surface,
+    Color? surfaceContainerLowest,
+    Color? surfaceContainerLow,
+    Color? surfaceContainer,
+    Color? surfaceContainerHigh,
+    Color? onSurface,
+    Color? onSurfaceVariant,
+    Color? outline,
+    Color? outlineVariant,
+  }) {
+    return AppColorTokens(
+      primary: primary ?? this.primary,
+      onPrimary: onPrimary ?? this.onPrimary,
+      primaryContainer: primaryContainer ?? this.primaryContainer,
+      onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
+      secondary: secondary ?? this.secondary,
+      onSecondary: onSecondary ?? this.onSecondary,
+      secondaryContainer: secondaryContainer ?? this.secondaryContainer,
+      onSecondaryContainer: onSecondaryContainer ?? this.onSecondaryContainer,
+      error: error ?? this.error,
+      onError: onError ?? this.onError,
+      errorContainer: errorContainer ?? this.errorContainer,
+      onErrorContainer: onErrorContainer ?? this.onErrorContainer,
+      success: success ?? this.success,
+      onSuccess: onSuccess ?? this.onSuccess,
+      successContainer: successContainer ?? this.successContainer,
+      onSuccessContainer: onSuccessContainer ?? this.onSuccessContainer,
+      warning: warning ?? this.warning,
+      onWarning: onWarning ?? this.onWarning,
+      warningContainer: warningContainer ?? this.warningContainer,
+      onWarningContainer: onWarningContainer ?? this.onWarningContainer,
+      blocked: blocked ?? this.blocked,
+      onBlocked: onBlocked ?? this.onBlocked,
+      blockedContainer: blockedContainer ?? this.blockedContainer,
+      onBlockedContainer: onBlockedContainer ?? this.onBlockedContainer,
+      info: info ?? this.info,
+      onInfo: onInfo ?? this.onInfo,
+      infoContainer: infoContainer ?? this.infoContainer,
+      onInfoContainer: onInfoContainer ?? this.onInfoContainer,
+      surface: surface ?? this.surface,
+      surfaceContainerLowest:
+          surfaceContainerLowest ?? this.surfaceContainerLowest,
+      surfaceContainerLow: surfaceContainerLow ?? this.surfaceContainerLow,
+      surfaceContainer: surfaceContainer ?? this.surfaceContainer,
+      surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
+      onSurface: onSurface ?? this.onSurface,
+      onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
+      outline: outline ?? this.outline,
+      outlineVariant: outlineVariant ?? this.outlineVariant,
+    );
+  }
+
+  @override
+  AppColorTokens lerp(ThemeExtension<AppColorTokens>? other, double t) {
+    if (other is! AppColorTokens) {
+      return this;
+    }
+    return AppColorTokens(
+      primary: Color.lerp(primary, other.primary, t)!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      primaryContainer:
+          Color.lerp(primaryContainer, other.primaryContainer, t)!,
+      onPrimaryContainer:
+          Color.lerp(onPrimaryContainer, other.onPrimaryContainer, t)!,
+      secondary: Color.lerp(secondary, other.secondary, t)!,
+      onSecondary: Color.lerp(onSecondary, other.onSecondary, t)!,
+      secondaryContainer:
+          Color.lerp(secondaryContainer, other.secondaryContainer, t)!,
+      onSecondaryContainer:
+          Color.lerp(onSecondaryContainer, other.onSecondaryContainer, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      onError: Color.lerp(onError, other.onError, t)!,
+      errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
+      onErrorContainer:
+          Color.lerp(onErrorContainer, other.onErrorContainer, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
+      successContainer:
+          Color.lerp(successContainer, other.successContainer, t)!,
+      onSuccessContainer:
+          Color.lerp(onSuccessContainer, other.onSuccessContainer, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      onWarning: Color.lerp(onWarning, other.onWarning, t)!,
+      warningContainer:
+          Color.lerp(warningContainer, other.warningContainer, t)!,
+      onWarningContainer:
+          Color.lerp(onWarningContainer, other.onWarningContainer, t)!,
+      blocked: Color.lerp(blocked, other.blocked, t)!,
+      onBlocked: Color.lerp(onBlocked, other.onBlocked, t)!,
+      blockedContainer:
+          Color.lerp(blockedContainer, other.blockedContainer, t)!,
+      onBlockedContainer:
+          Color.lerp(onBlockedContainer, other.onBlockedContainer, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      onInfo: Color.lerp(onInfo, other.onInfo, t)!,
+      infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
+      onInfoContainer: Color.lerp(onInfoContainer, other.onInfoContainer, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceContainerLowest:
+          Color.lerp(surfaceContainerLowest, other.surfaceContainerLowest, t)!,
+      surfaceContainerLow:
+          Color.lerp(surfaceContainerLow, other.surfaceContainerLow, t)!,
+      surfaceContainer:
+          Color.lerp(surfaceContainer, other.surfaceContainer, t)!,
+      surfaceContainerHigh:
+          Color.lerp(surfaceContainerHigh, other.surfaceContainerHigh, t)!,
+      onSurface: Color.lerp(onSurface, other.onSurface, t)!,
+      onSurfaceVariant:
+          Color.lerp(onSurfaceVariant, other.onSurfaceVariant, t)!,
+      outline: Color.lerp(outline, other.outline, t)!,
+      outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
+    );
+  }
+}
+
+/// Convenience accessor for [AppColorTokens] from [BuildContext].
+extension AppColorContext on BuildContext {
+  AppColorTokens get colors => Theme.of(this).extension<AppColorTokens>()!;
+}
