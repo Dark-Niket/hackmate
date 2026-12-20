@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_colors.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:intl/intl.dart';
 
 /// Displays connected Git repository summary and chronological webhook activity.
 class GitActivityScreen extends ConsumerWidget {

@@ -193,7 +193,7 @@ class _MilestoneDetailScreenState
                         const SizedBox(height: 2),
                         Text(
                           '${_formatDateTime(milestone.dueAt)} (${milestone.timezone})',
-                          style: AppTypography.monoMd,
+                          style: AppTypography.monoMd(colorScheme.onSurface),
                         ),
                       ],
                     ),
@@ -207,7 +207,10 @@ class _MilestoneDetailScreenState
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(milestone.category.name, style: AppTypography.monoMd),
+                        Text(
+                          milestone.category.name,
+                          style: AppTypography.monoMd(colorScheme.onSurface),
+                        ),
                       ],
                     ),
                     if (milestone.requiredFormat != null)
@@ -240,7 +243,9 @@ class _MilestoneDetailScreenState
                           const SizedBox(height: 2),
                           Text(
                             milestone.submissionPortalUrl!,
-                            style: AppTypography.monoSm,
+                            style: AppTypography.monoSm(
+                              colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -291,14 +296,16 @@ class _MilestoneDetailScreenState
                           if (milestone.submittedAt != null)
                             Text(
                               'Submitted at: ${_formatDateTime(milestone.submittedAt!)} (${milestone.timezone})',
-                              style: AppTypography.monoMd,
+                              style: AppTypography.monoMd(
+                                colorScheme.onSurface,
+                              ),
                             ),
                           if (milestone.evidenceUrl != null) ...[
                             const SizedBox(height: 4),
                             Text(
                               'Evidence URL: ${milestone.evidenceUrl!}',
-                              style: AppTypography.monoSm.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                              style: AppTypography.monoSm(
+                                colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -355,10 +362,8 @@ class _MilestoneDetailScreenState
                 child: isConfirmed
                     ? Text(
                         'Confirmation reference: ${milestone.confirmationReference ?? 'Verified'}',
-                        style: AppTypography.monoMd.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTypography.monoMd(colorScheme.primary)
+                            .copyWith(fontWeight: FontWeight.w600),
                       )
                     : isSubmitted
                         ? Form(
@@ -368,7 +373,9 @@ class _MilestoneDetailScreenState
                               children: [
                                 TextFormField(
                                   controller: _confirmRefController,
-                                  style: AppTypography.monoMd,
+                                  style: AppTypography.monoMd(
+                                    colorScheme.onSurface,
+                                  ),
                                   decoration: const InputDecoration(
                                     labelText: 'Confirmation reference *',
                                     hintText: 'e.g. SUB-2026-94812',

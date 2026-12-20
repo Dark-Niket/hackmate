@@ -133,7 +133,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
-                        initialValue: _selectedTimezone,
+                        value: _selectedTimezone,
                         decoration: const InputDecoration(
                           labelText: 'IANA Timezone',
                         ),
@@ -143,7 +143,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 value: tz,
                                 child: Text(
                                   tz,
-                                  style: AppTypography.monoMd,
+                                  style: AppTypography.monoMd(
+                                    colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                             )
@@ -262,7 +264,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         const SizedBox(height: 10),
                         TextFormField(
                           controller: _inviteCodeController,
-                          style: AppTypography.monoMd,
+                          style: AppTypography.monoMd(colorScheme.onSurface),
                           decoration: const InputDecoration(
                             labelText: 'Invite code',
                             hintText: 'HM-XXXX-XXXX',

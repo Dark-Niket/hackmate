@@ -236,7 +236,7 @@ class TeamScreen extends ConsumerWidget {
                       final email = emailController.text.trim();
                       if (email.isEmpty) return;
                       Navigator.of(dialogContext).pop();
-                      ScaffoldMessenger.of(this.context).showSnackBar(
+                      ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
                             'Demo mode: invitation prepared for $email '

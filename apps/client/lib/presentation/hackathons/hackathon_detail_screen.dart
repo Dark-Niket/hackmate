@@ -178,9 +178,7 @@ class HackathonDetailScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Text(
                     '(${milestones.length})',
-                    style: AppTypography.monoSm.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: AppTypography.monoSm(colorScheme.onSurfaceVariant),
                   ),
                   const Spacer(),
                   FilledButton.icon(
@@ -266,7 +264,7 @@ class HackathonDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<MilestoneCategory>(
-                          initialValue: selectedCategory,
+                          value: selectedCategory,
                           decoration: const InputDecoration(
                             labelText: 'Category',
                           ),
@@ -405,7 +403,9 @@ class _MetaItem extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          style: mono ? AppTypography.monoSm : theme.textTheme.bodyMedium,
+          style: mono
+              ? AppTypography.monoSm(colorScheme.onSurface)
+              : theme.textTheme.bodyMedium,
         ),
       ],
     );
@@ -499,8 +499,8 @@ class _MilestoneTimelineRow extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 '${_formatDateTime(milestone.dueAt)} (${milestone.timezone})',
-                                style: AppTypography.monoSm.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
+                                style: AppTypography.monoSm(
+                                  colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],

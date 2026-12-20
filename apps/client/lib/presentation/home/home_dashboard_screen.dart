@@ -314,8 +314,8 @@ class _NextUpMilestoneCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(
                               deadlineText,
-                              style: AppTypography.monoMd.copyWith(
-                                color: colorScheme.onSurface,
+                              style: AppTypography.monoMd(
+                                colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -337,12 +337,11 @@ class _NextUpMilestoneCard extends StatelessWidget {
                     ),
                     child: Text(
                       countdownText,
-                      style: AppTypography.monoMd.copyWith(
-                        color: isOverdue
+                      style: AppTypography.monoMd(
+                        isOverdue
                             ? colorScheme.onErrorContainer
                             : colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
@@ -672,9 +671,7 @@ class _HackathonSummaryCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '$submittedCount / ${milestones.length} milestones submitted',
-                style: AppTypography.monoSm.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: AppTypography.monoSm(colorScheme.onSurfaceVariant),
               ),
             ],
           ),

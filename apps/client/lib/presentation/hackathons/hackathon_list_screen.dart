@@ -259,16 +259,16 @@ class _HackathonCard extends StatelessWidget {
                       children: [
                         Text(
                           '$submittedCount / ${milestones.length} milestones submitted',
-                          style: AppTypography.monoSm.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          style: AppTypography.monoSm(
+                            colorScheme.onSurfaceVariant,
                           ),
                         ),
                         if (hackathon.endsAt != null) ...[
                           const SizedBox(width: 16),
                           Text(
                             'Ends ${_formatDate(hackathon.endsAt!)}',
-                            style: AppTypography.monoSm.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                            style: AppTypography.monoSm(
+                              colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],

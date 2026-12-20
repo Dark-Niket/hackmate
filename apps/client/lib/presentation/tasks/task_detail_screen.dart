@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_colors.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
@@ -10,6 +8,7 @@ import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:hackmate/domain/services/dependency_graph.dart';
 import 'package:hackmate/domain/services/state_machine.dart';
+import 'package:intl/intl.dart';
 
 /// Full-page task detail screen for mobile and direct deep-link routes.
 class TaskDetailScreen extends StatelessWidget {
@@ -291,7 +290,7 @@ class TaskDetailPane extends ConsumerWidget {
                                   dependsOnTaskId: selectedId,
                                 );
                             Navigator.of(dialogContext).pop();
-                            ScaffoldMessenger.of(this.context).showSnackBar(
+                            ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Dependency prerequisite added.'),
                               ),

@@ -214,7 +214,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<EventFormat>(
-                              initialValue: _format,
+                              value: _format,
                               decoration: const InputDecoration(
                                 labelText: 'Format',
                               ),
@@ -236,7 +236,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: DropdownButtonFormField<ParticipationStatus>(
-                              initialValue: _participationStatus,
+                              value: _participationStatus,
                               decoration: const InputDecoration(
                                 labelText: 'Participation',
                               ),
@@ -269,7 +269,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       ],
                       const SizedBox(height: 14),
                       DropdownButtonFormField<String>(
-                        initialValue: _timezone,
+                        value: _timezone,
                         decoration: const InputDecoration(
                           labelText: 'Primary timezone (IANA)',
                         ),
@@ -277,7 +277,12 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                             .map(
                               (tz) => DropdownMenuItem(
                                 value: tz,
-                                child: Text(tz, style: AppTypography.monoMd),
+                                child: Text(
+                                  tz,
+                                  style: AppTypography.monoMd(
+                                    colorScheme.onSurface,
+                                  ),
+                                ),
                               ),
                             )
                             .toList(),
