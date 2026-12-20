@@ -43,7 +43,7 @@ class CalendarScreen extends ConsumerWidget {
     final milestones = ref.watch(milestonesProvider);
     final tasks = ref.watch(tasksProvider);
     final hackathons = ref.watch(hackathonsProvider);
-    final currentUser = ref.watch(authUserProvider);
+    final currentUser = ref.watch(authUserProvider).valueOrNull;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/repositories.dart';
+import '../../data/supabase_client.dart';
 import '../../domain/models/models.dart';
 import '../../domain/services/dependency_graph.dart';
 import '../../domain/services/state_machine.dart';
@@ -11,7 +12,7 @@ import '../../domain/services/state_machine.dart';
 // ---------------------------------------------------------------------------
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const MockAuthRepository(),
+  (ref) => const SupabaseAuthRepository(),
 );
 
 final hackathonRepositoryProvider = Provider<HackathonRepository>(
@@ -51,24 +52,38 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
-class AuthNotifier extends Notifier<UserProfile?> {
+class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
-  UserProfile? build() => ref.watch(authRepositoryProvider).getCurrentUser();
-
-  void signIn(UserProfile profile) {
-    state = profile;
+  Future<UserProfile?> build() async {
+    return ref.watch(authRepositoryProvider).getCurrentUser();
   }
 
-  void signOut() {
-    state = null;
+  Future<void> signInWithGoogle() async {
+    state = const AsyncLoading();
+    try {
+      final profile = await ref.read(authRepositoryProvider).signInWithGoogle();
+      state = AsyncData(profile);
+    } catch (error) {
+      state = AsyncError(error, StackTrace.current);
+    }
+  }
+
+  Future<void> signOut() async {
+    state = const AsyncLoading();
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+      state = const AsyncData(null);
+    } catch (error) {
+      state = AsyncError(error, StackTrace.current);
+    }
   }
 
   void updateProfile(UserProfile profile) {
-    state = profile;
+    state = AsyncData(profile);
   }
 }
 
-final authUserProvider = NotifierProvider<AuthNotifier, UserProfile?>(
+final authUserProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(
   AuthNotifier.new,
 );
 
@@ -155,12 +170,12 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     ];
   }
 
-  void submitForReview({
+  Future<void> submitForReview({
     required String taskId,
     String? handoffNotes,
     String? linkedBranch,
     String? pullRequestUrl,
-  }) {
+  }) async {
     final index = state.indexWhere((t) => t.id == taskId);
     if (index == -1) {
       throw StateError('Task not found: $taskId');
@@ -171,6 +186,18 @@ class TasksNotifier extends Notifier<List<HackTask>> {
         'Task cannot be submitted for review until checklist is complete and '
         'task is unblocked.',
       );
+    }
+
+    final result = await supabase.rpc('submit_task_for_review', params: {
+      'task_id': taskId,
+      if (handoffNotes != null) 'handoff_notes': handoffNotes,
+      if (linkedBranch != null) 'linked_branch': linkedBranch,
+      if (pullRequestUrl != null) 'pull_request_url': pullRequestUrl,
+    });
+
+    final data = result as Map<String, dynamic>;
+    if (data.containsKey('error')) {
+      throw StateError(data['message'] ?? 'Submit for review failed');
     }
 
     final updated = task.copyWith(
@@ -187,13 +214,13 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     ];
   }
 
-  void reviewTask({
+  Future<void> reviewTask({
     required String taskId,
     required ReviewDecision decision,
     required String comment,
     bool allowSelfApprovalOverride = false,
-  }) {
-    final caller = ref.read(authUserProvider);
+  }) async {
+    final caller = ref.read(authUserProvider).valueOrNull;
     if (caller == null) {
       throw StateError('Authentication required to review tasks.');
     }
@@ -210,8 +237,22 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       throw StateError('Self-approval is not allowed by default.');
     }
 
+    final result = await supabase.rpc('review_task', params: {
+      'task_id': taskId,
+      'decision': decision.name,
+      if (comment.isNotEmpty) 'comment': comment,
+    });
+
+    final data = result as Map<String, dynamic>;
+    if (data.containsKey('error')) {
+      throw StateError(data['message'] ?? 'Review failed');
+    }
+
     final now = DateTime.now().toUtc();
-    final newStatus = TaskStateMachine.applyReview(task, decision);
+    final newStatus = TaskStatus.values.firstWhere(
+      (s) => s.name == (data['status'] as String? ?? TaskStateMachine.applyReview(task, decision).name),
+      orElse: () => TaskStateMachine.applyReview(task, decision),
+    );
     final review = TaskReview(
       id: 'rev-${now.microsecondsSinceEpoch}',
       taskId: task.id,
@@ -255,14 +296,25 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     ];
   }
 
-  void acknowledgeHandoff({
+  Future<void> acknowledgeHandoff({
     required String taskId,
     required HandoffAckStatus status,
     String? note,
-  }) {
-    final caller = ref.read(authUserProvider);
+  }) async {
+    final caller = ref.read(authUserProvider).valueOrNull;
     if (caller == null) {
       throw StateError('Authentication required to acknowledge handoff.');
+    }
+
+    final result = await supabase.rpc('acknowledge_handoff', params: {
+      'task_id': taskId,
+      'status': status.name,
+      if (note != null && note.isNotEmpty) 'note': note,
+    });
+
+    final data = result as Map<String, dynamic>;
+    if (data.containsKey('error')) {
+      throw StateError(data['message'] ?? 'Handoff acknowledgement failed');
     }
 
     final now = DateTime.now().toUtc();

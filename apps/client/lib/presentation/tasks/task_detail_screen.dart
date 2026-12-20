@@ -46,7 +46,7 @@ class TaskDetailPane extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tasks = ref.watch(tasksProvider);
     final members = ref.watch(teamMembersProvider);
-    final currentUser = ref.watch(authUserProvider);
+    final currentUser = ref.watch(authUserProvider).valueOrNull;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
@@ -367,12 +367,12 @@ class TaskDetailPane extends ConsumerWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   try {
                     final branch = branchController.text.trim();
                     final pr = prController.text.trim();
                     final notes = notesController.text.trim();
-                    ref.read(tasksProvider.notifier).submitForReview(
+                    await ref.read(tasksProvider.notifier).submitForReview(
                           taskId: task.id,
                           handoffNotes: notes.isEmpty ? null : notes,
                           linkedBranch: branch.isEmpty ? null : branch,
@@ -440,9 +440,9 @@ class TaskDetailPane extends ConsumerWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   try {
-                    ref.read(tasksProvider.notifier).reviewTask(
+                    await ref.read(tasksProvider.notifier).reviewTask(
                           taskId: task.id,
                           decision: decision,
                           comment: commentController.text.trim().isEmpty
@@ -513,10 +513,10 @@ class TaskDetailPane extends ConsumerWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
                   try {
                     final note = noteController.text.trim();
-                    ref.read(tasksProvider.notifier).acknowledgeHandoff(
+                    await ref.read(tasksProvider.notifier).acknowledgeHandoff(
                           taskId: task.id,
                           status: HandoffAckStatus.acknowledged,
                           note: note.isEmpty ? null : note,

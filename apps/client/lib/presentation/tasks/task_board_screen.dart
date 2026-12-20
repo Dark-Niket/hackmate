@@ -36,7 +36,7 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
   @override
   Widget build(BuildContext context) {
     final tasks = ref.watch(tasksProvider);
-    final currentUser = ref.watch(authUserProvider);
+    final currentUser = ref.watch(authUserProvider).valueOrNull;
     final members = ref.watch(teamMembersProvider);
     final selectedTaskId = ref.watch(selectedTaskIdProvider);
     final isDesktop =

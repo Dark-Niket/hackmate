@@ -18,6 +18,12 @@ class _SignedOutAuthRepository implements AuthRepository {
 
   @override
   List<TeamMember> getTeamMembers() => const <TeamMember>[];
+
+  @override
+  Future<UserProfile?> signInWithGoogle() async => null;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 void main() {

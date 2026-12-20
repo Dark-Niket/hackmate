@@ -50,7 +50,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      final current = ref.read(authUserProvider) ??
+      final current = ref.read(authUserProvider).valueOrNull ??
           ref.read(authRepositoryProvider).getCurrentUser() ??
           const UserProfile(
             id: 'demo-user',
@@ -59,7 +59,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             timezone: 'Asia/Kolkata',
             notificationsEnabled: true,
           );
-      ref.read(authUserProvider.notifier).signIn(
+      ref.read(authUserProvider.notifier).updateProfile(
             current.copyWith(
               timezone: _selectedTimezone,
               notificationsEnabled: _notificationsEnabled,

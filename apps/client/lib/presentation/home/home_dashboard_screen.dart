@@ -19,7 +19,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= AppBreakpoints.desktop;
 
-    final user = ref.watch(authUserProvider);
+    final user = ref.watch(authUserProvider).valueOrNull;
     final hackathons = ref.watch(hackathonsProvider);
     final isDemo = hackathons.any((h) => h.isDemo);
     final milestones = ref.watch(milestonesProvider);

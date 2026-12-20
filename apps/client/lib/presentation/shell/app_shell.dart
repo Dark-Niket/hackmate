@@ -140,7 +140,7 @@ class _DesktopShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final user = ref.watch(authUserProvider);
+    final user = ref.watch(authUserProvider).valueOrNull;
     final unreadCount =
         ref.watch(notificationsProvider).where((n) => !n.isRead).length;
     final isDemo = ref.watch(hackathonsProvider).any((h) => h.isDemo);

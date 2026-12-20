@@ -94,6 +94,8 @@ This is a logical model. Dev 2 should convert it into reviewed SQL migrations, c
 - handoff_notes nullable
 - created_at, updated_at
 
+> **Backend migration note:** Migration `004_workflow_functions.sql` adds three nullable columns to `tasks`: `downstream_recipient_id uuid references auth.users(id)`, `linked_branch text`, and `pull_request_url text`. These match the Flutter client `HackTask` domain model (`downstreamRecipientId`, `linkedBranch`, `pullRequestUrl`). The column definitions above remain the baseline; these additions are nullable and do not rename or remove any existing field.
+
 ### task_assignees
 - task_id
 - user_id

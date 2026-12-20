@@ -24,7 +24,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final user = ref.watch(authUserProvider);
+    final user = ref.watch(authUserProvider).valueOrNull;
     final textTheme = Theme.of(context).textTheme;
 
     return SingleChildScrollView(

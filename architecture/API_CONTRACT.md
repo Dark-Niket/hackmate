@@ -116,6 +116,190 @@ Expected behaviour:
 - Record acknowledgement.
 - Notify upstream owner if configured.
 
+## Backend RPCs
+
+The four trusted RPCs below augment the required workflow actions above; they do not replace them. They are SECURITY DEFINER PostgreSQL functions that derive the caller from `auth.uid()` and never accept actor, reviewer, owner, role or membership IDs in the request. All IDs are UUID strings, timestamps are ISO-8601 UTC strings, and JSON keys are snake_case. RPC failures return a stable code in `error` plus a human-readable `message`.
+
+### submit_task_for_review
+
+Request:
+```json
+{
+  "task_id": "uuid",
+  "handoff_notes": "API endpoints are documented in README.",
+  "linked_branch": "feature/auth-api",
+  "pull_request_url": "https://github.com/org/repo/pull/12"
+}
+```
+`handoff_notes`, `linked_branch` and `pull_request_url` are optional; supplied values are coalesced with existing values.
+
+Success output:
+```json
+{
+  "task_id": "uuid",
+  "status": "ready_for_review",
+  "message": "Task submitted for review"
+}
+```
+
+Errors:
+- `not_found` — task does not exist.
+- `forbidden` — caller is not an assignee or authorized hackathon admin.
+- `dependency_not_satisfied` — a required dependency is not in `approved` or `done`.
+- `invalid_transition` — task is `blocked`, `approved` or `done`.
+- `validation_error` — acceptance checklist has incomplete items or required fields are missing.
+
+Behaviour: verify the caller, validate the checklist and dependencies, set `ready_for_review`, record an activity event, and notify the assigned reviewer. Do not infer approval from Git metadata.
+
+### review_task
+
+Request:
+```json
+{
+  "task_id": "uuid",
+  "decision": "approved",
+  "comment": "Acceptance criteria satisfied."
+}
+```
+`decision` is required and allowed: `approved`, `changes_requested`, `blocked`.
+
+Success output:
+```json
+{
+  "task_id": "uuid",
+  "status": "approved",
+  "decision": "approved",
+  "message": "Review recorded"
+}
+```
+The returned `status` is `approved` for `approved`, `changes_requested` for `changes_requested`, and `blocked` for `blocked`.
+
+Errors:
+- `not_found` — task does not exist.
+- `forbidden` — caller is not the assigned reviewer or an authorized admin.
+- `self_approval_not_allowed` — the decision is `approved` and the caller is the task creator.
+- `invalid_transition` — the task is not in a reviewable state (for example already `approved`/`done`, or blocked without a valid review path).
+- `validation_error` — the decision is not one of the allowed values.
+
+Behaviour: record an immutable review, update the task, re-evaluate downstream blocked tasks on approval, and notify the assignee and newly eligible downstream assignees. Acknowledgement is distinct from approval.
+
+### acknowledge_handoff
+
+Request:
+```json
+{
+  "task_id": "uuid",
+  "status": "acknowledged",
+  "note": "Received API details; starting integration."
+}
+```
+`status` is optional and defaults to `acknowledged`; allowed values are `acknowledged` and `declined`. `note` is optional.
+
+Success output:
+```json
+{
+  "task_id": "uuid",
+  "recipient_id": "uuid",
+  "status": "acknowledged",
+  "message": "Handoff acknowledgement recorded"
+}
+```
+
+Errors:
+- `not_found` — task does not exist.
+- `forbidden` — caller is not the task's `downstream_recipient_id`.
+- `validation_error` — no downstream recipient is set, or the status is invalid.
+
+Behaviour: insert a `handoff_acknowledgements` row, update the task's `updated_at`, and record an activity event. Acknowledgement is distinct from approval and does not approve the task.
+
+### record_milestone_submission
+
+Request:
+```json
+{
+  "milestone_id": "uuid",
+  "status": "submitted",
+  "evidence_url": "https://portal.example.org/receipt/123",
+  "confirmation_reference": "MRD-ABS-8841"
+}
+```
+`status` is required and allowed: `submitted`, `confirmed`. `evidence_url` and `confirmation_reference` are optional; supplied values are coalesced with existing values.
+
+Success output:
+```json
+{
+  "milestone_id": "uuid",
+  "status": "submitted",
+  "message": "Milestone submission recorded"
+}
+```
+
+Errors:
+- `not_found` — milestone does not exist.
+- `forbidden` — caller is not the milestone owner or an authorized hackathon admin.
+- `validation_error` — status is not `submitted` or `confirmed`.
+- `milestone_not_ready` — `submitted` was requested while the milestone is not `ready_to_submit` (prepared), or `confirmed` was requested while it is not `submitted`.
+- `invalid_transition` — the requested status is not a valid milestone transition (for example re-submitting a `submitted`/`confirmed` milestone, or confirming a `not_started`/`in_progress`/`ready_to_submit` milestone).
+
+Transition rules:
+
+| Current status | Requested | Result |
+| --- | --- | --- |
+| `ready_to_submit` (prepared) | `submitted` | success |
+| `submitted` | `confirmed` | success |
+| `not_started` / `in_progress` | `submitted` | `milestone_not_ready` / `invalid_transition` |
+| `submitted` / `confirmed` | `submitted` | `invalid_transition` |
+| `ready_to_submit` / `not_started` / `in_progress` | `confirmed` | `milestone_not_ready` / `invalid_transition` |
+
+Behaviour: verify the owner/admin, enforce the transition, persist `submitted_at` on first submission, store evidence/confirmation reference, and record an activity event. Prepared, submitted and confirmed remain distinct states.
+
+## GitHub webhook contract
+
+Endpoint:
+`POST {SUPABASE_URL}/functions/v1/github-webhook`
+
+Required headers:
+- `Content-Type: application/json`
+- `X-GitHub-Event` — GitHub event name (`push`, `pull_request`, `pull_request_review`, etc.).
+- `X-GitHub-Delivery` — unique GitHub delivery ID (UUID). This is the idempotency key; the value is stored in `git_events.provider_delivery_id` with a unique constraint.
+- `X-Hub-Signature-256` — `sha256=<hex>` HMAC-SHA256 of the raw request body using `HACKMATE_WEBHOOK_SECRET`.
+- Optional `User-Agent: GitHub-Hookshot/<version>`.
+
+Request body: the raw GitHub webhook JSON. Verify the signature over the exact raw bytes before parsing or trusting any field. Do not treat the payload as trusted until verification succeeds.
+
+Success response:
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
+```json
+{ "ok": true, "duplicate": false }
+```
+
+Duplicate delivery:
+```json
+{ "ok": true, "duplicate": true }
+```
+
+A duplicate returns success and does not create a second `git_events` row, activity event or notification.
+
+Error responses:
+- `401 Unauthorized` with `{ "error": "invalid_signature", "message": "..." }` when the signature is missing or invalid.
+- `400 Bad Request` with `validation_error` for malformed JSON or a missing/invalid `X-GitHub-Delivery` or `X-GitHub-Event`.
+- `429 Too Many Requests` with `rate_limited`.
+- `502`/`503` with `integration_unavailable` for transient downstream failures.
+
+GitHub retries non-2xx deliveries.
+
+Idempotency and ordering:
+- Deduplicate on `X-GitHub-Delivery` before any side effects.
+- Handle duplicate and out-of-order events safely; store `occurred_at` and `received_at`, and do not let an older event overwrite newer derived state.
+- Persist only safe metadata. Never store secrets, installation tokens or source code.
+- A push/PR event is evidence, not proof of task approval or completion. Human workflow state remains authoritative.
+- Processing errors may include `github_not_connected` (installation/repository not connected) and `github_permission_missing` (GitHub App lacks required permission).
+
+GitHub does not send a Supabase user JWT, so the webhook Edge Function must be deployed with JWT verification disabled (`supabase functions deploy github-webhook --no-verify-jwt`) and must rely on `X-Hub-Signature-256`.
+
 ## Git integration contract
 
 Client-facing repository summary:
@@ -161,6 +345,8 @@ Never return installation tokens or webhook secrets.
 - `github_permission_missing`
 - `rate_limited`
 - `integration_unavailable`
+- `invalid_signature`
+- `milestone_not_ready`
 
 ## Contract change protocol
 

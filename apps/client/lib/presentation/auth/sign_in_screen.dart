@@ -40,15 +40,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     try {
       final email = _emailController.text.trim();
       final displayName = email.split('@').first;
-      ref.read(authUserProvider.notifier).signIn(
-            UserProfile(
-              id: 'user-$displayName',
-              displayName: displayName,
-              email: email,
-              timezone: 'Asia/Kolkata',
-              notificationsEnabled: true,
-            ),
-          );
+      await ref.read(authUserProvider.notifier).signInWithGoogle();
+      if (mounted) {
+        context.go('/');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = error.toString();
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _continueWithGoogle() async {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await ref.read(authUserProvider.notifier).signInWithGoogle();
       if (mounted) {
         context.go('/');
       }
@@ -80,7 +96,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             timezone: 'Asia/Kolkata',
             notificationsEnabled: true,
           );
-      ref.read(authUserProvider.notifier).signIn(demoUser);
+      ref.read(authUserProvider.notifier).updateProfile(demoUser);
       if (mounted) {
         context.go('/');
       }
@@ -249,6 +265,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             child: Divider(color: colorScheme.outlineVariant),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: _isSubmitting ? null : _continueWithGoogle,
+                        icon: const Icon(Icons.login, size: 18),
+                        label: const Text('Continue with Google'),
                       ),
                       const SizedBox(height: 16),
                       OutlinedButton.icon(

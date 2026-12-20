@@ -2,6 +2,14 @@
 
 Record material decisions here. Newest decisions go at the top.
 
+## ADR-008 — Supabase Edge Functions + PostgreSQL RPCs for workflow transitions
+**Status:** Accepted
+**Date:** 2026-12-20
+**Decision:** Implement trusted workflow transitions as PostgreSQL SECURITY DEFINER RPCs (`submit_task_for_review`, `review_task`, `acknowledge_handoff`, `record_milestone_submission`) in `supabase/migrations/004_workflow_functions.sql`, with authorization derived from `auth.uid()` and explicit checks for assignee/reviewer/admin, self-approval, dependencies and milestone state. GitHub webhook intake is a TypeScript Supabase Edge Function (`functions/github-webhook/index.ts`) that verifies `X-Hub-Signature-256`, deduplicates `X-GitHub-Delivery` via `git_events.provider_delivery_id`, and stores only safe metadata. Push dispatch is a separate Edge Function (`functions/send-push-notification/index.ts`) using FCM and the service-role key.
+**Reason:** Keeps authorization and state transitions server-side where RLS and database constraints can enforce them, avoids trusting client-supplied actor/role IDs, and centralizes atomic workflow updates. Edge Functions keep the GitHub App private key, webhook secret and FCM credentials server-side while reusing Supabase deployment and auth.
+**Alternatives:** Client-direct PostgREST inserts/updates for transitions; a separate always-on backend service; client-side transition validation only.
+**Trade-off:** PostgreSQL functions couple workflow logic to schema migrations and require careful SQL/RLS testing; Edge Functions add cold starts, secret management and a distributed webhook/notification path; idempotency and out-of-order delivery must be handled explicitly; debugging spans database and Edge Function logs.
+
 ## ADR-001 — Flutter for shared clients
 **Status:** Proposed baseline  
 **Decision:** Use Flutter for Android and Windows initially, keeping iOS compatibility in mind.  

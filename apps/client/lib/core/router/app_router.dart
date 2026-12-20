@@ -21,7 +21,7 @@ import 'package:hackmate/presentation/team/team_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(Ref ref) {
-    ref.listen<Object?>(authUserProvider, (_, __) => notifyListeners());
+    ref.listen(authUserProvider, (_, __) => notifyListeners());
   }
 }
 
@@ -34,7 +34,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      final user = ref.read(authUserProvider);
+      final user = ref.read(authUserProvider).valueOrNull;
       final location = state.uri.path;
       final isAuthRoute = location == '/sign-in' || location == '/onboarding';
 
