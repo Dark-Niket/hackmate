@@ -32,7 +32,9 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze code
+        if: always()
         run: flutter analyze --fatal-infos
 
       - name: Run unit and widget tests
+        if: always()
         run: flutter test --reporter expanded
