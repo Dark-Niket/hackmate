@@ -43,12 +43,9 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hackmate-release.jks
-            cat <<EOF > android/key.properties
-          storePassword=$ANDROID_KEYSTORE_PASSWORD
-          keyPassword=$ANDROID_KEY_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=hackmate-release.jks
-          EOF
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=hackmate-release.jks\n' \
+              "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" \
+              > android/key.properties
           else
             echo "ANDROID_KEYSTORE_BASE64 not set; building without release keystore."
           fi
@@ -65,3 +62,20 @@ jobs:
           name: hackmate-android-arm64-release
           path: apps/client/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if ! gh release view "$TAG" --repo Dark-Niket/hackmate >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "$TAG" --notes "HackMate $TAG" --repo Dark-Niket/hackmate
+          fi
+
+      - name: Upload Android arm64 APK to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" apps/client/build/app/outputs/flutter-apk/app-release.apk --repo Dark-Niket/hackmate --clobber

@@ -28,11 +28,40 @@ jobs:
       - name: Ensure Windows runner files
         run: flutter create --platforms=windows --org com.hackmate.app --project-name hackmate .
 
+      - name: Restore Windows code signing certificate
+        env:
+          WINDOWS_CODE_SIGN_PFX_BASE64: ${{ secrets.WINDOWS_CODE_SIGN_PFX_BASE64 }}
+          WINDOWS_CODE_SIGN_PASSWORD: ${{ secrets.WINDOWS_CODE_SIGN_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ($env:WINDOWS_CODE_SIGN_PFX_BASE64) {
+            $bytes = [Convert]::FromBase64String($env:WINDOWS_CODE_SIGN_PFX_BASE64)
+            [System.IO.File]::WriteAllBytes("hackmate-windows-code-sign.pfx", $bytes)
+          } else {
+            Write-Host "WINDOWS_CODE_SIGN_PFX_BASE64 not set; building without code signing."
+          }
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build Windows release
         run: flutter build windows --release
+
+      - name: Sign Windows executable
+        if: env:WINDOWS_CODE_SIGN_PFX_BASE64
+        shell: pwsh
+        run: |
+          $exePath = "build/windows/x64/runner/Release/hackmate.exe"
+          if (Test-Path $exePath) {
+            $signtool = Get-ChildItem -Path "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            if ($signtool) {
+              & $signtool sign /f hackmate-windows-code-sign.pfx /p $env:WINDOWS_CODE_SIGN_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /v $exePath
+            } else {
+              Write-Host "signtool.exe not found; skipping code signing."
+            }
+          } else {
+            Write-Host "EXE not found at $exePath"
+          }
 
       - name: Package Windows release
         shell: pwsh
@@ -45,3 +74,20 @@ jobs:
           name: hackmate-windows-x64-release
           path: apps/client/hackmate-windows-x64-release.zip
           retention-days: 30
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if ! gh release view "$TAG" --repo Dark-Niket/hackmate >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "$TAG" --notes "HackMate $TAG" --repo Dark-Niket/hackmate
+          fi
+
+      - name: Upload Windows release to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" apps/client/hackmate-windows-x64-release.zip --repo Dark-Niket/hackmate --clobber
