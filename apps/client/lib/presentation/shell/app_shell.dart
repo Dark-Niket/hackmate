@@ -141,15 +141,12 @@ class _DesktopShell extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final user = ref.watch(authUserProvider);
-    final unreadCount = ref
-        .watch(notificationsProvider)
-        .where((n) => !n.isRead)
-        .length;
+    final unreadCount =
+        ref.watch(notificationsProvider).where((n) => !n.isRead).length;
     final isDemo = ref.watch(hackathonsProvider).any((h) => h.isDemo);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark ||
-        (themeMode == ThemeMode.system &&
-            theme.brightness == Brightness.dark);
+        (themeMode == ThemeMode.system && theme.brightness == Brightness.dark);
 
     return Scaffold(
       body: Row(
@@ -363,8 +360,7 @@ class _SidebarItem extends StatelessWidget {
                       color: selected
                           ? colorScheme.onPrimaryContainer
                           : colorScheme.onSurface,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -421,10 +417,8 @@ class _MobileShell extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDemo = ref.watch(hackathonsProvider).any((h) => h.isDemo);
-    final unreadCount = ref
-        .watch(notificationsProvider)
-        .where((n) => !n.isRead)
-        .length;
+    final unreadCount =
+        ref.watch(notificationsProvider).where((n) => !n.isRead).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -521,8 +515,7 @@ class _MobileShell extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final themeMode = ref.read(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark ||
-        (themeMode == ThemeMode.system &&
-            theme.brightness == Brightness.dark);
+        (themeMode == ThemeMode.system && theme.brightness == Brightness.dark);
 
     showModalBottomSheet<void>(
       context: context,
@@ -587,7 +580,8 @@ class _MobileShell extends ConsumerWidget {
                 leading: Icon(
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 ),
-                title: Text(isDark ? 'Switch to light theme' : 'Switch to dark theme'),
+                title: Text(
+                    isDark ? 'Switch to light theme' : 'Switch to dark theme'),
                 onTap: () {
                   ref.read(themeModeProvider.notifier).toggle();
                   Navigator.pop(sheetContext);

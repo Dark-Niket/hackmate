@@ -215,8 +215,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       _WorkspaceOptionTile(
                         title: 'Personal',
                         subtitle: 'Track solo hackathons and milestones.',
-                        selected:
-                            _workspaceChoice == _WorkspaceChoice.personal,
+                        selected: _workspaceChoice == _WorkspaceChoice.personal,
                         onTap: () => setState(
                           () => _workspaceChoice = _WorkspaceChoice.personal,
                         ),
@@ -294,9 +293,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: _isSubmitting
-                            ? null
-                            : () => context.go('/sign-in'),
+                        onPressed:
+                            _isSubmitting ? null : () => context.go('/sign-in'),
                         child: const Text('Back to sign in'),
                       ),
                     ],
@@ -342,7 +340,8 @@ class _WorkspaceOptionTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: selected ? colorScheme.primary : colorScheme.outlineVariant,
+              color:
+                  selected ? colorScheme.primary : colorScheme.outlineVariant,
               width: selected ? 1.5 : 1,
             ),
           ),

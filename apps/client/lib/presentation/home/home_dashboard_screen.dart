@@ -42,9 +42,8 @@ class HomeDashboardScreen extends ConsumerWidget {
             .where((h) => h.id == nextMilestone.hackathonId)
             .firstOrNull;
 
-    final reviewTasks = tasks
-        .where((t) => t.status == TaskStatus.readyForReview)
-        .toList();
+    final reviewTasks =
+        tasks.where((t) => t.status == TaskStatus.readyForReview).toList();
     final blockedTasks =
         tasks.where((t) => t.status == TaskStatus.blocked).toList();
     final pendingHandoffTasks = tasks
@@ -269,9 +268,8 @@ class _NextUpMilestoneCard extends StatelessWidget {
                   Text(
                     'NEXT UP',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: isOverdue
-                          ? colorScheme.error
-                          : colorScheme.primary,
+                      color:
+                          isOverdue ? colorScheme.error : colorScheme.primary,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                     ),
@@ -436,7 +434,8 @@ class _NeedsMyActionSection extends StatelessWidget {
                 badgeColor: colorScheme.primaryContainer,
                 badgeTextColor: colorScheme.onPrimaryContainer,
                 title: task.title,
-                subtitle: task.handoffNotes ?? 'Human review required before approval.',
+                subtitle: task.handoffNotes ??
+                    'Human review required before approval.',
                 onTap: () => context.go('/tasks/${task.id}'),
               ),
             for (final task in blockedTasks)
@@ -598,9 +597,8 @@ class _ActiveHackathonsSection extends StatelessWidget {
             for (final h in hackathons) ...[
               _HackathonSummaryCard(
                 hackathon: h,
-                milestones: milestones
-                    .where((m) => m.hackathonId == h.id)
-                    .toList(),
+                milestones:
+                    milestones.where((m) => m.hackathonId == h.id).toList(),
               ),
               const SizedBox(height: 8),
             ],
@@ -740,7 +738,8 @@ String _formatCountdown(Duration d) {
   if (d.isNegative) {
     final abs = d.abs();
     if (abs.inDays > 0) return '${abs.inDays}d ${abs.inHours % 24}h overdue';
-    if (abs.inHours > 0) return '${abs.inHours}h ${abs.inMinutes % 60}m overdue';
+    if (abs.inHours > 0)
+      return '${abs.inHours}h ${abs.inMinutes % 60}m overdue';
     return '${abs.inMinutes}m overdue';
   }
   if (d.inDays > 0) return '${d.inDays}d ${d.inHours % 24}h left';

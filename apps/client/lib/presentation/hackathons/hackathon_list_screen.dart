@@ -24,7 +24,8 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDesktop = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
     final hackathons = ref.watch(hackathonsProvider);
     final milestones = ref.watch(milestonesProvider);
@@ -36,8 +37,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchesName = h.name.toLowerCase().contains(q);
-        final matchesOrganizer =
-            (h.organizer ?? '').toLowerCase().contains(q);
+        final matchesOrganizer = (h.organizer ?? '').toLowerCase().contains(q);
         if (!matchesName && !matchesOrganizer) return false;
       }
       return true;
@@ -86,7 +86,8 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                   prefixIcon: Icon(Icons.search, size: 20),
                   hintText: 'Filter by hackathon or organizer...',
                 ),
-                onChanged: (value) => setState(() => _searchQuery = value.trim()),
+                onChanged: (value) =>
+                    setState(() => _searchQuery = value.trim()),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -103,8 +104,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                       label: Text(_statusLabel(status)),
                       selected: _statusFilter == status,
                       onSelected: (_) => setState(() {
-                        _statusFilter =
-                            _statusFilter == status ? null : status;
+                        _statusFilter = _statusFilter == status ? null : status;
                       }),
                     ),
                 ],

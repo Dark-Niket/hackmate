@@ -140,7 +140,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDesktop = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(isDesktop ? 24 : 16),
@@ -206,7 +207,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                         maxLines: 3,
                         decoration: const InputDecoration(
                           labelText: 'Description',
-                          hintText: 'Track, theme, or judging criteria notes...',
+                          hintText:
+                              'Track, theme, or judging criteria notes...',
                         ),
                       ),
                       const SizedBox(height: 14),

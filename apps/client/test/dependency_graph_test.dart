@@ -120,8 +120,7 @@ void main() {
     });
 
     test('remains blocked if any of multiple prerequisites is incomplete', () {
-      final approvedPrereq =
-          _makeTask(id: 'p1', status: TaskStatus.approved);
+      final approvedPrereq = _makeTask(id: 'p1', status: TaskStatus.approved);
       final pendingPrereq =
           _makeTask(id: 'p2', status: TaskStatus.readyForReview);
       final downstream = _makeTask(

@@ -36,9 +36,8 @@ class NotificationsScreen extends ConsumerWidget {
                 : '$unreadCount unread notification${unreadCount == 1 ? '' : 's'}',
             trailing: unreadCount > 0
                 ? OutlinedButton.icon(
-                    onPressed: () => ref
-                        .read(notificationsProvider.notifier)
-                        .markAllRead(),
+                    onPressed: () =>
+                        ref.read(notificationsProvider.notifier).markAllRead(),
                     icon: const Icon(Icons.done_all, size: 16),
                     label: const Text('Mark all read'),
                   )

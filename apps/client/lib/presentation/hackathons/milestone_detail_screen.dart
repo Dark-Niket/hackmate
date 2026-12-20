@@ -25,8 +25,7 @@ class MilestoneDetailScreen extends ConsumerStatefulWidget {
       _MilestoneDetailScreenState();
 }
 
-class _MilestoneDetailScreenState
-    extends ConsumerState<MilestoneDetailScreen> {
+class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
   final _evidenceFormKey = GlobalKey<FormState>();
   final _evidenceController = TextEditingController();
   final _confirmFormKey = GlobalKey<FormState>();
@@ -85,7 +84,8 @@ class _MilestoneDetailScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDesktop = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
     final milestones = ref.watch(milestonesProvider);
     final milestone =
@@ -342,7 +342,8 @@ class _MilestoneDetailScreenState
                               alignment: Alignment.centerRight,
                               child: FilledButton.icon(
                                 onPressed: () => _recordSubmission(milestone),
-                                icon: const Icon(Icons.upload_outlined, size: 18),
+                                icon:
+                                    const Icon(Icons.upload_outlined, size: 18),
                                 label: const Text('Record submission'),
                               ),
                             ),

@@ -55,8 +55,7 @@ class MockData {
       teamId: 'team-meridian',
       name: 'Meridian AI Hackathon',
       organizer: 'Meridian Labs',
-      description:
-          'Build developer-grade workflow tools with verifiable human '
+      description: 'Build developer-grade workflow tools with verifiable human '
           'checkpoints and clean audit trails.',
       websiteUrl: 'https://meridian.example.org',
       submissionUrl: 'https://portal.meridian.example.org/submit',
@@ -300,8 +299,7 @@ class MockData {
       hackathonId: 'hack-1',
       milestoneId: 'ms-3',
       title: 'Wire client review & handoff sheet',
-      description:
-          'Connect task detail drawer to review decision and handoff '
+      description: 'Connect task detail drawer to review decision and handoff '
           'acknowledgement actions.',
       status: TaskStatus.blocked,
       priority: TaskPriority.high,

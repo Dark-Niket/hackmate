@@ -316,8 +316,10 @@ class TaskDetailPane extends ConsumerWidget {
     required WidgetRef ref,
     required HackTask task,
   }) async {
-    final notesController = TextEditingController(text: task.handoffNotes ?? '');
-    final branchController = TextEditingController(text: task.linkedBranch ?? '');
+    final notesController =
+        TextEditingController(text: task.handoffNotes ?? '');
+    final branchController =
+        TextEditingController(text: task.linkedBranch ?? '');
     final prController = TextEditingController(text: task.pullRequestUrl ?? '');
 
     try {
@@ -427,7 +429,8 @@ class TaskDetailPane extends ConsumerWidget {
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Review comment',
-                  hintText: 'Record your verification notes or requested changes',
+                  hintText:
+                      'Record your verification notes or requested changes',
                 ),
               ),
             ),
@@ -871,7 +874,9 @@ class _DependenciesSection extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     Icon(
-                      isSatisfied ? Icons.check_circle_outline : Icons.lock_clock,
+                      isSatisfied
+                          ? Icons.check_circle_outline
+                          : Icons.lock_clock,
                       size: 16,
                       color: isSatisfied ? colors.success : colors.blocked,
                     ),

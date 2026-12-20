@@ -36,8 +36,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final user = ref.read(authUserProvider);
       final location = state.uri.path;
-      final isAuthRoute =
-          location == '/sign-in' || location == '/onboarding';
+      final isAuthRoute = location == '/sign-in' || location == '/onboarding';
 
       if (user == null) {
         return isAuthRoute ? null : '/sign-in';

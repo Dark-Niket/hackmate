@@ -20,11 +20,11 @@ class HackathonDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDesktop = MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
     final hackathons = ref.watch(hackathonsProvider);
-    final hackathon =
-        hackathons.where((h) => h.id == hackathonId).firstOrNull;
+    final hackathon = hackathons.where((h) => h.id == hackathonId).firstOrNull;
 
     if (hackathon == null) {
       return Center(
@@ -449,9 +449,7 @@ class _MilestoneTimelineRow extends StatelessWidget {
                         ? colorScheme.primary
                         : colorScheme.surfaceContainerHighest,
                     border: Border.all(
-                      color: isDone
-                          ? colorScheme.primary
-                          : colorScheme.outline,
+                      color: isDone ? colorScheme.primary : colorScheme.outline,
                       width: 2,
                     ),
                   ),
