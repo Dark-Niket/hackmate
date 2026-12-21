@@ -177,7 +177,7 @@ class HackathonsNotifier extends Notifier<List<Hackathon>> {
     }
   }
 
-  Future<void> addHackathon(Hackathon hackathon) async {
+  Future<Hackathon> addHackathon(Hackathon hackathon) async {
     state = [...state, hackathon];
     if (!ref.read(isDemoSessionProvider)) {
       final user = ref.read(authUserProvider).valueOrNull;
@@ -189,8 +189,10 @@ class HackathonsNotifier extends Notifier<List<Hackathon>> {
           for (final item in state)
             if (item.id == hackathon.id) created else item,
         ];
+        return created;
       }
     }
+    return hackathon;
   }
 
   Future<void> updateHackathon(Hackathon updated) async {

@@ -330,6 +330,53 @@ Client-facing Git event:
 
 Never return installation tokens or webhook secrets.
 
+## AI hackathon extraction contract
+
+Endpoint:
+`POST {SUPABASE_URL}/functions/v1/extract-hackathon`
+
+Requires authenticated Supabase user JWT (`Authorization: Bearer <token>`). Extracted values are advisory and require user confirmation in the UI before saving (`AGENTS.md` §2).
+
+Request:
+```json
+{
+  "url": "https://unstop.com/hackathons/example",
+  "raw_text": "Optional pasted page text or announcement email"
+}
+```
+At least one of `url` or `raw_text` is required.
+
+Success output (`200 OK`):
+```json
+{
+  "hackathon": {
+    "name": "Meridian Hackathon",
+    "organizer": "Organizer",
+    "description": "Short summary",
+    "website_url": "https://unstop.com/hackathons/example",
+    "submission_url": "https://unstop.com/hackathons/example",
+    "format": "online",
+    "location": null,
+    "timezone": "Asia/Kolkata",
+    "starts_at": "2027-01-10T09:00:00Z",
+    "ends_at": "2027-01-12T18:00:00Z"
+  },
+  "milestones": [
+    {
+      "title": "Registration closes",
+      "category": "registration",
+      "description": null,
+      "due_at": "2027-01-05T18:29:00Z",
+      "timezone": "Asia/Kolkata",
+      "required_format": null,
+      "source_snippet": "Register before Jan 5, 11:59 PM IST",
+      "confidence": "high"
+    }
+  ],
+  "warnings": []
+}
+```
+
 ## Error codes (initial set)
 
 - `unauthenticated`

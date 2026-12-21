@@ -120,6 +120,71 @@ class SupabaseHackathonRepository {
     return _milestoneFromMap(updated);
   }
 
+  /// Calls the `extract-hackathon` Edge Function to extract candidate event
+  /// metadata and milestones from a URL or pasted text.
+  Future<ExtractedHackathonResult> extractFromUrlOrText({
+    String? url,
+    String? rawText,
+  }) async {
+    final body = <String, dynamic>{};
+    if (url != null && url.trim().isNotEmpty) {
+      body['url'] = url.trim();
+    }
+    if (rawText != null && rawText.trim().isNotEmpty) {
+      body['raw_text'] = rawText.trim();
+    }
+
+    final response = await supabase.functions.invoke(
+      'extract-hackathon',
+      body: body,
+    );
+
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw StateError('Unexpected response from AI extractor.');
+    }
+    if (data.containsKey('error')) {
+      throw StateError(
+        data['message'] as String? ?? 'AI extraction failed.',
+      );
+    }
+
+    final hMap = (data['hackathon'] as Map<String, dynamic>?) ?? const {};
+    final rawMilestones = (data['milestones'] as List<dynamic>?) ?? const [];
+    final rawWarnings = (data['warnings'] as List<dynamic>?) ?? const [];
+
+    return ExtractedHackathonResult(
+      name: hMap['name'] as String?,
+      organizer: hMap['organizer'] as String?,
+      description: hMap['description'] as String?,
+      websiteUrl: hMap['website_url'] as String?,
+      submissionUrl: hMap['submission_url'] as String?,
+      format: EventFormat.values.firstWhere(
+        (e) => e.name == hMap['format'],
+        orElse: () => EventFormat.online,
+      ),
+      location: hMap['location'] as String?,
+      timezone: hMap['timezone'] as String? ?? 'Asia/Kolkata',
+      startsAt: _parseDate(hMap['starts_at']),
+      endsAt: _parseDate(hMap['ends_at']),
+      milestones: [
+        for (final item in rawMilestones)
+          if (item is Map<String, dynamic>)
+            ExtractedMilestoneDraft(
+              title: item['title'] as String? ?? 'Milestone',
+              category: _categoryFromDb(item['category'] as String?),
+              description: item['description'] as String?,
+              dueAt: _parseDate(item['due_at']) ?? DateTime.now().toUtc(),
+              timezone: item['timezone'] as String? ?? 'Asia/Kolkata',
+              requiredFormat: item['required_format'] as String?,
+              sourceSnippet: item['source_snippet'] as String?,
+              confidence: item['confidence'] as String? ?? 'medium',
+            ),
+      ],
+      warnings: [for (final w in rawWarnings) w.toString()],
+    );
+  }
+
   /// Calls the trusted `record_milestone_submission` RPC for `submitted` or
   /// `confirmed` transitions.
   Future<void> recordMilestoneSubmission({
@@ -292,5 +357,75 @@ class SupabaseHackathonRepository {
       default:
         return MilestoneCategory.custom;
     }
+  }
+}
+
+/// Candidate hackathon and milestone data returned by `extract-hackathon`.
+class ExtractedHackathonResult {
+  const ExtractedHackathonResult({
+    this.name,
+    this.organizer,
+    this.description,
+    this.websiteUrl,
+    this.submissionUrl,
+    required this.format,
+    this.location,
+    required this.timezone,
+    this.startsAt,
+    this.endsAt,
+    required this.milestones,
+    required this.warnings,
+  });
+
+  final String? name;
+  final String? organizer;
+  final String? description;
+  final String? websiteUrl;
+  final String? submissionUrl;
+  final EventFormat format;
+  final String? location;
+  final String timezone;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final List<ExtractedMilestoneDraft> milestones;
+  final List<String> warnings;
+}
+
+/// Single candidate milestone extracted by AI, pending user confirmation.
+class ExtractedMilestoneDraft {
+  const ExtractedMilestoneDraft({
+    required this.title,
+    required this.category,
+    this.description,
+    required this.dueAt,
+    required this.timezone,
+    this.requiredFormat,
+    this.sourceSnippet,
+    required this.confidence,
+    this.selected = true,
+  });
+
+  final String title;
+  final MilestoneCategory category;
+  final String? description;
+  final DateTime dueAt;
+  final String timezone;
+  final String? requiredFormat;
+  final String? sourceSnippet;
+  final String confidence;
+  final bool selected;
+
+  ExtractedMilestoneDraft copyWith({bool? selected}) {
+    return ExtractedMilestoneDraft(
+      title: title,
+      category: category,
+      description: description,
+      dueAt: dueAt,
+      timezone: timezone,
+      requiredFormat: requiredFormat,
+      sourceSnippet: sourceSnippet,
+      confidence: confidence,
+      selected: selected ?? this.selected,
+    );
   }
 }

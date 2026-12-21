@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
+import 'package:hackmate/data/repositories/supabase_hackathon_repository.dart';
 import 'package:hackmate/domain/models/models.dart';
 
 const List<String> _formTimezones = [
@@ -35,6 +36,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
   final _websiteUrlController = TextEditingController();
   final _submissionUrlController = TextEditingController();
   final _locationController = TextEditingController();
+  final _aiUrlController = TextEditingController();
+  final _aiRawTextController = TextEditingController();
 
   EventFormat _format = EventFormat.online;
   ParticipationStatus _participationStatus = ParticipationStatus.registered;
@@ -42,6 +45,11 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
   DateTime? _startsAt;
   DateTime? _endsAt;
   bool _isSubmitting = false;
+  bool _isExtracting = false;
+  bool _showRawTextInput = false;
+  String? _extractError;
+  List<String> _extractWarnings = const [];
+  List<ExtractedMilestoneDraft> _extractedMilestones = const [];
 
   @override
   void dispose() {
@@ -51,7 +59,112 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
     _websiteUrlController.dispose();
     _submissionUrlController.dispose();
     _locationController.dispose();
+    _aiUrlController.dispose();
+    _aiRawTextController.dispose();
     super.dispose();
+  }
+
+  Future<void> _extractFromUrlOrText() async {
+    final url = _aiUrlController.text.trim();
+    final rawText = _aiRawTextController.text.trim();
+    if (url.isEmpty && rawText.isEmpty) {
+      setState(() {
+        _extractError = 'Paste a hackathon URL (e.g. Unstop) or page text.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isExtracting = true;
+      _extractError = null;
+      _extractWarnings = const [];
+    });
+
+    try {
+      final isDemo = ref.read(isDemoSessionProvider);
+      final ExtractedHackathonResult result;
+      if (isDemo) {
+        result = ExtractedHackathonResult(
+          name: url.contains('unstop')
+              ? 'Unstop Hackathon (Demo Preview)'
+              : 'Extracted Hackathon (Demo Preview)',
+          organizer: 'Demo Organizer',
+          description: 'Extracted from demo mode. Connect Supabase with an '
+              'AI key for live website extraction.',
+          websiteUrl: url.isNotEmpty ? url : null,
+          submissionUrl: url.isNotEmpty ? url : null,
+          format: EventFormat.online,
+          timezone: 'Asia/Kolkata',
+          startsAt: DateTime.now().toUtc().add(const Duration(days: 7)),
+          endsAt: DateTime.now().toUtc().add(const Duration(days: 9)),
+          milestones: [
+            ExtractedMilestoneDraft(
+              title: 'Registration closes',
+              category: MilestoneCategory.registration,
+              dueAt: DateTime.now().toUtc().add(const Duration(days: 4)),
+              timezone: 'Asia/Kolkata',
+              sourceSnippet: 'Demo preview — verify dates before saving',
+              confidence: 'medium',
+            ),
+            ExtractedMilestoneDraft(
+              title: 'PPT / Idea submission',
+              category: MilestoneCategory.pptSubmission,
+              dueAt: DateTime.now().toUtc().add(const Duration(days: 6)),
+              timezone: 'Asia/Kolkata',
+              sourceSnippet: 'Demo preview — verify dates before saving',
+              confidence: 'medium',
+            ),
+          ],
+          warnings: const [
+            'Demo Workspace preview: sign in with Supabase to extract live websites.',
+          ],
+        );
+      } else {
+        result = await ref
+            .read(supabaseHackathonRepositoryProvider)
+            .extractFromUrlOrText(url: url, rawText: rawText);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        if ((result.name ?? '').isNotEmpty) {
+          _nameController.text = result.name!;
+        }
+        if ((result.organizer ?? '').isNotEmpty) {
+          _organizerController.text = result.organizer!;
+        }
+        if ((result.description ?? '').isNotEmpty) {
+          _descriptionController.text = result.description!;
+        }
+        if ((result.websiteUrl ?? '').isNotEmpty) {
+          _websiteUrlController.text = result.websiteUrl!;
+        }
+        if ((result.submissionUrl ?? '').isNotEmpty) {
+          _submissionUrlController.text = result.submissionUrl!;
+        }
+        if ((result.location ?? '').isNotEmpty) {
+          _locationController.text = result.location!;
+        }
+        _format = result.format;
+        if (_formTimezones.contains(result.timezone)) {
+          _timezone = result.timezone;
+        }
+        _startsAt = result.startsAt ?? _startsAt;
+        _endsAt = result.endsAt ?? _endsAt;
+        _extractedMilestones = result.milestones;
+        _extractWarnings = result.warnings;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _extractError = error.toString();
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isExtracting = false);
+      }
+    }
   }
 
   Future<void> _pickDate({required bool isStart}) async {
@@ -125,9 +238,39 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         createdAt: DateTime.now().toUtc(),
       );
 
-      ref.read(hackathonsProvider.notifier).addHackathon(hackathon);
+      final created = await ref
+          .read(hackathonsProvider.notifier)
+          .addHackathon(hackathon);
+
+      final selectedMilestones =
+          _extractedMilestones.where((m) => m.selected).toList();
+      for (var i = 0; i < selectedMilestones.length; i++) {
+        final draft = selectedMilestones[i];
+        await ref.read(milestonesProvider.notifier).addMilestone(
+              Milestone(
+                id: 'ms-${DateTime.now().millisecondsSinceEpoch}-$i',
+                hackathonId: created.id,
+                title: draft.title,
+                category: draft.category,
+                description: draft.description,
+                dueAt: draft.dueAt,
+                timezone: draft.timezone,
+                sourceUrl: _websiteUrlController.text.trim().isEmpty
+                    ? null
+                    : _websiteUrlController.text.trim(),
+                sourceNote: draft.sourceSnippet,
+                requiredFormat: draft.requiredFormat,
+                submissionPortalUrl:
+                    _submissionUrlController.text.trim().isEmpty
+                        ? null
+                        : _submissionUrlController.text.trim(),
+                status: MilestoneStatus.notStarted,
+              ),
+            );
+      }
+
       if (mounted) {
-        context.go('/hackathons/$id');
+        context.go('/hackathons/${created.id}');
       }
     } finally {
       if (mounted) {
@@ -166,6 +309,167 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 18,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Auto-fill deadlines from URL (AI)',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Paste an Unstop, Devpost, or event link. You can review '
+                      'and edit every extracted date before saving.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _aiUrlController,
+                      keyboardType: TextInputType.url,
+                      decoration: const InputDecoration(
+                        labelText: 'Hackathon website URL',
+                        hintText: 'https://unstop.com/hackathons/...',
+                      ),
+                    ),
+                    if (_showRawTextInput) ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _aiRawTextController,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Pasted page text or email (optional)',
+                          hintText:
+                              'If a site blocks fetching, copy & paste the '
+                              'dates/rounds text here.',
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: _isExtracting
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _showRawTextInput = !_showRawTextInput;
+                                  });
+                                },
+                          child: Text(
+                            _showRawTextInput
+                                ? 'Hide pasted text'
+                                : 'Site blocked? Paste text instead',
+                          ),
+                        ),
+                        FilledButton.tonalIcon(
+                          onPressed:
+                              _isExtracting ? null : _extractFromUrlOrText,
+                          icon: _isExtracting
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.auto_awesome, size: 16),
+                          label: Text(
+                            _isExtracting
+                                ? 'Extracting...'
+                                : 'Extract deadlines',
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_extractError != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        _extractError!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.error,
+                        ),
+                      ),
+                    ],
+                    for (final warning in _extractWarnings) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        warning,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    if (_extractedMilestones.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      const Divider(),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Confirm extracted deadlines '
+                        '(${_extractedMilestones.where((m) => m.selected).length}'
+                        '/${_extractedMilestones.length} selected)',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 6),
+                      for (var i = 0; i < _extractedMilestones.length; i++)
+                        CheckboxListTile(
+                          value: _extractedMilestones[i].selected,
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(_extractedMilestones[i].title),
+                          subtitle: Text(
+                            '${_formatDateTime(_extractedMilestones[i].dueAt)} '
+                            '(${_extractedMilestones[i].timezone})'
+                            '${_extractedMilestones[i].sourceSnippet != null ? '\n"${_extractedMilestones[i].sourceSnippet}"' : ''}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          onChanged: (checked) {
+                            setState(() {
+                              _extractedMilestones = [
+                                for (var j = 0;
+                                    j < _extractedMilestones.length;
+                                    j++)
+                                  if (j == i)
+                                    _extractedMilestones[j].copyWith(
+                                      selected: checked ?? false,
+                                    )
+                                  else
+                                    _extractedMilestones[j],
+                              ];
+                            });
+                          },
+                        ),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               Container(
@@ -381,5 +685,13 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
   String _formatDate(DateTime dt) {
     final u = dt.toUtc();
     return '${u.year}-${u.month.toString().padLeft(2, '0')}-${u.day.toString().padLeft(2, '0')}';
+  }
+
+  String _formatDateTime(DateTime dt) {
+    final local = dt.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')} '
+        '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}';
   }
 }
