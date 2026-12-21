@@ -116,7 +116,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
             ),
           ],
           warnings: const [
-            'Demo Workspace preview: sign in with Supabase to extract live websites.',
+            'Demo Workspace preview: sign in with Supabase to extract live '
+                'websites.',
           ],
         );
       } else {
@@ -434,8 +435,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       const SizedBox(height: 10),
                       Text(
                         'Confirm extracted deadlines '
-                        '(${_extractedMilestones.where((m) => m.selected).length}'
-                        '/${_extractedMilestones.length} selected)',
+                        '(${_extractedMilestones.where((m) => m.selected).length}/'
+                        '${_extractedMilestones.length} selected)',
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 6),
@@ -446,9 +447,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(_extractedMilestones[i].title),
                           subtitle: Text(
-                            '${_formatDateTime(_extractedMilestones[i].dueAt)} '
-                            '(${_extractedMilestones[i].timezone})'
-                            '${_extractedMilestones[i].sourceSnippet != null ? '\n"${_extractedMilestones[i].sourceSnippet}"' : ''}',
+                            _milestoneSubtitle(_extractedMilestones[i]),
                             style: theme.textTheme.bodySmall,
                           ),
                           onChanged: (checked) {
@@ -680,6 +679,13 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         ),
       ),
     );
+  }
+
+  String _milestoneSubtitle(ExtractedMilestoneDraft draft) {
+    final base = '${_formatDateTime(draft.dueAt)} (${draft.timezone})';
+    final snippet = draft.sourceSnippet;
+    if (snippet == null || snippet.isEmpty) return base;
+    return '$base\n"$snippet"';
   }
 
   String _formatDate(DateTime dt) {
