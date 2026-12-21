@@ -14,6 +14,8 @@ jobs:
   build-android-arm64:
     name: Build Signed Android arm64 APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
