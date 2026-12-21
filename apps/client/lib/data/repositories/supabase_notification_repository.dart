@@ -23,24 +23,30 @@ class SupabaseNotificationRepository {
           entityType: row['entity_type'] as String?,
           entityId: row['entity_id'] as String?,
           isRead: row['read_at'] != null,
-          createdAt:
-              DateTime.tryParse(row['created_at'] as String? ?? '')?.toUtc() ??
-                  DateTime.now().toUtc(),
+          createdAt: _parseCreatedAt(row['created_at']),
         ),
     ];
   }
 
+  static DateTime _parseCreatedAt(dynamic value) {
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value)?.toUtc() ?? DateTime.now().toUtc();
+    }
+    return DateTime.now().toUtc();
+  }
+
   Future<void> markRead(String notificationId) async {
+    final nowIso = DateTime.now().toUtc().toIso8601String();
     await supabase
         .from('notifications')
-        .update({'read_at': DateTime.now().toUtc().toIso8601String()})
-        .eq('id', notificationId);
+        .update({'read_at': nowIso}).eq('id', notificationId);
   }
 
   Future<void> markAllRead(String userId) async {
+    final nowIso = DateTime.now().toUtc().toIso8601String();
     await supabase
         .from('notifications')
-        .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+        .update({'read_at': nowIso})
         .eq('recipient_id', userId)
         .isFilter('read_at', null);
   }
