@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hackmate-windows-x64-release
-          path: apps/client/hackmate-windows-x64-release.zip
+          path: hackmate-windows-x64-release.zip
           retention-days: 30
 
       - name: Create or update GitHub Release
@@ -92,4 +92,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" apps/client/hackmate-windows-x64-release.zip --repo Dark-Niket/hackmate --clobber
+          gh release upload "${GITHUB_REF_NAME}" hackmate-windows-x64-release.zip --repo Dark-Niket/hackmate --clobber

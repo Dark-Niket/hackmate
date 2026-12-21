@@ -62,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hackmate-android-arm64-release
-          path: apps/client/build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: Create or update GitHub Release
@@ -80,4 +80,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" apps/client/build/app/outputs/flutter-apk/app-release.apk --repo Dark-Niket/hackmate --clobber
+          gh release upload "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/app-release.apk --repo Dark-Niket/hackmate --clobber
