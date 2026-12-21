@@ -450,21 +450,10 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                             _milestoneSubtitle(_extractedMilestones[i]),
                             style: theme.textTheme.bodySmall,
                           ),
-                          onChanged: (checked) {
-                            setState(() {
-                              _extractedMilestones = [
-                                for (var j = 0;
-                                    j < _extractedMilestones.length;
-                                    j++)
-                                  if (j == i)
-                                    _extractedMilestones[j].copyWith(
-                                      selected: checked ?? false,
-                                    )
-                                  else
-                                    _extractedMilestones[j],
-                              ];
-                            });
-                          },
+                          onChanged: (checked) => _toggleMilestone(
+                            i,
+                            checked ?? false,
+                          ),
                         ),
                     ],
                   ],
@@ -679,6 +668,12 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         ),
       ),
     );
+  }
+
+  void _toggleMilestone(int index, bool selected) {
+    final updated = List<ExtractedMilestoneDraft>.from(_extractedMilestones);
+    updated[index] = updated[index].copyWith(selected: selected);
+    setState(() => _extractedMilestones = updated);
   }
 
   String _milestoneSubtitle(ExtractedMilestoneDraft draft) {
