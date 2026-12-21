@@ -316,7 +316,8 @@ class TasksNotifier extends Notifier<List<HackTask>> {
 
   Future<void> _hydrateFromSupabase() async {
     try {
-      final remote = await ref.read(supabaseTaskRepositoryProvider).fetchTasks();
+      final remote =
+          await ref.read(supabaseTaskRepositoryProvider).fetchTasks();
       state = remote;
     } catch (_) {
       // Keep current state if offline or unavailable.

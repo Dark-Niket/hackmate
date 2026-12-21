@@ -234,7 +234,9 @@ class SupabaseAuthRepository implements AuthRepository {
         TeamMember(
           id: entry.key,
           displayName: (profilesById[entry.key]?['display_name'] as String?) ??
-              (entry.key == userId ? (_profile?.displayName ?? 'You') : 'Teammate'),
+              (entry.key == userId
+                  ? (_profile?.displayName ?? 'You')
+                  : 'Teammate'),
           email: entry.key == userId ? (_profile?.email ?? '') : '',
           role: entry.value,
           timezone: (profilesById[entry.key]?['timezone'] as String?) ?? 'UTC',

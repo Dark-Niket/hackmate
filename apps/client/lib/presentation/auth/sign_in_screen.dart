@@ -6,7 +6,7 @@ import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 
-/// Clean sign-in & sign-up screen supporting email/password, Google, and Demo Workspace.
+/// Sign-in & sign-up screen supporting email/password, Google, and Demo.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -278,7 +278,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : Text(_isSignUpMode ? 'Create account' : 'Sign in'),
+                            : Text(
+                                _isSignUpMode ? 'Create account' : 'Sign in',
+                              ),
                       ),
                       const SizedBox(height: 8),
                       TextButton(

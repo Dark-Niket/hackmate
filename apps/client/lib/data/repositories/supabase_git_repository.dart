@@ -23,8 +23,9 @@ class SupabaseGitRepository {
         .order('received_at', ascending: false)
         .limit(50);
 
-    DateTime lastPush = DateTime.tryParse(repo['updated_at'] as String? ?? '') ??
-        DateTime.now().toUtc();
+    DateTime lastPush =
+        DateTime.tryParse(repo['updated_at'] as String? ?? '') ??
+            DateTime.now().toUtc();
     final branches = <String>{};
     var openPrs = 0;
 
@@ -61,7 +62,8 @@ class SupabaseGitRepository {
         .from('git_events')
         .select(
           'id, repository_id, event_type, actor_login, ref_name, '
-          'commit_sha, pull_request_number, safe_summary, occurred_at, received_at',
+          'commit_sha, pull_request_number, safe_summary, '
+          'occurred_at, received_at',
         )
         .order('received_at', ascending: false)
         .limit(40);

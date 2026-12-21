@@ -117,9 +117,18 @@ void main() {
         expect(find.text('Submit for review'), findsOneWidget);
         expect(find.text('Technical & Git details (optional)'), findsOneWidget);
 
+        await tester.ensureVisible(
+          find.text('Technical & Git details (optional)'),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Technical & Git details (optional)'));
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(
+          find.text(
+            'Git activity is evidence only — human review is required for approval.',
+          ),
+        );
         expect(
           find.text(
             'Git activity is evidence only — human review is required for approval.',

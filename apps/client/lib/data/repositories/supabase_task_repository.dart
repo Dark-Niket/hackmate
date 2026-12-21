@@ -12,9 +12,12 @@ class SupabaseTaskRepository {
           '*, '
           'task_assignees(user_id), '
           'task_checklist_items(id, title, is_completed, sort_order), '
-          'task_dependencies!task_dependencies_task_id_fkey(depends_on_task_id), '
-          'task_reviews(id, task_id, reviewer_id, decision, comment, created_at), '
-          'handoff_acknowledgements(id, task_id, recipient_id, status, note, acknowledged_at)',
+          'task_dependencies!task_dependencies_task_id_fkey('
+          'depends_on_task_id), '
+          'task_reviews('
+          'id, task_id, reviewer_id, decision, comment, created_at), '
+          'handoff_acknowledgements('
+          'id, task_id, recipient_id, status, note, acknowledged_at)',
         )
         .order('created_at', ascending: false);
 
@@ -75,7 +78,8 @@ class SupabaseTaskRepository {
     await supabase.from('task_checklist_items').update({
       'is_completed': isCompleted,
       'completed_by': isCompleted ? userId : null,
-      'completed_at': isCompleted ? DateTime.now().toUtc().toIso8601String() : null,
+      'completed_at':
+          isCompleted ? DateTime.now().toUtc().toIso8601String() : null,
     }).eq('id', itemId);
   }
 
@@ -224,7 +228,8 @@ class SupabaseTaskRepository {
       ],
       dependsOnTaskIds: [
         for (final dep in depRows)
-          if (dep is Map<String, dynamic> && dep['depends_on_task_id'] is String)
+          if (dep is Map<String, dynamic> &&
+              dep['depends_on_task_id'] is String)
             dep['depends_on_task_id'] as String,
       ],
       reviews: [
@@ -236,7 +241,8 @@ class SupabaseTaskRepository {
               reviewerId: rev['reviewer_id'] as String,
               decision: _decisionFromDb(rev['decision'] as String?),
               comment: rev['comment'] as String? ?? '',
-              createdAt: _parseDate(rev['created_at']) ?? DateTime.now().toUtc(),
+              createdAt:
+                  _parseDate(rev['created_at']) ?? DateTime.now().toUtc(),
             ),
       ],
       handoffAck: latestAck,

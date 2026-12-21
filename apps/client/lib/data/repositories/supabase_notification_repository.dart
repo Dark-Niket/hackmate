@@ -23,9 +23,9 @@ class SupabaseNotificationRepository {
           entityType: row['entity_type'] as String?,
           entityId: row['entity_id'] as String?,
           isRead: row['read_at'] != null,
-          createdAt: DateTime.tryParse(row['created_at'] as String? ?? '')
-                  ?.toUtc() ??
-              DateTime.now().toUtc(),
+          createdAt:
+              DateTime.tryParse(row['created_at'] as String? ?? '')?.toUtc() ??
+                  DateTime.now().toUtc(),
         ),
     ];
   }
