@@ -5,7 +5,23 @@ import 'mock_data.dart';
 abstract class AuthRepository {
   UserProfile? getCurrentUser();
 
+  /// Restores an existing authenticated session on startup, if any.
+  Future<UserProfile?> restoreSession();
+
   List<TeamMember> getTeamMembers();
+
+  /// Signs in with email and password.
+  Future<UserProfile?> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  /// Registers a new account with email and password.
+  Future<UserProfile?> signUpWithEmail({
+    required String email,
+    required String password,
+    String? displayName,
+  });
 
   /// Signs in with Google. Returns null if the user cancels the sign-in flow.
   Future<UserProfile?> signInWithGoogle();
@@ -22,7 +38,27 @@ class MockAuthRepository implements AuthRepository {
   UserProfile? getCurrentUser() => MockData.currentUser;
 
   @override
+  Future<UserProfile?> restoreSession() async => MockData.currentUser;
+
+  @override
   List<TeamMember> getTeamMembers() => List.unmodifiable(MockData.teamMembers);
+
+  @override
+  Future<UserProfile?> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    return MockData.currentUser;
+  }
+
+  @override
+  Future<UserProfile?> signUpWithEmail({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    return MockData.currentUser;
+  }
 
   @override
   Future<UserProfile?> signInWithGoogle() async {

@@ -31,7 +31,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/sign-in',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final user = ref.read(authUserProvider).valueOrNull;

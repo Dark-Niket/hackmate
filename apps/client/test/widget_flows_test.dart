@@ -17,7 +17,25 @@ class _SignedOutAuthRepository implements AuthRepository {
   UserProfile? getCurrentUser() => null;
 
   @override
+  Future<UserProfile?> restoreSession() async => null;
+
+  @override
   List<TeamMember> getTeamMembers() => const <TeamMember>[];
+
+  @override
+  Future<UserProfile?> signInWithEmail({
+    required String email,
+    required String password,
+  }) async =>
+      null;
+
+  @override
+  Future<UserProfile?> signUpWithEmail({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async =>
+      null;
 
   @override
   Future<UserProfile?> signInWithGoogle() async => null;
@@ -95,14 +113,19 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.text('Actions & handoff'), findsOneWidget);
+        expect(find.text('Submit for review'), findsOneWidget);
+        expect(find.text('Technical & Git details (optional)'), findsOneWidget);
+
+        await tester.tap(find.text('Technical & Git details (optional)'));
+        await tester.pumpAndSettle();
+
         expect(
           find.text(
             'Git activity is evidence only — human review is required for approval.',
           ),
           findsOneWidget,
         );
-        expect(find.text('Workflow & handoff actions'), findsOneWidget);
-        expect(find.text('Submit for review'), findsOneWidget);
       },
     );
   });

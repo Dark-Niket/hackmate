@@ -36,6 +36,13 @@ jobs:
       - name: Ensure Android runner files
         run: flutter create --platforms=android --org com.hackmate.app --project-name hackmate .
 
+      - name: Enable Android Predictive Back
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'enableOnBackInvokedCallback' "$MANIFEST"; then
+            sed -i 's/<application /<application android:enableOnBackInvokedCallback="true" /' "$MANIFEST"
+          fi
+
       - name: Restore Android signing keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

@@ -7,9 +7,9 @@ import 'auth_repository.dart';
 
 /// Real Supabase-backed authentication implementation.
 ///
-/// Google Sign-In obtains an ID token which is exchanged for a Supabase
-/// session via `signInWithIdToken`. The Supabase user JWT drives RLS and the
-/// trusted RPCs. Profile data is read from the `profiles` table.
+/// Supports email/password sign-in, email/password sign-up, and Google
+/// Sign-In (exchanging the Google ID token for a Supabase session). Profile
+/// data is read from `profiles` and team membership from `team_members`.
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository() {
     _googleSignIn.onCurrentUserChanged.listen((_) {
@@ -22,15 +22,86 @@ class SupabaseAuthRepository implements AuthRepository {
   );
 
   UserProfile? _profile;
+  final Map<String, List<TeamMember>> _teamMembersCache = {};
 
   @override
   UserProfile? getCurrentUser() => _profile;
 
   @override
+  Future<UserProfile?> restoreSession() async {
+    if (_profile != null) return _profile;
+    try {
+      final user = supabase.auth.currentUser;
+      if (user == null) return null;
+      _profile = await _fetchOrCreateProfile(user);
+      await _loadTeamMembers(user.id);
+      return _profile;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   List<TeamMember> getTeamMembers() =>
       _profile == null ? const [] : _teamMembersCache[_profile!.id] ?? const [];
 
-  final Map<String, List<TeamMember>> _teamMembersCache = {};
+  @override
+  Future<UserProfile?> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await supabase.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = response.user;
+      if (user == null) {
+        throw Exception('Sign-in returned no user.');
+      }
+      _profile = await _fetchOrCreateProfile(user);
+      await _loadTeamMembers(user.id);
+      return _profile;
+    } on AuthException catch (error) {
+      throw Exception(error.message);
+    } on Exception catch (error) {
+      throw Exception('Email sign-in failed: $error');
+    }
+  }
+
+  @override
+  Future<UserProfile?> signUpWithEmail({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    try {
+      final trimmedName = displayName?.trim();
+      final response = await supabase.auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: trimmedName != null && trimmedName.isNotEmpty
+            ? {'full_name': trimmedName}
+            : null,
+      );
+      final user = response.user;
+      if (user == null) {
+        throw Exception('Sign-up returned no user.');
+      }
+      if (response.session == null) {
+        throw Exception(
+          'Account created. Check your email to confirm before signing in.',
+        );
+      }
+      _profile = await _fetchOrCreateProfile(user);
+      await _loadTeamMembers(user.id);
+      return _profile;
+    } on AuthException catch (error) {
+      throw Exception(error.message);
+    } on Exception catch (error) {
+      throw Exception('Sign-up failed: $error');
+    }
+  }
 
   @override
   Future<UserProfile?> signInWithGoogle() async {
@@ -56,16 +127,16 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       _profile = await _fetchOrCreateProfile(user);
-      await _loadTeamMembers(user.id.toString());
+      await _loadTeamMembers(user.id);
       return _profile;
+    } on AuthException catch (error) {
+      throw Exception(error.message);
     } on Exception catch (error) {
       throw Exception('Google sign-in failed: $error');
     }
   }
 
-  Future<UserProfile?> _fetchOrCreateProfile(
-    User user,
-  ) async {
+  Future<UserProfile?> _fetchOrCreateProfile(User user) async {
     final profileData = await supabase
         .from('profiles')
         .select('id, display_name, timezone, created_at, updated_at')
@@ -96,7 +167,7 @@ class SupabaseAuthRepository implements AuthRepository {
     });
 
     return UserProfile(
-      id: user.id.toString(),
+      id: user.id,
       displayName: displayName,
       email: email,
       timezone: 'UTC',
@@ -105,26 +176,71 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   Future<void> _loadTeamMembers(String userId) async {
-    final memberships = await supabase
+    final myMemberships = await supabase
         .from('team_members')
-        .select('team_id, role, joined_at, teams(name, slug)')
+        .select('team_id, role')
         .eq('user_id', userId);
 
-    final members = <TeamMember>[];
-    for (final m in memberships) {
-      members.add(
-        TeamMember(
-          id: userId,
-          displayName: _profile?.displayName ?? '',
-          email: _profile?.email ?? '',
-          role: _parseRole(m['role'] as String?),
-          timezone: _profile?.timezone ?? 'UTC',
-          githubLogin: null,
-        ),
+    final teamIds = <String>[
+      for (final m in myMemberships)
+        if (m['team_id'] is String) m['team_id'] as String,
+    ];
+
+    if (teamIds.isEmpty) {
+      _teamMembersCache[userId] = [
+        if (_profile != null)
+          TeamMember(
+            id: _profile!.id,
+            displayName: _profile!.displayName,
+            email: _profile!.email,
+            role: TeamRole.owner,
+            timezone: _profile!.timezone,
+            githubLogin: null,
+          ),
+      ];
+      return;
+    }
+
+    final allMemberships = await supabase
+        .from('team_members')
+        .select('user_id, role')
+        .inFilter('team_id', teamIds);
+
+    final memberRoles = <String, TeamRole>{};
+    for (final row in allMemberships) {
+      final memberId = row['user_id'] as String?;
+      if (memberId == null) continue;
+      memberRoles.putIfAbsent(
+        memberId,
+        () => _parseRole(row['role'] as String?),
       );
     }
 
-    _teamMembersCache[userId] = members;
+    final memberIds = memberRoles.keys.toList();
+    final profilesById = <String, Map<String, dynamic>>{};
+    if (memberIds.isNotEmpty) {
+      final profiles = await supabase
+          .from('profiles')
+          .select('id, display_name, timezone')
+          .inFilter('id', memberIds);
+      for (final p in profiles) {
+        final pid = p['id'] as String?;
+        if (pid != null) profilesById[pid] = p;
+      }
+    }
+
+    _teamMembersCache[userId] = [
+      for (final entry in memberRoles.entries)
+        TeamMember(
+          id: entry.key,
+          displayName: (profilesById[entry.key]?['display_name'] as String?) ??
+              (entry.key == userId ? (_profile?.displayName ?? 'You') : 'Teammate'),
+          email: entry.key == userId ? (_profile?.email ?? '') : '',
+          role: entry.value,
+          timezone: (profilesById[entry.key]?['timezone'] as String?) ?? 'UTC',
+          githubLogin: null,
+        ),
+    ];
   }
 
   TeamRole _parseRole(String? role) {

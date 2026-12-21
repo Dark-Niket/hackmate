@@ -131,26 +131,6 @@ class TaskDetailPane extends ConsumerWidget {
             textTheme: textTheme,
           ),
           const SizedBox(height: AppSpacing.lg),
-          _DependenciesSection(
-            task: task,
-            allTasks: tasks,
-            byId: byId,
-            blockingPrereqs: blockingPrereqs,
-            onAddDependency: () => _showAddDependencyDialog(
-              context: context,
-              ref: ref,
-              task: task,
-              allTasks: tasks,
-            ),
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _GitEvidenceSection(
-            task: task,
-            colors: colors,
-            textTheme: textTheme,
-          ),
           const SizedBox(height: AppSpacing.lg),
           _WorkflowActionsSection(
             task: task,
@@ -177,6 +157,48 @@ class TaskDetailPane extends ConsumerWidget {
             ),
             colors: colors,
             textTheme: textTheme,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          HackMateCard(
+            padding: EdgeInsets.zero,
+            child: ExpansionTile(
+              title: Text(
+                'Technical & Git details (optional)',
+                style: textTheme.titleSmall,
+              ),
+              subtitle: Text(
+                'Waiting-on tasks, branch, and pull request links',
+                style: textTheme.bodySmall,
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              children: <Widget>[
+                _DependenciesSection(
+                  task: task,
+                  allTasks: tasks,
+                  byId: byId,
+                  blockingPrereqs: blockingPrereqs,
+                  onAddDependency: () => _showAddDependencyDialog(
+                    context: context,
+                    ref: ref,
+                    task: task,
+                    allTasks: tasks,
+                  ),
+                  colors: colors,
+                  textTheme: textTheme,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _GitEvidenceSection(
+                  task: task,
+                  colors: colors,
+                  textTheme: textTheme,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -637,11 +659,11 @@ class _OwnershipSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Ownership & handoff roles', style: textTheme.titleMedium),
+          Text('Who is doing what', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           _InfoRow(
             icon: Icons.person_outline,
-            label: 'Assignee(s)',
+            label: 'Assigned to',
             value: assigneesLabel,
             colors: colors,
             textTheme: textTheme,
@@ -649,7 +671,7 @@ class _OwnershipSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _InfoRow(
             icon: Icons.verified_user_outlined,
-            label: 'Reviewer',
+            label: 'Checked by',
             value: reviewerLabel,
             colors: colors,
             textTheme: textTheme,
@@ -657,7 +679,7 @@ class _OwnershipSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _InfoRow(
             icon: Icons.swap_horiz,
-            label: 'Downstream recipient',
+            label: 'Next person in line',
             value: recipientLabel,
             colors: colors,
             textTheme: textTheme,
@@ -1008,12 +1030,12 @@ class _WorkflowActionsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Workflow & handoff actions', style: textTheme.titleMedium),
+          Text('Actions & handoff', style: textTheme.titleMedium),
           if (task.handoffNotes != null &&
               task.handoffNotes!.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Handoff notes: ${task.handoffNotes!}',
+              'Notes for next person: ${task.handoffNotes!}',
               style: textTheme.bodySmall,
             ),
           ],
@@ -1049,7 +1071,7 @@ class _WorkflowActionsSection extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onAcknowledgeHandoff,
                   icon: const Icon(Icons.handshake_outlined, size: 16),
-                  label: const Text('Acknowledge handoff'),
+                  label: const Text("Got it, I'm on it"),
                 ),
             ],
           ),

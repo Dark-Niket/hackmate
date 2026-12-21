@@ -6,7 +6,7 @@ import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 
-/// Clean technical sign-in screen supporting email/password and Demo Workspace.
+/// Clean sign-in & sign-up screen supporting email/password, Google, and Demo Workspace.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
@@ -16,14 +16,17 @@ class SignInScreen extends ConsumerStatefulWidget {
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isSignUpMode = false;
   bool _isSubmitting = false;
   String? _errorMessage;
 
   @override
   void dispose() {
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -38,9 +41,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     });
 
     try {
-      await ref.read(authUserProvider.notifier).signInWithGoogle();
-      if (mounted) {
+      final notifier = ref.read(authUserProvider.notifier);
+      if (_isSignUpMode) {
+        await notifier.signUpWithEmail(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          displayName: _nameController.text.trim(),
+        );
+      } else {
+        await notifier.signInWithEmail(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+      }
+      final signedInUser = ref.read(authUserProvider).valueOrNull;
+      if (signedInUser != null && mounted) {
         context.go('/');
+      } else if (ref.read(authUserProvider).hasError && mounted) {
+        setState(() {
+          _errorMessage = ref.read(authUserProvider).error.toString();
+        });
       }
     } catch (error) {
       if (mounted) {
@@ -63,8 +83,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     try {
       await ref.read(authUserProvider.notifier).signInWithGoogle();
-      if (mounted) {
+      final signedInUser = ref.read(authUserProvider).valueOrNull;
+      if (signedInUser != null && mounted) {
         context.go('/');
+      } else if (ref.read(authUserProvider).hasError && mounted) {
+        setState(() {
+          _errorMessage = ref.read(authUserProvider).error.toString();
+        });
       }
     } catch (error) {
       if (mounted) {
@@ -179,6 +204,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ),
                         const SizedBox(height: 16),
                       ],
+                      if (_isSignUpMode) ...[
+                        TextFormField(
+                          controller: _nameController,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Your name',
+                            hintText: 'Alex',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -242,7 +278,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Sign in'),
+                            : Text(_isSignUpMode ? 'Create account' : 'Sign in'),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _isSubmitting
+                            ? null
+                            : () {
+                                setState(() {
+                                  _isSignUpMode = !_isSignUpMode;
+                                  _errorMessage = null;
+                                });
+                              },
+                        child: Text(
+                          _isSignUpMode
+                              ? 'Already have an account? Sign in'
+                              : 'New here? Create an account',
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Row(

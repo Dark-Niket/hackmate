@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_config.dart';
 import '../../data/repositories/repositories.dart';
-import '../../data/supabase_client.dart';
 import '../../domain/models/models.dart';
 import '../../domain/services/dependency_graph.dart';
 import '../../domain/services/state_machine.dart';
@@ -31,6 +33,24 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) => const MockNotificationRepository(),
 );
 
+final supabaseHackathonRepositoryProvider =
+    Provider<SupabaseHackathonRepository>(
+  (ref) => const SupabaseHackathonRepository(),
+);
+
+final supabaseTaskRepositoryProvider = Provider<SupabaseTaskRepository>(
+  (ref) => const SupabaseTaskRepository(),
+);
+
+final supabaseGitRepositoryProvider = Provider<SupabaseGitRepository>(
+  (ref) => const SupabaseGitRepository(),
+);
+
+final supabaseNotificationRepositoryProvider =
+    Provider<SupabaseNotificationRepository>(
+  (ref) => const SupabaseNotificationRepository(),
+);
+
 // ---------------------------------------------------------------------------
 // Theme & Auth
 // ---------------------------------------------------------------------------
@@ -55,7 +75,41 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
 class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
   Future<UserProfile?> build() async {
-    return ref.watch(authRepositoryProvider).getCurrentUser();
+    return ref.watch(authRepositoryProvider).restoreSession();
+  }
+
+  Future<void> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final profile = await ref.read(authRepositoryProvider).signInWithEmail(
+            email: email,
+            password: password,
+          );
+      state = AsyncData(profile);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+
+  Future<void> signUpWithEmail({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final profile = await ref.read(authRepositoryProvider).signUpWithEmail(
+            email: email,
+            password: password,
+            displayName: displayName,
+          );
+      state = AsyncData(profile);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
   }
 
   Future<void> signInWithGoogle() async {
@@ -63,8 +117,8 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     try {
       final profile = await ref.read(authRepositoryProvider).signInWithGoogle();
       state = AsyncData(profile);
-    } catch (error) {
-      state = AsyncError(error, StackTrace.current);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
     }
   }
 
@@ -73,8 +127,8 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     try {
       await ref.read(authRepositoryProvider).signOut();
       state = const AsyncData(null);
-    } catch (error) {
-      state = AsyncError(error, StackTrace.current);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
     }
   }
 
@@ -87,25 +141,68 @@ final authUserProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(
   AuthNotifier.new,
 );
 
+/// True when running in Demo Workspace or when Supabase client key is not
+/// configured (e.g. offline/tests).
+final isDemoSessionProvider = Provider<bool>((ref) {
+  final user = ref.watch(authUserProvider).valueOrNull;
+  if (user == null || user.id == 'demo-user') return true;
+  if (AppConfig.supabasePublishableKey.isEmpty) return true;
+  return false;
+});
+
 // ---------------------------------------------------------------------------
 // Hackathons & Milestones
 // ---------------------------------------------------------------------------
 
 class HackathonsNotifier extends Notifier<List<Hackathon>> {
   @override
-  List<Hackathon> build() => List<Hackathon>.from(
-        ref.watch(hackathonRepositoryProvider).getHackathons(),
-      );
-
-  void addHackathon(Hackathon hackathon) {
-    state = [...state, hackathon];
+  List<Hackathon> build() {
+    final isDemo = ref.watch(isDemoSessionProvider);
+    final mock = List<Hackathon>.from(
+      ref.watch(hackathonRepositoryProvider).getHackathons(),
+    );
+    if (!isDemo) {
+      unawaited(_hydrateFromSupabase());
+    }
+    return mock;
   }
 
-  void updateHackathon(Hackathon updated) {
+  Future<void> _hydrateFromSupabase() async {
+    try {
+      final remote =
+          await ref.read(supabaseHackathonRepositoryProvider).fetchHackathons();
+      state = remote;
+    } catch (_) {
+      // Keep current state if offline or unavailable.
+    }
+  }
+
+  Future<void> addHackathon(Hackathon hackathon) async {
+    state = [...state, hackathon];
+    if (!ref.read(isDemoSessionProvider)) {
+      final user = ref.read(authUserProvider).valueOrNull;
+      if (user != null) {
+        final created = await ref
+            .read(supabaseHackathonRepositoryProvider)
+            .createHackathon(hackathon, user.id);
+        state = [
+          for (final item in state)
+            if (item.id == hackathon.id) created else item,
+        ];
+      }
+    }
+  }
+
+  Future<void> updateHackathon(Hackathon updated) async {
     state = [
       for (final item in state)
         if (item.id == updated.id) updated else item,
     ];
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref
+          .read(supabaseHackathonRepositoryProvider)
+          .updateHackathon(updated);
+    }
   }
 }
 
@@ -116,18 +213,81 @@ final hackathonsProvider =
 
 class MilestonesNotifier extends Notifier<List<Milestone>> {
   @override
-  List<Milestone> build() => List<Milestone>.from(
-        ref.watch(hackathonRepositoryProvider).getMilestones(),
-      );
-
-  void addMilestone(Milestone milestone) {
-    state = [...state, milestone];
+  List<Milestone> build() {
+    final isDemo = ref.watch(isDemoSessionProvider);
+    final mock = List<Milestone>.from(
+      ref.watch(hackathonRepositoryProvider).getMilestones(),
+    );
+    if (!isDemo) {
+      unawaited(_hydrateFromSupabase());
+    }
+    return mock;
   }
 
-  void updateMilestone(Milestone updated) {
+  Future<void> _hydrateFromSupabase() async {
+    try {
+      final remote =
+          await ref.read(supabaseHackathonRepositoryProvider).fetchMilestones();
+      state = remote;
+    } catch (_) {
+      // Keep current state if offline or unavailable.
+    }
+  }
+
+  Future<void> addMilestone(Milestone milestone) async {
+    state = [...state, milestone];
+    if (!ref.read(isDemoSessionProvider)) {
+      final created = await ref
+          .read(supabaseHackathonRepositoryProvider)
+          .createMilestone(milestone);
+      state = [
+        for (final item in state)
+          if (item.id == milestone.id) created else item,
+      ];
+    }
+  }
+
+  Future<void> updateMilestone(Milestone updated) async {
     state = [
       for (final item in state)
         if (item.id == updated.id) updated else item,
+    ];
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref
+          .read(supabaseHackathonRepositoryProvider)
+          .updateMilestone(updated);
+    }
+  }
+
+  Future<void> recordSubmission({
+    required Milestone milestone,
+    required MilestoneStatus targetStatus,
+    String? evidenceUrl,
+    String? confirmationReference,
+  }) async {
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref
+          .read(supabaseHackathonRepositoryProvider)
+          .recordMilestoneSubmission(
+            milestoneId: milestone.id,
+            status: targetStatus,
+            evidenceUrl: evidenceUrl,
+            confirmationReference: confirmationReference,
+          );
+    }
+
+    final updated = milestone.copyWith(
+      status: targetStatus,
+      submittedAt: targetStatus == MilestoneStatus.submitted
+          ? DateTime.now().toUtc()
+          : milestone.submittedAt,
+      evidenceUrl: evidenceUrl ?? milestone.evidenceUrl,
+      confirmationReference:
+          confirmationReference ?? milestone.confirmationReference,
+    );
+    state = [
+      for (final item in state)
+        if (item.id == milestone.id) updated else item,
     ];
   }
 }
@@ -143,15 +303,45 @@ final milestonesProvider =
 
 class TasksNotifier extends Notifier<List<HackTask>> {
   @override
-  List<HackTask> build() =>
-      List<HackTask>.from(ref.watch(taskRepositoryProvider).getTasks());
-
-  void createTask(HackTask task) {
-    state = [...state, task];
+  List<HackTask> build() {
+    final isDemo = ref.watch(isDemoSessionProvider);
+    final mock = List<HackTask>.from(
+      ref.watch(taskRepositoryProvider).getTasks(),
+    );
+    if (!isDemo) {
+      unawaited(_hydrateFromSupabase());
+    }
+    return mock;
   }
 
-  void toggleChecklistItem(String taskId, String itemId) {
+  Future<void> _hydrateFromSupabase() async {
+    try {
+      final remote = await ref.read(supabaseTaskRepositoryProvider).fetchTasks();
+      state = remote;
+    } catch (_) {
+      // Keep current state if offline or unavailable.
+    }
+  }
+
+  Future<void> createTask(HackTask task) async {
+    state = [...state, task];
+    if (!ref.read(isDemoSessionProvider)) {
+      final caller = ref.read(authUserProvider).valueOrNull;
+      if (caller != null) {
+        final created = await ref
+            .read(supabaseTaskRepositoryProvider)
+            .createTask(task, caller.id);
+        state = [
+          for (final item in state)
+            if (item.id == task.id) created else item,
+        ];
+      }
+    }
+  }
+
+  Future<void> toggleChecklistItem(String taskId, String itemId) async {
     final now = DateTime.now().toUtc();
+    bool? nextCompleted;
     state = [
       for (final task in state)
         if (task.id == taskId)
@@ -159,7 +349,10 @@ class TasksNotifier extends Notifier<List<HackTask>> {
             checklist: [
               for (final item in task.checklist)
                 if (item.id == itemId)
-                  item.copyWith(isCompleted: !item.isCompleted)
+                  (() {
+                    nextCompleted = !item.isCompleted;
+                    return item.copyWith(isCompleted: nextCompleted);
+                  })()
                 else
                   item,
             ],
@@ -168,6 +361,17 @@ class TasksNotifier extends Notifier<List<HackTask>> {
         else
           task,
     ];
+
+    if (!ref.read(isDemoSessionProvider) && nextCompleted != null) {
+      final caller = ref.read(authUserProvider).valueOrNull;
+      if (caller != null) {
+        await ref.read(supabaseTaskRepositoryProvider).toggleChecklistItem(
+              itemId: itemId,
+              isCompleted: nextCompleted!,
+              userId: caller.id,
+            );
+      }
+    }
   }
 
   Future<void> submitForReview({
@@ -188,21 +392,13 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       );
     }
 
-    final params = <String, dynamic>{'task_id': taskId};
-    if (handoffNotes != null) params['handoff_notes'] = handoffNotes;
-    if (linkedBranch != null) params['linked_branch'] = linkedBranch;
-    if (pullRequestUrl != null) params['pull_request_url'] = pullRequestUrl;
-
-    final result = await supabase.rpc<Map<String, dynamic>>(
-      'submit_task_for_review',
-      params: params,
-    );
-
-    final data = result;
-    if (data.containsKey('error')) {
-      throw StateError(
-        data['message'] as String? ?? 'Submit for review failed',
-      );
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref.read(supabaseTaskRepositoryProvider).submitTaskForReview(
+            taskId: taskId,
+            handoffNotes: handoffNotes,
+            linkedBranch: linkedBranch,
+            pullRequestUrl: pullRequestUrl,
+          );
     }
 
     final updated = task.copyWith(
@@ -242,28 +438,21 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       throw StateError('Self-approval is not allowed by default.');
     }
 
-    final reviewParams = <String, dynamic>{
-      'task_id': taskId,
-      'decision': decision.name,
-    };
-    if (comment.isNotEmpty) reviewParams['comment'] = comment;
-
-    final result = await supabase.rpc<Map<String, dynamic>>(
-      'review_task',
-      params: reviewParams,
-    );
-
-    final data = result;
-    if (data.containsKey('error')) {
-      throw StateError(data['message'] as String? ?? 'Review failed');
+    String? serverStatus;
+    if (!ref.read(isDemoSessionProvider)) {
+      final data = await ref.read(supabaseTaskRepositoryProvider).reviewTask(
+            taskId: taskId,
+            decision: decision,
+            comment: comment,
+          );
+      serverStatus = data['status'] as String?;
     }
 
     final now = DateTime.now().toUtc();
     final newStatus = TaskStatus.values.firstWhere(
       (s) =>
           s.name ==
-          (data['status'] as String? ??
-              TaskStateMachine.applyReview(task, decision).name),
+          (serverStatus ?? TaskStateMachine.applyReview(task, decision).name),
       orElse: () => TaskStateMachine.applyReview(task, decision),
     );
     final review = TaskReview(
@@ -319,22 +508,12 @@ class TasksNotifier extends Notifier<List<HackTask>> {
       throw StateError('Authentication required to acknowledge handoff.');
     }
 
-    final ackParams = <String, dynamic>{
-      'task_id': taskId,
-      'status': status.name,
-    };
-    if (note != null && note.isNotEmpty) ackParams['note'] = note;
-
-    final result = await supabase.rpc<Map<String, dynamic>>(
-      'acknowledge_handoff',
-      params: ackParams,
-    );
-
-    final data = result;
-    if (data.containsKey('error')) {
-      throw StateError(
-        data['message'] as String? ?? 'Handoff acknowledgement failed',
-      );
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref.read(supabaseTaskRepositoryProvider).acknowledgeHandoff(
+            taskId: taskId,
+            status: status,
+            note: note,
+          );
     }
 
     final now = DateTime.now().toUtc();
@@ -357,16 +536,27 @@ class TasksNotifier extends Notifier<List<HackTask>> {
     ];
   }
 
-  void addDependency({
+  Future<void> addDependency({
     required String taskId,
     required String dependsOnTaskId,
-  }) {
+  }) async {
     if (DependencyGraph.wouldCreateCycle(
       tasks: state,
       taskId: taskId,
       dependsOnTaskId: dependsOnTaskId,
     )) {
       throw ArgumentError('Adding this dependency would create a cycle.');
+    }
+
+    if (!ref.read(isDemoSessionProvider)) {
+      final caller = ref.read(authUserProvider).valueOrNull;
+      if (caller != null) {
+        await ref.read(supabaseTaskRepositoryProvider).addDependency(
+              taskId: taskId,
+              dependsOnTaskId: dependsOnTaskId,
+              callerId: caller.id,
+            );
+      }
     }
 
     final now = DateTime.now().toUtc();
@@ -415,28 +605,66 @@ final gitEventsProvider = Provider<List<GitEvent>>(
   (ref) => ref.watch(gitRepositoryProvider).getRecentEvents(),
 );
 
-final teamMembersProvider = Provider<List<TeamMember>>(
-  (ref) => ref.watch(authRepositoryProvider).getTeamMembers(),
-);
+final teamMembersProvider = Provider<List<TeamMember>>((ref) {
+  final isDemo = ref.watch(isDemoSessionProvider);
+  final members = ref.watch(authRepositoryProvider).getTeamMembers();
+  if (isDemo && members.isEmpty) {
+    return const MockAuthRepository().getTeamMembers();
+  }
+  return members;
+});
 
 class NotificationsNotifier extends Notifier<List<NotificationItem>> {
   @override
-  List<NotificationItem> build() => List<NotificationItem>.from(
-        ref.watch(notificationRepositoryProvider).getNotifications(),
-      );
+  List<NotificationItem> build() {
+    final isDemo = ref.watch(isDemoSessionProvider);
+    final mock = List<NotificationItem>.from(
+      ref.watch(notificationRepositoryProvider).getNotifications(),
+    );
+    if (!isDemo) {
+      unawaited(_hydrateFromSupabase());
+    }
+    return mock;
+  }
 
-  void markRead(String notificationId) {
+  Future<void> _hydrateFromSupabase() async {
+    try {
+      final user = ref.read(authUserProvider).valueOrNull;
+      if (user == null) return;
+      final remote = await ref
+          .read(supabaseNotificationRepositoryProvider)
+          .fetchNotifications(user.id);
+      state = remote;
+    } catch (_) {
+      // Keep current state if offline or unavailable.
+    }
+  }
+
+  Future<void> markRead(String notificationId) async {
     state = [
       for (final item in state)
         if (item.id == notificationId) item.copyWith(isRead: true) else item,
     ];
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref
+          .read(supabaseNotificationRepositoryProvider)
+          .markRead(notificationId);
+    }
   }
 
-  void markAllRead() {
+  Future<void> markAllRead() async {
     state = [
       for (final item in state)
         if (!item.isRead) item.copyWith(isRead: true) else item,
     ];
+    if (!ref.read(isDemoSessionProvider)) {
+      final user = ref.read(authUserProvider).valueOrNull;
+      if (user != null) {
+        await ref
+            .read(supabaseNotificationRepositoryProvider)
+            .markAllRead(user.id);
+      }
+    }
   }
 }
 

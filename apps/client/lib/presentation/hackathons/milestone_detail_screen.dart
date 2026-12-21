@@ -49,35 +49,54 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
     );
   }
 
-  void _recordSubmission(Milestone milestone) {
+  Future<void> _recordSubmission(Milestone milestone) async {
     if (!(_evidenceFormKey.currentState?.validate() ?? false)) return;
     final url = _evidenceController.text.trim();
-    ref.read(milestonesProvider.notifier).updateMilestone(
-          milestone.copyWith(
-            status: MilestoneStatus.submitted,
-            submittedAt: DateTime.now().toUtc(),
+    try {
+      await ref.read(milestonesProvider.notifier).recordSubmission(
+            milestone: milestone,
+            targetStatus: MilestoneStatus.submitted,
             evidenceUrl: url,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Submission recorded with link/proof.'),
           ),
         );
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Submission recorded with evidence URL.')),
-    );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not record submission: $error')),
+        );
+      }
+    }
   }
 
-  void _recordConfirmation(Milestone milestone) {
+  Future<void> _recordConfirmation(Milestone milestone) async {
     if (!(_confirmFormKey.currentState?.validate() ?? false)) return;
     final reference = _confirmRefController.text.trim();
-    ref.read(milestonesProvider.notifier).updateMilestone(
-          milestone.copyWith(
-            status: MilestoneStatus.confirmed,
+    try {
+      await ref.read(milestonesProvider.notifier).recordSubmission(
+            milestone: milestone,
+            targetStatus: MilestoneStatus.confirmed,
             confirmationReference: reference,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Milestone confirmed with receipt reference.'),
           ),
         );
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Milestone confirmed with receipt reference.'),
-      ),
-    );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not confirm milestone: $error')),
+        );
+      }
+    }
   }
 
   @override
@@ -259,7 +278,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                 stepNumber: '1',
                 title: 'Prepared (Ready to submit)',
                 description:
-                    'Deliverables are packaged, reviewed, and verified locally. Preparing does NOT submit to the portal.',
+                    'Your files or slides are done and ready. This does not upload them yet.',
                 isCompleted: isPrepared,
                 isActive: !isPrepared,
                 child: isPrepared

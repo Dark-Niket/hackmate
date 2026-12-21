@@ -118,7 +118,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Deadlines, pending reviews, and handoffs requiring your attention.',
+                        'Your upcoming deadlines, tasks to check, and team handoffs.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -409,7 +409,7 @@ class _NeedsMyActionSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'No pending reviews, blocked tasks, or handoff acknowledgements.',
+                'Nothing waiting on you right now.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -419,7 +419,7 @@ class _NeedsMyActionSection extends StatelessWidget {
             for (final task in pendingHandoffTasks)
               _ActionRow(
                 icon: Icons.handshake_outlined,
-                badgeLabel: 'Acknowledge handoff',
+                badgeLabel: 'Needs your confirmation',
                 badgeColor: colorScheme.secondaryContainer,
                 badgeTextColor: colorScheme.onSecondaryContainer,
                 title: task.title,
