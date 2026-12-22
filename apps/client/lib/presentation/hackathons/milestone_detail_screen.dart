@@ -103,6 +103,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final developerMode = ref.watch(developerModeProvider);
     final isDesktop =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
@@ -272,9 +273,31 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // 3 distinct state cards: Prepared -> Submitted -> Confirmed
-              _SubmissionStageCard(
+              if (!developerMode) ...[
+                _SimpleMilestoneStatusCard(
+                  milestone: milestone,
+                  evidenceController: _evidenceController,
+                  onSetStatus: (status) {
+                    ref.read(milestonesProvider.notifier).updateMilestone(
+                          milestone.copyWith(
+                            status: status,
+                            submittedAt: status == MilestoneStatus.submitted
+                                ? (milestone.submittedAt ??
+                                    DateTime.now().toUtc())
+                                : milestone.submittedAt,
+                            evidenceUrl: _evidenceController.text.trim().isEmpty
+                                ? milestone.evidenceUrl
+                                : _evidenceController.text.trim(),
+                          ),
+                        );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Milestone updated.')),
+                    );
+                  },
+                ),
+              ] else ...[
+                // 3 distinct state cards: Prepared -> Submitted -> Confirmed
+                _SubmissionStageCard(
                 stepNumber: '1',
                 title: 'Prepared (Ready to submit)',
                 description:
@@ -430,6 +453,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                             ),
                           ),
               ),
+              ],
             ],
           ),
         ),
@@ -441,6 +465,89 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
     final u = dt.toUtc();
     return '${u.year}-${u.month.toString().padLeft(2, '0')}-${u.day.toString().padLeft(2, '0')} '
         '${u.hour.toString().padLeft(2, '0')}:${u.minute.toString().padLeft(2, '0')} UTC';
+  }
+}
+
+class _SimpleMilestoneStatusCard extends StatelessWidget {
+  const _SimpleMilestoneStatusCard({
+    required this.milestone,
+    required this.evidenceController,
+    required this.onSetStatus,
+  });
+
+  final Milestone milestone;
+  final TextEditingController evidenceController;
+  final ValueChanged<MilestoneStatus> onSetStatus;
+
+  MilestoneStatus get _simpleBucket {
+    switch (milestone.status) {
+      case MilestoneStatus.submitted:
+      case MilestoneStatus.confirmed:
+        return MilestoneStatus.submitted;
+      case MilestoneStatus.readyToSubmit:
+        return MilestoneStatus.readyToSubmit;
+      case MilestoneStatus.notStarted:
+      case MilestoneStatus.inProgress:
+        return MilestoneStatus.notStarted;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Status',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SegmentedButton<MilestoneStatus>(
+            segments: const [
+              ButtonSegment(
+                value: MilestoneStatus.notStarted,
+                label: Text('Not done'),
+              ),
+              ButtonSegment(
+                value: MilestoneStatus.readyToSubmit,
+                label: Text('Ready'),
+              ),
+              ButtonSegment(
+                value: MilestoneStatus.submitted,
+                label: Text('Submitted'),
+              ),
+            ],
+            selected: {_simpleBucket},
+            onSelectionChanged: (selection) {
+              if (selection.isNotEmpty) {
+                onSetStatus(selection.first);
+              }
+            },
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: evidenceController,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Submission link (optional)',
+              hintText: 'https://devpost.com/software/...',
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -10,6 +10,11 @@ import 'package:hackmate/domain/models/models.dart';
 import 'package:hackmate/presentation/hackathons/milestone_detail_screen.dart';
 import 'package:hackmate/presentation/tasks/task_detail_screen.dart';
 
+class _EnabledDeveloperModeNotifier extends DeveloperModeNotifier {
+  @override
+  bool build() => true;
+}
+
 class _SignedOutAuthRepository implements AuthRepository {
   const _SignedOutAuthRepository();
 
@@ -72,7 +77,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('NEXT UP'), findsOneWidget);
-        expect(find.text('Needs my action'), findsOneWidget);
+        expect(find.text('My To-Dos'), findsOneWidget);
       },
     );
 
@@ -81,6 +86,11 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           ProviderScope(
+            overrides: [
+              developerModeProvider.overrideWith(
+                _EnabledDeveloperModeNotifier.new,
+              ),
+            ],
             child: MaterialApp(
               theme: AppTheme.light(),
               home: const Scaffold(
@@ -105,6 +115,11 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           ProviderScope(
+            overrides: [
+              developerModeProvider.overrideWith(
+                _EnabledDeveloperModeNotifier.new,
+              ),
+            ],
             child: MaterialApp(
               theme: AppTheme.light(),
               home: const TaskDetailScreen(taskId: 'task-1'),

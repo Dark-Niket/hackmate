@@ -24,6 +24,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final developerMode = ref.watch(developerModeProvider);
     final user = ref.watch(authUserProvider).valueOrNull;
     final textTheme = Theme.of(context).textTheme;
 
@@ -79,6 +80,24 @@ class SettingsScreen extends ConsumerWidget {
                       },
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              HackMateCard(
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Developer mode', style: textTheme.titleMedium),
+                  subtitle: Text(
+                    'Show Git activity, task dependencies, and formal '
+                    'review workflows.',
+                    style: textTheme.bodySmall,
+                  ),
+                  value: developerMode,
+                  onChanged: (enabled) {
+                    ref
+                        .read(developerModeProvider.notifier)
+                        .setEnabled(enabled);
+                  },
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

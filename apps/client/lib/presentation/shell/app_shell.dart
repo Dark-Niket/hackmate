@@ -20,6 +20,45 @@ class _NavDestination {
   final String path;
 }
 
+const List<_NavDestination> _simpleDestinations = [
+  _NavDestination(
+    label: 'Home',
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    path: '/',
+  ),
+  _NavDestination(
+    label: 'Hackathons',
+    icon: Icons.flag_outlined,
+    selectedIcon: Icons.flag,
+    path: '/hackathons',
+  ),
+  _NavDestination(
+    label: 'To-Do',
+    icon: Icons.check_box_outlined,
+    selectedIcon: Icons.check_box,
+    path: '/tasks',
+  ),
+  _NavDestination(
+    label: 'Team',
+    icon: Icons.group_outlined,
+    selectedIcon: Icons.group,
+    path: '/team',
+  ),
+  _NavDestination(
+    label: 'Notifications',
+    icon: Icons.notifications_outlined,
+    selectedIcon: Icons.notifications,
+    path: '/notifications',
+  ),
+  _NavDestination(
+    label: 'Settings',
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings,
+    path: '/settings',
+  ),
+];
+
 const List<_NavDestination> _allDestinations = [
   _NavDestination(
     label: 'Home',
@@ -83,10 +122,10 @@ class AppShell extends ConsumerWidget {
   final Widget child;
   final String location;
 
-  String _titleForLocation(String path) {
+  String _titleForLocation(String path, bool developerMode) {
     if (path == '/') return 'Home';
     if (path.startsWith('/hackathons')) return 'Hackathons';
-    if (path.startsWith('/tasks')) return 'Tasks';
+    if (path.startsWith('/tasks')) return developerMode ? 'Tasks' : 'To-Do';
     if (path.startsWith('/calendar')) return 'Calendar';
     if (path.startsWith('/team')) return 'Team';
     if (path.startsWith('/git')) return 'Git Activity';
@@ -107,19 +146,22 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= AppBreakpoints.desktop;
+    final developerMode = ref.watch(developerModeProvider);
 
     if (isDesktop) {
       return _DesktopShell(
         location: location,
         isSelected: _isSelected,
+        developerMode: developerMode,
         child: child,
       );
     }
 
     return _MobileShell(
-      title: _titleForLocation(location),
+      title: _titleForLocation(location, developerMode),
       location: location,
       isSelected: _isSelected,
+      developerMode: developerMode,
       child: child,
     );
   }
@@ -129,11 +171,13 @@ class _DesktopShell extends ConsumerWidget {
   const _DesktopShell({
     required this.location,
     required this.isSelected,
+    required this.developerMode,
     required this.child,
   });
 
   final String location;
   final bool Function(String path) isSelected;
+  final bool developerMode;
   final Widget child;
 
   @override
@@ -203,7 +247,9 @@ class _DesktopShell extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     children: [
-                      for (final dest in _allDestinations)
+                      for (final dest in developerMode
+                          ? _allDestinations
+                          : _simpleDestinations)
                         _SidebarItem(
                           destination: dest,
                           selected: isSelected(dest.path),
@@ -396,15 +442,24 @@ class _MobileShell extends ConsumerWidget {
     required this.title,
     required this.location,
     required this.isSelected,
+    required this.developerMode,
     required this.child,
   });
 
   final String title;
   final String location;
   final bool Function(String path) isSelected;
+  final bool developerMode;
   final Widget child;
 
   int _selectedMobileIndex() {
+    if (!developerMode) {
+      if (isSelected('/')) return 0;
+      if (isSelected('/hackathons')) return 1;
+      if (isSelected('/tasks')) return 2;
+      if (isSelected('/team')) return 3;
+      return 0;
+    }
     if (isSelected('/')) return 0;
     if (isSelected('/hackathons')) return 1;
     if (isSelected('/calendar')) return 2;
@@ -454,55 +509,99 @@ class _MobileShell extends ConsumerWidget {
               child: const Icon(Icons.notifications_outlined),
             ),
           ),
+          if (!developerMode)
+            IconButton(
+              tooltip: 'Settings',
+              onPressed: () => context.go('/settings'),
+              icon: const Icon(Icons.settings_outlined),
+            ),
         ],
       ),
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedMobileIndex(),
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 0:
-              context.go('/');
-            case 1:
-              context.go('/hackathons');
-            case 2:
-              context.go('/calendar');
-            case 3:
-              context.go('/tasks');
-            case 4:
-              _showMoreSheet(context, ref, unreadCount);
-          }
-        },
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            selectedIcon: Icon(Icons.flag),
-            label: 'Hackathons',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Calendar',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.check_box_outlined),
-            selectedIcon: Icon(Icons.check_box),
-            label: 'Tasks',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unreadCount > 0,
-              child: const Icon(Icons.more_horiz),
+      bottomNavigationBar: developerMode
+          ? NavigationBar(
+              selectedIndex: _selectedMobileIndex(),
+              onDestinationSelected: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/');
+                  case 1:
+                    context.go('/hackathons');
+                  case 2:
+                    context.go('/calendar');
+                  case 3:
+                    context.go('/tasks');
+                  case 4:
+                    _showMoreSheet(context, ref, unreadCount);
+                }
+              },
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.flag_outlined),
+                  selectedIcon: Icon(Icons.flag),
+                  label: 'Hackathons',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.calendar_today_outlined),
+                  selectedIcon: Icon(Icons.calendar_today),
+                  label: 'Calendar',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.check_box_outlined),
+                  selectedIcon: Icon(Icons.check_box),
+                  label: 'Tasks',
+                ),
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: unreadCount > 0,
+                    child: const Icon(Icons.more_horiz),
+                  ),
+                  label: 'More',
+                ),
+              ],
+            )
+          : NavigationBar(
+              selectedIndex: _selectedMobileIndex(),
+              onDestinationSelected: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/');
+                  case 1:
+                    context.go('/hackathons');
+                  case 2:
+                    context.go('/tasks');
+                  case 3:
+                    context.go('/team');
+                }
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.flag_outlined),
+                  selectedIcon: Icon(Icons.flag),
+                  label: 'Hackathons',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.check_box_outlined),
+                  selectedIcon: Icon(Icons.check_box),
+                  label: 'To-Do',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.group_outlined),
+                  selectedIcon: Icon(Icons.group),
+                  label: 'Team',
+                ),
+              ],
             ),
-            label: 'More',
-          ),
-        ],
-      ),
     );
   }
 

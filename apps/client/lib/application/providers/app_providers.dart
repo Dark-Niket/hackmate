@@ -72,6 +72,21 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
+/// Controls whether advanced developer/Git/review workflows are shown.
+/// Defaults to `false` (Simple / Vibe Mode).
+class DeveloperModeNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setEnabled(bool enabled) {
+    state = enabled;
+  }
+}
+
+final developerModeProvider = NotifierProvider<DeveloperModeNotifier, bool>(
+  DeveloperModeNotifier.new,
+);
+
 class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
   Future<UserProfile?> build() async {
@@ -339,6 +354,22 @@ class TasksNotifier extends Notifier<List<HackTask>> {
             if (item.id == task.id) created else item,
         ];
       }
+    }
+  }
+
+  Future<void> setSimpleStatus(String taskId, TaskStatus newStatus) async {
+    final now = DateTime.now().toUtc();
+    state = [
+      for (final task in state)
+        if (task.id == taskId)
+          task.copyWith(status: newStatus, updatedAt: now)
+        else
+          task,
+    ];
+    if (!ref.read(isDemoSessionProvider)) {
+      await ref
+          .read(supabaseTaskRepositoryProvider)
+          .updateTaskStatus(taskId: taskId, status: newStatus);
     }
   }
 

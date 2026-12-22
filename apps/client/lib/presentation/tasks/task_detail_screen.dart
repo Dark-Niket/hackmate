@@ -47,6 +47,7 @@ class TaskDetailPane extends ConsumerWidget {
     final tasks = ref.watch(tasksProvider);
     final members = ref.watch(teamMembersProvider);
     final currentUser = ref.watch(authUserProvider).valueOrNull;
+    final developerMode = ref.watch(developerModeProvider);
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
@@ -107,17 +108,28 @@ class TaskDetailPane extends ConsumerWidget {
         children: <Widget>[
           _HeaderSection(
             task: task,
-            isLocked: isLocked,
+            isLocked: developerMode && isLocked,
             colors: colors,
             textTheme: textTheme,
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (!developerMode) ...<Widget>[
+            _SimpleStatusCard(
+              task: task,
+              onSelectStatus: (status) => ref
+                  .read(tasksProvider.notifier)
+                  .setSimpleStatus(task.id, status),
+              textTheme: textTheme,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           _OwnershipSection(
             assigneesLabel: assigneesLabel,
             reviewerLabel: reviewerLabel,
             recipientLabel: recipientLabel,
             dueAt: task.dueAt,
             timezone: task.timezone,
+            showWorkflowRoles: developerMode,
             colors: colors,
             textTheme: textTheme,
           ),
@@ -130,76 +142,77 @@ class TaskDetailPane extends ConsumerWidget {
             colors: colors,
             textTheme: textTheme,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          const SizedBox(height: AppSpacing.lg),
-          _WorkflowActionsSection(
-            task: task,
-            isLocked: isLocked,
-            canSubmit: canSubmit,
-            canReview: canReview,
-            canAcknowledge: canAcknowledge,
-            memberNames: memberNames,
-            onSubmitForReview: () => _showSubmitForReviewDialog(
-              context: context,
-              ref: ref,
+          if (developerMode) ...<Widget>[
+            const SizedBox(height: AppSpacing.lg),
+            _WorkflowActionsSection(
               task: task,
-            ),
-            onReviewDecision: (decision) => _showReviewDialog(
-              context: context,
-              ref: ref,
-              task: task,
-              decision: decision,
-            ),
-            onAcknowledgeHandoff: () => _showAcknowledgeHandoffDialog(
-              context: context,
-              ref: ref,
-              task: task,
-            ),
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          HackMateCard(
-            padding: EdgeInsets.zero,
-            child: ExpansionTile(
-              title: Text(
-                'Technical & Git details (optional)',
-                style: textTheme.titleSmall,
+              isLocked: isLocked,
+              canSubmit: canSubmit,
+              canReview: canReview,
+              canAcknowledge: canAcknowledge,
+              memberNames: memberNames,
+              onSubmitForReview: () => _showSubmitForReviewDialog(
+                context: context,
+                ref: ref,
+                task: task,
               ),
-              subtitle: Text(
-                'Waiting-on tasks, branch, and pull request links',
-                style: textTheme.bodySmall,
+              onReviewDecision: (decision) => _showReviewDialog(
+                context: context,
+                ref: ref,
+                task: task,
+                decision: decision,
               ),
-              childrenPadding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                0,
-                AppSpacing.md,
-                AppSpacing.md,
+              onAcknowledgeHandoff: () => _showAcknowledgeHandoffDialog(
+                context: context,
+                ref: ref,
+                task: task,
               ),
-              children: <Widget>[
-                _DependenciesSection(
-                  task: task,
-                  allTasks: tasks,
-                  byId: byId,
-                  blockingPrereqs: blockingPrereqs,
-                  onAddDependency: () => _showAddDependencyDialog(
-                    context: context,
-                    ref: ref,
+              colors: colors,
+              textTheme: textTheme,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            HackMateCard(
+              padding: EdgeInsets.zero,
+              child: ExpansionTile(
+                title: Text(
+                  'Technical & Git details (optional)',
+                  style: textTheme.titleSmall,
+                ),
+                subtitle: Text(
+                  'Waiting-on tasks, branch, and pull request links',
+                  style: textTheme.bodySmall,
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                children: <Widget>[
+                  _DependenciesSection(
                     task: task,
                     allTasks: tasks,
+                    byId: byId,
+                    blockingPrereqs: blockingPrereqs,
+                    onAddDependency: () => _showAddDependencyDialog(
+                      context: context,
+                      ref: ref,
+                      task: task,
+                      allTasks: tasks,
+                    ),
+                    colors: colors,
+                    textTheme: textTheme,
                   ),
-                  colors: colors,
-                  textTheme: textTheme,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _GitEvidenceSection(
-                  task: task,
-                  colors: colors,
-                  textTheme: textTheme,
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  _GitEvidenceSection(
+                    task: task,
+                    colors: colors,
+                    textTheme: textTheme,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -630,6 +643,69 @@ class _HeaderSection extends StatelessWidget {
   }
 }
 
+class _SimpleStatusCard extends StatelessWidget {
+  const _SimpleStatusCard({
+    required this.task,
+    required this.onSelectStatus,
+    required this.textTheme,
+  });
+
+  final HackTask task;
+  final ValueChanged<TaskStatus> onSelectStatus;
+  final TextTheme textTheme;
+
+  TaskStatus get _bucket {
+    switch (task.status) {
+      case TaskStatus.approved:
+      case TaskStatus.done:
+        return TaskStatus.done;
+      case TaskStatus.inProgress:
+      case TaskStatus.readyForReview:
+      case TaskStatus.changesRequested:
+        return TaskStatus.inProgress;
+      case TaskStatus.backlog:
+      case TaskStatus.ready:
+      case TaskStatus.blocked:
+        return TaskStatus.ready;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return HackMateCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('Progress', style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          SegmentedButton<TaskStatus>(
+            segments: const <ButtonSegment<TaskStatus>>[
+              ButtonSegment<TaskStatus>(
+                value: TaskStatus.ready,
+                label: Text('To do'),
+              ),
+              ButtonSegment<TaskStatus>(
+                value: TaskStatus.inProgress,
+                label: Text('Doing'),
+              ),
+              ButtonSegment<TaskStatus>(
+                value: TaskStatus.done,
+                label: Text('Done'),
+              ),
+            ],
+            selected: <TaskStatus>{_bucket},
+            onSelectionChanged: (selection) {
+              if (selection.isNotEmpty) {
+                onSelectStatus(selection.first);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OwnershipSection extends StatelessWidget {
   const _OwnershipSection({
     required this.assigneesLabel,
@@ -637,6 +713,7 @@ class _OwnershipSection extends StatelessWidget {
     required this.recipientLabel,
     required this.dueAt,
     required this.timezone,
+    required this.showWorkflowRoles,
     required this.colors,
     required this.textTheme,
   });
@@ -646,6 +723,7 @@ class _OwnershipSection extends StatelessWidget {
   final String recipientLabel;
   final DateTime? dueAt;
   final String timezone;
+  final bool showWorkflowRoles;
   final AppColorTokens colors;
   final TextTheme textTheme;
 
@@ -668,22 +746,24 @@ class _OwnershipSection extends StatelessWidget {
             colors: colors,
             textTheme: textTheme,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          _InfoRow(
-            icon: Icons.verified_user_outlined,
-            label: 'Checked by',
-            value: reviewerLabel,
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _InfoRow(
-            icon: Icons.swap_horiz,
-            label: 'Next person in line',
-            value: recipientLabel,
-            colors: colors,
-            textTheme: textTheme,
-          ),
+          if (showWorkflowRoles) ...<Widget>[
+            const SizedBox(height: AppSpacing.sm),
+            _InfoRow(
+              icon: Icons.verified_user_outlined,
+              label: 'Checked by',
+              value: reviewerLabel,
+              colors: colors,
+              textTheme: textTheme,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _InfoRow(
+              icon: Icons.swap_horiz,
+              label: 'Next person in line',
+              value: recipientLabel,
+              colors: colors,
+              textTheme: textTheme,
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           _InfoRow(
             icon: Icons.schedule,

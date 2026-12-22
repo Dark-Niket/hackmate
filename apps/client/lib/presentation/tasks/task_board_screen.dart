@@ -11,14 +11,18 @@ import 'package:hackmate/domain/services/dependency_graph.dart';
 import 'package:hackmate/presentation/tasks/task_detail_screen.dart';
 
 enum _TaskFilter {
-  all('All'),
-  myTasks('My tasks'),
-  needsMyReview('Needs my review'),
-  waitingOnOthers('Waiting on others'),
-  overdue('Overdue');
+  all('All', devOnly: false),
+  myTasks('My To-Dos', devOnly: false),
+  todo('To do', devOnly: false),
+  doing('Doing', devOnly: false),
+  done('Done', devOnly: false),
+  needsMyReview('Needs my review', devOnly: true),
+  waitingOnOthers('Waiting on others', devOnly: true),
+  overdue('Overdue', devOnly: true);
 
-  const _TaskFilter(this.label);
+  const _TaskFilter(this.label, {required this.devOnly});
   final String label;
+  final bool devOnly;
 }
 
 /// Task board with filter chips, mobile list navigation, and Windows desktop
@@ -37,11 +41,19 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
   Widget build(BuildContext context) {
     final tasks = ref.watch(tasksProvider);
     final currentUser = ref.watch(authUserProvider).valueOrNull;
+    final developerMode = ref.watch(developerModeProvider);
     final members = ref.watch(teamMembersProvider);
     final selectedTaskId = ref.watch(selectedTaskIdProvider);
     final isDesktop =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
     final colors = context.colors;
+
+    final availableFilters = _TaskFilter.values
+        .where((f) => developerMode || !f.devOnly)
+        .toList();
+    final activeFilter = availableFilters.contains(_selectedFilter)
+        ? _selectedFilter
+        : _TaskFilter.all;
 
     final byId = <String, HackTask>{
       for (final task in tasks) task.id: task,
@@ -56,10 +68,18 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
         task: task,
         byId: byId,
       );
-      return switch (_selectedFilter) {
+      return switch (activeFilter) {
         _TaskFilter.all => true,
         _TaskFilter.myTasks =>
           currentUser != null && task.assigneeIds.contains(currentUser.id),
+        _TaskFilter.todo => task.status == TaskStatus.backlog ||
+            task.status == TaskStatus.ready ||
+            task.status == TaskStatus.blocked,
+        _TaskFilter.doing => task.status == TaskStatus.inProgress ||
+            task.status == TaskStatus.readyForReview ||
+            task.status == TaskStatus.changesRequested,
+        _TaskFilter.done => task.status == TaskStatus.approved ||
+            task.status == TaskStatus.done,
         _TaskFilter.needsMyReview => currentUser != null &&
             task.reviewerId == currentUser.id &&
             task.status == TaskStatus.readyForReview,
@@ -93,8 +113,8 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: _TaskFilter.values.map((filter) {
-                final isSelected = filter == _selectedFilter;
+              children: availableFilters.map((filter) {
+                final isSelected = filter == activeFilter;
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: FilterChip(
@@ -137,7 +157,8 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
                     return _TaskRowCard(
                       task: task,
                       memberNames: memberNames,
-                      blockingCount: blocking.length,
+                      blockingCount: developerMode ? blocking.length : 0,
+                      developerMode: developerMode,
                       isSelected: isSelected,
                       onTap: () {
                         if (isDesktop) {
@@ -197,6 +218,7 @@ class _TaskRowCard extends StatelessWidget {
     required this.task,
     required this.memberNames,
     required this.blockingCount,
+    required this.developerMode,
     required this.isSelected,
     required this.onTap,
   });
@@ -204,14 +226,47 @@ class _TaskRowCard extends StatelessWidget {
   final HackTask task;
   final Map<String, String> memberNames;
   final int blockingCount;
+  final bool developerMode;
   final bool isSelected;
   final VoidCallback onTap;
+
+  ({String label, StatusTone tone, IconData icon}) _simpleBadge(
+    TaskStatus status,
+  ) {
+    switch (status) {
+      case TaskStatus.approved:
+      case TaskStatus.done:
+        return (
+          label: 'Done',
+          tone: StatusTone.success,
+          icon: Icons.check_circle_outline,
+        );
+      case TaskStatus.inProgress:
+      case TaskStatus.readyForReview:
+      case TaskStatus.changesRequested:
+        return (
+          label: 'Doing',
+          tone: StatusTone.info,
+          icon: Icons.play_circle_outline,
+        );
+      case TaskStatus.backlog:
+      case TaskStatus.ready:
+      case TaskStatus.blocked:
+        return (
+          label: 'To do',
+          tone: StatusTone.neutral,
+          icon: Icons.radio_button_unchecked,
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final statusBadge = taskStatusBadgeInfo(task.status);
+    final statusBadge = developerMode
+        ? taskStatusBadgeInfo(task.status)
+        : _simpleBadge(task.status);
     final priorityBadge = taskPriorityBadgeInfo(task.priority);
 
     final assigneesLabel = task.assigneeIds.isEmpty
@@ -242,7 +297,7 @@ class _TaskRowCard extends StatelessWidget {
                 tone: priorityBadge.tone,
                 icon: priorityBadge.icon,
               ),
-              if (blockingCount > 0)
+              if (developerMode && blockingCount > 0)
                 StatusBadge(
                   label: 'Locked ($blockingCount)',
                   tone: StatusTone.blocked,
@@ -259,7 +314,9 @@ class _TaskRowCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Assignee: $assigneesLabel · Reviewer: $reviewerLabel',
+            developerMode
+                ? 'Assignee: $assigneesLabel · Reviewer: $reviewerLabel'
+                : 'Assigned to: $assigneesLabel',
             style: textTheme.bodySmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -20,6 +20,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final isDesktop = width >= AppBreakpoints.desktop;
 
     final user = ref.watch(authUserProvider).valueOrNull;
+    final developerMode = ref.watch(developerModeProvider);
     final hackathons = ref.watch(hackathonsProvider);
     final isDemo = hackathons.any((h) => h.isDemo);
     final milestones = ref.watch(milestonesProvider);
@@ -63,6 +64,23 @@ class HomeDashboardScreen extends ConsumerWidget {
               h.participationStatus == ParticipationStatus.registered,
         )
         .toList();
+
+    final myActiveTasks = tasks
+        .where(
+          (t) =>
+              t.status != TaskStatus.done &&
+              t.status != TaskStatus.approved &&
+              (user == null || t.assigneeIds.contains(user.id)),
+        )
+        .toList();
+
+    final Widget actionSection = developerMode
+        ? _NeedsMyActionSection(
+            reviewTasks: reviewTasks,
+            blockedTasks: blockedTasks,
+            pendingHandoffTasks: pendingHandoffTasks,
+          )
+        : _MyTodosSection(tasks: myActiveTasks);
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(isDesktop ? 24 : 16),
@@ -118,7 +136,11 @@ class HomeDashboardScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Your upcoming deadlines, tasks to check, and team handoffs.',
+                        developerMode
+                            ? 'Your upcoming deadlines, tasks to check, and '
+                                'team handoffs.'
+                            : 'Your next deadline and what your team is '
+                                'working on.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -132,7 +154,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       OutlinedButton.icon(
                         onPressed: () => context.go('/tasks'),
                         icon: const Icon(Icons.check_box_outlined, size: 18),
-                        label: const Text('View tasks'),
+                        label: Text(developerMode ? 'View tasks' : 'To-Dos'),
                       ),
                       FilledButton.icon(
                         onPressed: () => context.go('/hackathons/new'),
@@ -159,11 +181,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       flex: 6,
-                      child: _NeedsMyActionSection(
-                        reviewTasks: reviewTasks,
-                        blockedTasks: blockedTasks,
-                        pendingHandoffTasks: pendingHandoffTasks,
-                      ),
+                      child: actionSection,
                     ),
                     const SizedBox(width: 24),
                     Expanded(
@@ -176,11 +194,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   ],
                 )
               else ...[
-                _NeedsMyActionSection(
-                  reviewTasks: reviewTasks,
-                  blockedTasks: blockedTasks,
-                  pendingHandoffTasks: pendingHandoffTasks,
-                ),
+                actionSection,
                 const SizedBox(height: 24),
                 _ActiveHackathonsSection(
                   hackathons: activeHackathons,
@@ -347,6 +361,85 @@ class _NextUpMilestoneCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MyTodosSection extends StatelessWidget {
+  const _MyTodosSection({required this.tasks});
+
+  final List<HackTask> tasks;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'My To-Dos',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${tasks.length}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (tasks.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'All caught up! Nothing on your list right now.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            for (final task in tasks.take(6))
+              _ActionRow(
+                icon: task.status == TaskStatus.inProgress
+                    ? Icons.play_circle_outline
+                    : Icons.radio_button_unchecked,
+                badgeLabel:
+                    task.status == TaskStatus.inProgress ? 'Doing' : 'To do',
+                badgeColor: task.status == TaskStatus.inProgress
+                    ? colorScheme.primaryContainer
+                    : colorScheme.surfaceContainerHigh,
+                badgeTextColor: task.status == TaskStatus.inProgress
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurface,
+                title: task.title,
+                subtitle: task.description ?? 'Tap to update progress',
+                onTap: () => context.go('/tasks/${task.id}'),
+              ),
+        ],
       ),
     );
   }

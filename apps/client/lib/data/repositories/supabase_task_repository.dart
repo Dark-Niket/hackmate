@@ -70,6 +70,16 @@ class SupabaseTaskRepository {
     return task.copyWith(id: taskId);
   }
 
+  Future<void> updateTaskStatus({
+    required String taskId,
+    required TaskStatus status,
+  }) async {
+    await supabase.from('tasks').update({
+      'status': _statusToDb(status),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', taskId);
+  }
+
   Future<void> toggleChecklistItem({
     required String itemId,
     required bool isCompleted,
