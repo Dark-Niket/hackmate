@@ -450,10 +450,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                             _milestoneSubtitle(_extractedMilestones[i]),
                             style: theme.textTheme.bodySmall,
                           ),
-                          onChanged: (checked) => _toggleMilestone(
-                            i,
-                            checked ?? false,
-                          ),
+                          onChanged: (checked) =>
+                              _toggleMilestone(i, checked ?? false),
                         ),
                     ],
                   ],
