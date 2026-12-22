@@ -391,8 +391,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                           ),
                         ),
                         FilledButton.tonalIcon(
-                          onPressed:
-                              _isExtracting ? null : _extractFromUrlOrText,
+                          onPressed: _isExtracting ? null : _extractFromUrlOrText,
                           icon: _isExtracting
                               ? const SizedBox(
                                   width: 16,
