@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -8,11 +10,16 @@ import 'auth_repository.dart';
 
 /// Real Supabase-backed authentication implementation.
 ///
-/// Uses `google_sign_in` v7+ (Android Credential Manager bottom modal sheet)
-/// to obtain an ID token and exchange it for a Supabase session via
-/// `signInWithIdToken`. Also supports email/password sign-in and sign-up.
+/// On Android, uses a native Kotlin Credential Manager MethodChannel
+/// (`com.hackmate.app/google_auth`) to guarantee the modern bottom modal sheet.
+/// On other platforms, uses `google_sign_in` v7+.
 class SupabaseAuthRepository implements AuthRepository {
+  static const MethodChannel _androidAuthChannel =
+      MethodChannel('com.hackmate.app/google_auth');
   bool _googleInitialized = false;
+
+  bool get _useAndroidCredentialChannel =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
@@ -108,16 +115,25 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<UserProfile?> signInWithGoogle() async {
     try {
-      await _ensureGoogleInitialized();
-      GoogleSignInAccount? account;
-      final lightweight =
-          GoogleSignIn.instance.attemptLightweightAuthentication();
-      if (lightweight != null) {
-        account = await lightweight;
+      final String? idToken;
+      if (_useAndroidCredentialChannel) {
+        idToken = await _androidAuthChannel.invokeMethod<String>(
+          'signIn',
+          {'serverClientId': AppConfig.googleWebClientId.trim()},
+        );
+      } else {
+        await _ensureGoogleInitialized();
+        GoogleSignInAccount? account;
+        final lightweight =
+            GoogleSignIn.instance.attemptLightweightAuthentication();
+        if (lightweight != null) {
+          account = await lightweight;
+        }
+        account ??= await GoogleSignIn.instance.authenticate();
+        idToken = account.authentication.idToken;
       }
-      account ??= await GoogleSignIn.instance.authenticate();
-      final idToken = account.authentication.idToken;
-      if (idToken == null) {
+
+      if (idToken == null || idToken.isEmpty) {
         throw Exception(
           'Google sign-in returned no ID token. Set GOOGLE_WEB_CLIENT_ID '
           'for Credential Manager.',
@@ -134,8 +150,17 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       _profile = await _fetchOrCreateProfile(user);
-      await _loadTeamMembers(user.id);
+      try {
+        await _loadTeamMembers(user.id);
+      } catch (_) {
+        // Team loading failure must not block user sign-in.
+      }
       return _profile;
+    } on PlatformException catch (error) {
+      if (error.code == 'canceled') {
+        return null;
+      }
+      throw Exception('Google sign-in failed: ${error.message ?? error.code}');
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         return null;
@@ -275,7 +300,9 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      if (_googleInitialized) {
+      if (_useAndroidCredentialChannel) {
+        await _androidAuthChannel.invokeMethod<void>('signOut');
+      } else if (_googleInitialized) {
         await GoogleSignIn.instance.signOut();
       }
     } catch (_) {
