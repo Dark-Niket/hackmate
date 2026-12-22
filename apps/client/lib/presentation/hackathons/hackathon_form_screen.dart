@@ -90,8 +90,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
               : 'Extracted Hackathon (Demo Preview)',
           organizer: 'Demo Organizer',
           description:
-              'Extracted from demo mode. Connect Supabase with an AI key for '
-              'live website extraction.',
+              'Extracted in demo mode. Sign in for live website extraction.',
           websiteUrl: url.isNotEmpty ? url : null,
           submissionUrl: url.isNotEmpty ? url : null,
           format: EventFormat.online,
@@ -117,14 +116,15 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
             ),
           ],
           warnings: const [
-            'Demo Workspace preview: sign in with Supabase to extract live '
-                'websites.',
+            'Demo mode: sign in with Supabase for live website extraction.',
           ],
         );
       } else {
-        result = await ref
-            .read(supabaseHackathonRepositoryProvider)
-            .extractFromUrlOrText(url: url, rawText: rawText);
+        final repo = ref.read(supabaseHackathonRepositoryProvider);
+        result = await repo.extractFromUrlOrText(
+          url: url,
+          rawText: rawText,
+        );
       }
 
       if (!mounted) return;
@@ -240,9 +240,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         createdAt: DateTime.now().toUtc(),
       );
 
-      final created = await ref
-          .read(hackathonsProvider.notifier)
-          .addHackathon(hackathon);
+      final notifier = ref.read(hackathonsProvider.notifier);
+      final created = await notifier.addHackathon(hackathon);
 
       final selectedMilestones =
           _extractedMilestones.where((m) => m.selected).toList();
@@ -341,8 +340,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Paste an Unstop, Devpost, or event link. You can review '
-                      'and edit every extracted date before saving.',
+                      'Paste an Unstop, Devpost, or event link to auto-fill '
+                      'dates.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -391,7 +390,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                           ),
                         ),
                         FilledButton.tonalIcon(
-                          onPressed: _isExtracting ? null : _extractFromUrlOrText,
+                          onPressed:
+                              _isExtracting ? null : _extractFromUrlOrText,
                           icon: _isExtracting
                               ? const SizedBox(
                                   width: 16,
@@ -432,9 +432,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       const Divider(),
                       const SizedBox(height: 10),
                       Text(
-                        'Confirm extracted deadlines '
-                        '(${_selectedCount()}/${_extractedMilestones.length} '
-                        'selected)',
+                        'Confirm deadlines '
+                        '(${_selectedCount()}/${_extractedMilestones.length})',
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 6),
