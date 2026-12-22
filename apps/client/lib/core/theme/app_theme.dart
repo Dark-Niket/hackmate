@@ -4,7 +4,36 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// Material 3 theme factory for HackMate light and dark modes.
+/// Material 3 Expressive page transition with emphasized slide and fade.
+class _ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _ExpressivePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeInOutCubicEmphasized,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final offset = Tween<Offset>(
+      begin: const Offset(0.06, 0),
+      end: Offset.zero,
+    ).animate(curved);
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(position: offset, child: child),
+    );
+  }
+}
+
+/// Material 3 Expressive theme factory for HackMate light and dark modes.
 abstract final class AppTheme {
   static ThemeData light() => _buildTheme(
         brightness: Brightness.light,
@@ -58,20 +87,22 @@ abstract final class AppTheme {
       borderSide: BorderSide(color: tokens.outlineVariant, width: 1),
     );
 
+    const transitions = PageTransitionsTheme(
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.android: _ExpressivePageTransitionsBuilder(),
+        TargetPlatform.windows: _ExpressivePageTransitionsBuilder(),
+        TargetPlatform.iOS: _ExpressivePageTransitionsBuilder(),
+        TargetPlatform.linux: _ExpressivePageTransitionsBuilder(),
+        TargetPlatform.macOS: _ExpressivePageTransitionsBuilder(),
+      },
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: tokens.surface,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: <TargetPlatform, PageTransitionsBuilder>{
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-        },
-      ),
+      pageTransitionsTheme: transitions,
       textTheme: textTheme,
       dividerTheme: DividerThemeData(
         color: tokens.outlineVariant,
@@ -86,6 +117,14 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         titleTextStyle: textTheme.titleLarge,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: tokens.surfaceContainerLow,
+        indicatorColor: tokens.primaryContainer,
+        indicatorShape: const StadiumBorder(),
+        labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
+          textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
       cardTheme: CardTheme(
         color: cardSurface,
         elevation: 0,
@@ -93,15 +132,29 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: BorderSide(color: tokens.outlineVariant, width: 1),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide(color: tokens.outlineVariant),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(
+            StadiumBorder(),
+          ),
+          side: WidgetStatePropertyAll<BorderSide>(
+            BorderSide(color: tokens.outlineVariant),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: cardSurface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         border: defaultInputBorder,
@@ -128,11 +181,9 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           elevation: 0,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
           textStyle: textTheme.labelLarge,
@@ -143,11 +194,9 @@ abstract final class AppTheme {
           elevation: 0,
           shadowColor: Colors.transparent,
           side: BorderSide(color: tokens.outlineVariant, width: 1),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
           textStyle: textTheme.labelLarge,
@@ -155,11 +204,9 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
+            horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
           textStyle: textTheme.labelLarge,

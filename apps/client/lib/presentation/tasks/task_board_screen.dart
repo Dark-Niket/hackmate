@@ -233,31 +233,27 @@ class _TaskRowCard extends StatelessWidget {
   ({String label, StatusTone tone, IconData icon}) _simpleBadge(
     TaskStatus status,
   ) {
-    switch (status) {
-      case TaskStatus.approved:
-      case TaskStatus.done:
-        return (
-          label: 'Done',
-          tone: StatusTone.success,
-          icon: Icons.check_circle_outline,
-        );
-      case TaskStatus.inProgress:
-      case TaskStatus.readyForReview:
-      case TaskStatus.changesRequested:
-        return (
-          label: 'Doing',
-          tone: StatusTone.info,
-          icon: Icons.play_circle_outline,
-        );
-      case TaskStatus.backlog:
-      case TaskStatus.ready:
-      case TaskStatus.blocked:
-        return (
-          label: 'To do',
-          tone: StatusTone.neutral,
-          icon: Icons.radio_button_unchecked,
-        );
+    if (status == TaskStatus.approved || status == TaskStatus.done) {
+      return (
+        label: 'Done',
+        tone: StatusTone.success,
+        icon: Icons.check_circle_outline,
+      );
     }
+    if (status == TaskStatus.inProgress ||
+        status == TaskStatus.readyForReview ||
+        status == TaskStatus.changesRequested) {
+      return (
+        label: 'Doing',
+        tone: StatusTone.info,
+        icon: Icons.play_circle_outline,
+      );
+    }
+    return (
+      label: 'To do',
+      tone: StatusTone.neutral,
+      icon: Icons.radio_button_unchecked,
+    );
   }
 
   @override

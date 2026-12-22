@@ -8,11 +8,12 @@ abstract final class AppSpacing {
   static const double section = 32.0;
 }
 
-/// Corner radius tokens for surfaces and compact status pills.
+/// Material 3 Expressive corner radius tokens for surfaces, cards, and pills.
 abstract final class AppRadius {
-  static const double sm = 4.0;
-  static const double md = 8.0;
-  static const double lg = 12.0;
+  static const double sm = 8.0;
+  static const double md = 14.0;
+  static const double lg = 20.0;
+  static const double xl = 28.0;
   static const double full = 9999.0;
 }
 

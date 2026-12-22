@@ -82,14 +82,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color outlineVariant;
 
   static const AppColorTokens light = AppColorTokens(
-    primary: Color(0xFF0037B0),
+    primary: Color(0xFF4338CA),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFDCE1FF),
-    onPrimaryContainer: Color(0xFF001551),
-    secondary: Color(0xFF9B4500),
+    primaryContainer: Color(0xFFE0E7FF),
+    onPrimaryContainer: Color(0xFF1E1B4B),
+    secondary: Color(0xFFEA580C),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFFFDBCA),
-    onSecondaryContainer: Color(0xFF331200),
+    secondaryContainer: Color(0xFFFFEDD5),
+    onSecondaryContainer: Color(0xFF431407),
     error: Color(0xFFBA1A1A),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD6),
@@ -122,14 +122,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   );
 
   static const AppColorTokens dark = AppColorTokens(
-    primary: Color(0xFFB7C4FF),
-    onPrimary: Color(0xFF002682),
-    primaryContainer: Color(0xFF1D4ED8),
-    onPrimaryContainer: Color(0xFFEFEFFF),
-    secondary: Color(0xFFFFB68E),
-    onSecondary: Color(0xFF532200),
-    secondaryContainer: Color(0xFF763300),
-    onSecondaryContainer: Color(0xFFFFEDE5),
+    primary: Color(0xFFA5B4FC),
+    onPrimary: Color(0xFF1E1B4B),
+    primaryContainer: Color(0xFF3730A3),
+    onPrimaryContainer: Color(0xFFE0E7FF),
+    secondary: Color(0xFFFDBA74),
+    onSecondary: Color(0xFF431407),
+    secondaryContainer: Color(0xFF9A3412),
+    onSecondaryContainer: Color(0xFFFFEDD5),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF690005),
     errorContainer: Color(0xFF93000A),

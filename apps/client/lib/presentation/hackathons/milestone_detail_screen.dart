@@ -38,6 +38,21 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
     super.dispose();
   }
 
+  void _setSimpleStatus(Milestone milestone, MilestoneStatus status) {
+    final trimmed = _evidenceController.text.trim();
+    final updated = milestone.copyWith(
+      status: status,
+      submittedAt: status == MilestoneStatus.submitted
+          ? (milestone.submittedAt ?? DateTime.now().toUtc())
+          : milestone.submittedAt,
+      evidenceUrl: trimmed.isEmpty ? milestone.evidenceUrl : trimmed,
+    );
+    ref.read(milestonesProvider.notifier).updateMilestone(updated);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Milestone updated.')),
+    );
+  }
+
   void _markPrepared(Milestone milestone) {
     ref.read(milestonesProvider.notifier).updateMilestone(
           milestone.copyWith(status: MilestoneStatus.readyToSubmit),
@@ -277,23 +292,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                 _SimpleMilestoneStatusCard(
                   milestone: milestone,
                   evidenceController: _evidenceController,
-                  onSetStatus: (status) {
-                    ref.read(milestonesProvider.notifier).updateMilestone(
-                          milestone.copyWith(
-                            status: status,
-                            submittedAt: status == MilestoneStatus.submitted
-                                ? (milestone.submittedAt ??
-                                    DateTime.now().toUtc())
-                                : milestone.submittedAt,
-                            evidenceUrl: _evidenceController.text.trim().isEmpty
-                                ? milestone.evidenceUrl
-                                : _evidenceController.text.trim(),
-                          ),
-                        );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Milestone updated.')),
-                    );
-                  },
+                  onSetStatus: (status) => _setSimpleStatus(milestone, status),
                 ),
               ] else ...[
                 // 3 distinct state cards: Prepared -> Submitted -> Confirmed
