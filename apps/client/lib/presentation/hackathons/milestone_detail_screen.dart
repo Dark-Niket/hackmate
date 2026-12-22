@@ -381,11 +381,11 @@ class _DeveloperStagesSection extends StatelessWidget {
                   ],
                 )
               : FilledButton.tonalIcon(
-                onPressed: onMarkPrepared,
-                icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                label: const Text('Mark as prepared'),
-              ),
-      ),
+                  onPressed: onMarkPrepared,
+                  icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                  label: const Text('Mark as prepared'),
+                ),
+        ),
         const SizedBox(height: 12),
 
         _SubmissionStageCard(

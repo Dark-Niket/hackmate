@@ -63,17 +63,12 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
     };
 
     final now = DateTime.now().toUtc();
-    final filteredTasks = tasks
-        .where(
-          (task) => _matchesFilter(
-            task: task,
-            filter: activeFilter,
-            currentUserId: currentUser?.id,
-            byId: byId,
-            now: now,
-          ),
-        )
-        .toList();
+    final filteredTasks = <HackTask>[];
+    for (final task in tasks) {
+      if (_matchesFilter(task, activeFilter, currentUser?.id, byId, now)) {
+        filteredTasks.add(task);
+      }
+    }
 
     final String? effectiveSelectedId = filteredTasks.isEmpty
         ? null
@@ -193,13 +188,13 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
       ],
     );
   }
-  bool _matchesFilter({
-    required HackTask task,
-    required _TaskFilter filter,
-    required String? currentUserId,
-    required Map<String, HackTask> byId,
-    required DateTime now,
-  }) {
+  bool _matchesFilter(
+    HackTask task,
+    _TaskFilter filter,
+    String? currentUserId,
+    Map<String, HackTask> byId,
+    DateTime now,
+  ) {
     switch (filter) {
       case _TaskFilter.all:
         return true;
