@@ -89,8 +89,9 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
               ? 'Unstop Hackathon (Demo Preview)'
               : 'Extracted Hackathon (Demo Preview)',
           organizer: 'Demo Organizer',
-          description: 'Extracted from demo mode. Connect Supabase with an '
-              'AI key for live website extraction.',
+          description:
+              'Extracted from demo mode. Connect Supabase with an AI key for '
+              'live website extraction.',
           websiteUrl: url.isNotEmpty ? url : null,
           submissionUrl: url.isNotEmpty ? url : null,
           format: EventFormat.online,
