@@ -63,35 +63,17 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
     };
 
     final now = DateTime.now().toUtc();
-    final filteredTasks = tasks.where((task) {
-      final blocking = DependencyGraph.blockingPrerequisites(
-        task: task,
-        byId: byId,
-      );
-      return switch (activeFilter) {
-        _TaskFilter.all => true,
-        _TaskFilter.myTasks =>
-          currentUser != null && task.assigneeIds.contains(currentUser.id),
-        _TaskFilter.todo => task.status == TaskStatus.backlog ||
-            task.status == TaskStatus.ready ||
-            task.status == TaskStatus.blocked,
-        _TaskFilter.doing => task.status == TaskStatus.inProgress ||
-            task.status == TaskStatus.readyForReview ||
-            task.status == TaskStatus.changesRequested,
-        _TaskFilter.done => task.status == TaskStatus.approved ||
-            task.status == TaskStatus.done,
-        _TaskFilter.needsMyReview => currentUser != null &&
-            task.reviewerId == currentUser.id &&
-            task.status == TaskStatus.readyForReview,
-        _TaskFilter.waitingOnOthers => blocking.isNotEmpty ||
-            task.status == TaskStatus.blocked ||
-            task.status == TaskStatus.readyForReview,
-        _TaskFilter.overdue => task.dueAt != null &&
-            task.dueAt!.isBefore(now) &&
-            task.status != TaskStatus.approved &&
-            task.status != TaskStatus.done,
-      };
-    }).toList();
+    final filteredTasks = tasks
+        .where(
+          (task) => _matchesFilter(
+            task: task,
+            filter: activeFilter,
+            currentUserId: currentUser?.id,
+            byId: byId,
+            now: now,
+          ),
+        )
+        .toList();
 
     final String? effectiveSelectedId = filteredTasks.isEmpty
         ? null
@@ -210,6 +192,48 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
         ),
       ],
     );
+  }
+  bool _matchesFilter({
+    required HackTask task,
+    required _TaskFilter filter,
+    required String? currentUserId,
+    required Map<String, HackTask> byId,
+    required DateTime now,
+  }) {
+    switch (filter) {
+      case _TaskFilter.all:
+        return true;
+      case _TaskFilter.myTasks:
+        return currentUserId != null && task.assigneeIds.contains(currentUserId);
+      case _TaskFilter.todo:
+        return task.status == TaskStatus.backlog ||
+            task.status == TaskStatus.ready ||
+            task.status == TaskStatus.blocked;
+      case _TaskFilter.doing:
+        return task.status == TaskStatus.inProgress ||
+            task.status == TaskStatus.readyForReview ||
+            task.status == TaskStatus.changesRequested;
+      case _TaskFilter.done:
+        return task.status == TaskStatus.approved ||
+            task.status == TaskStatus.done;
+      case _TaskFilter.needsMyReview:
+        return currentUserId != null &&
+            task.reviewerId == currentUserId &&
+            task.status == TaskStatus.readyForReview;
+      case _TaskFilter.waitingOnOthers:
+        final blocking = DependencyGraph.blockingPrerequisites(
+          task: task,
+          byId: byId,
+        );
+        return blocking.isNotEmpty ||
+            task.status == TaskStatus.blocked ||
+            task.status == TaskStatus.readyForReview;
+      case _TaskFilter.overdue:
+        return task.dueAt != null &&
+            task.dueAt!.isBefore(now) &&
+            task.status != TaskStatus.approved &&
+            task.status != TaskStatus.done;
+    }
   }
 }
 

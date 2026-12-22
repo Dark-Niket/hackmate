@@ -288,170 +288,27 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              if (!developerMode) ...[
+              if (!developerMode)
                 _SimpleMilestoneStatusCard(
                   milestone: milestone,
                   evidenceController: _evidenceController,
                   onSetStatus: (status) => _setSimpleStatus(milestone, status),
                 ),
-              ] else ...[
-                // 3 distinct state cards: Prepared -> Submitted -> Confirmed
-                _SubmissionStageCard(
-                stepNumber: '1',
-                title: 'Prepared (Ready to submit)',
-                description:
-                    'Your files or slides are done and ready. This does not upload them yet.',
-                isCompleted: isPrepared,
-                isActive: !isPrepared,
-                child: isPrepared
-                    ? Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_outline,
-                            size: 18,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text('Marked as ready to submit'),
-                        ],
-                      )
-                    : FilledButton.tonalIcon(
-                        onPressed: () => _markPrepared(milestone),
-                        icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                        label: const Text('Mark as prepared'),
-                      ),
-              ),
-              const SizedBox(height: 12),
-
-              _SubmissionStageCard(
-                stepNumber: '2',
-                title: 'Submitted (Evidence & timestamp)',
-                description:
-                    'Record the external portal submission URL or receipt link once uploaded.',
-                isCompleted: isSubmitted,
-                isActive: isPrepared && !isSubmitted,
-                child: isSubmitted
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (milestone.submittedAt != null)
-                            Text(
-                              'Submitted at: ${_formatDateTime(milestone.submittedAt!)} (${milestone.timezone})',
-                              style: AppTypography.monoMd(
-                                colorScheme.onSurface,
-                              ),
-                            ),
-                          if (milestone.evidenceUrl != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              'Evidence URL: ${milestone.evidenceUrl!}',
-                              style: AppTypography.monoSm(
-                                colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      )
-                    : Form(
-                        key: _evidenceFormKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TextFormField(
-                              controller: _evidenceController,
-                              keyboardType: TextInputType.url,
-                              decoration: const InputDecoration(
-                                labelText: 'Submission evidence URL *',
-                                hintText: 'https://devpost.com/software/...',
-                              ),
-                              validator: (value) {
-                                final trimmed = value?.trim() ?? '';
-                                if (trimmed.isEmpty) {
-                                  return 'Evidence URL is required to record submission.';
-                                }
-                                final uri = Uri.tryParse(trimmed);
-                                if (uri == null ||
-                                    !uri.hasScheme ||
-                                    !uri.hasAuthority) {
-                                  return 'Enter a valid http:// or https:// URL.';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: FilledButton.icon(
-                                onPressed: () => _recordSubmission(milestone),
-                                icon:
-                                    const Icon(Icons.upload_outlined, size: 18),
-                                label: const Text('Record submission'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 12),
-
-              _SubmissionStageCard(
-                stepNumber: '3',
-                title: 'Confirmed (Portal receipt)',
-                description:
-                    'Verify the organizer portal confirmation email or submission ID.',
-                isCompleted: isConfirmed,
-                isActive: isSubmitted && !isConfirmed,
-                child: isConfirmed
-                    ? Text(
-                        'Confirmation reference: ${milestone.confirmationReference ?? 'Verified'}',
-                        style: AppTypography.monoMd(colorScheme.primary)
-                            .copyWith(fontWeight: FontWeight.w600),
-                      )
-                    : isSubmitted
-                        ? Form(
-                            key: _confirmFormKey,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                TextFormField(
-                                  controller: _confirmRefController,
-                                  style: AppTypography.monoMd(
-                                    colorScheme.onSurface,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    labelText: 'Confirmation reference *',
-                                    hintText: 'e.g. SUB-2026-94812',
-                                  ),
-                                  validator: (value) {
-                                    if (value?.trim().isEmpty ?? true) {
-                                      return 'Enter the confirmation ID or receipt reference.';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                                const SizedBox(height: 12),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: FilledButton.icon(
-                                    onPressed: () =>
-                                        _recordConfirmation(milestone),
-                                    icon: const Icon(
-                                      Icons.verified_outlined,
-                                      size: 18,
-                                    ),
-                                    label: const Text('Confirm submission'),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : Text(
-                            'Record submission first before confirming portal receipt.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-              ),
+              if (developerMode) ...[
+                _DeveloperStagesSection(
+                  milestone: milestone,
+                  isPrepared: isPrepared,
+                  isSubmitted: isSubmitted,
+                  isConfirmed: isConfirmed,
+                  evidenceFormKey: _evidenceFormKey,
+                  confirmFormKey: _confirmFormKey,
+                  evidenceController: _evidenceController,
+                  confirmRefController: _confirmRefController,
+                  onMarkPrepared: () => _markPrepared(milestone),
+                  onRecordSubmission: () => _recordSubmission(milestone),
+                  onRecordConfirmation: () => _recordConfirmation(milestone),
+                  formatDateTime: _formatDateTime,
+                ),
               ],
             ],
           ),
@@ -464,6 +321,203 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
     final u = dt.toUtc();
     return '${u.year}-${u.month.toString().padLeft(2, '0')}-${u.day.toString().padLeft(2, '0')} '
         '${u.hour.toString().padLeft(2, '0')}:${u.minute.toString().padLeft(2, '0')} UTC';
+  }
+}
+
+class _DeveloperStagesSection extends StatelessWidget {
+  const _DeveloperStagesSection({
+    required this.milestone,
+    required this.isPrepared,
+    required this.isSubmitted,
+    required this.isConfirmed,
+    required this.evidenceFormKey,
+    required this.confirmFormKey,
+    required this.evidenceController,
+    required this.confirmRefController,
+    required this.onMarkPrepared,
+    required this.onRecordSubmission,
+    required this.onRecordConfirmation,
+    required this.formatDateTime,
+  });
+
+  final Milestone milestone;
+  final bool isPrepared;
+  final bool isSubmitted;
+  final bool isConfirmed;
+  final GlobalKey<FormState> evidenceFormKey;
+  final GlobalKey<FormState> confirmFormKey;
+  final TextEditingController evidenceController;
+  final TextEditingController confirmRefController;
+  final VoidCallback onMarkPrepared;
+  final VoidCallback onRecordSubmission;
+  final VoidCallback onRecordConfirmation;
+  final String Function(DateTime) formatDateTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SubmissionStageCard(
+          stepNumber: '1',
+          title: 'Prepared (Ready to submit)',
+          description:
+              'Your files or slides are done and ready. This does not upload them yet.',
+          isCompleted: isPrepared,
+          isActive: !isPrepared,
+          child: isPrepared
+              ? Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text('Marked as ready to submit'),
+                  ],
+                )
+              : FilledButton.tonalIcon(
+                onPressed: onMarkPrepared,
+                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                label: const Text('Mark as prepared'),
+              ),
+      ),
+        const SizedBox(height: 12),
+
+        _SubmissionStageCard(
+          stepNumber: '2',
+          title: 'Submitted (Evidence & timestamp)',
+          description:
+              'Record the external portal submission URL or receipt link once uploaded.',
+          isCompleted: isSubmitted,
+          isActive: isPrepared && !isSubmitted,
+          child: isSubmitted
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (milestone.submittedAt != null)
+                      Text(
+                        'Submitted at: ${formatDateTime(milestone.submittedAt!)} (${milestone.timezone})',
+                        style: AppTypography.monoMd(
+                          colorScheme.onSurface,
+                        ),
+                      ),
+                    if (milestone.evidenceUrl != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Evidence URL: ${milestone.evidenceUrl!}',
+                        style: AppTypography.monoSm(
+                          colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                )
+              : Form(
+                  key: evidenceFormKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: evidenceController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Submission evidence URL *',
+                          hintText: 'https://devpost.com/software/...',
+                        ),
+                        validator: (value) {
+                          final trimmed = value?.trim() ?? '';
+                          if (trimmed.isEmpty) {
+                            return 'Evidence URL is required to record submission.';
+                          }
+                          final uri = Uri.tryParse(trimmed);
+                          if (uri == null ||
+                              !uri.hasScheme ||
+                              !uri.hasAuthority) {
+                            return 'Enter a valid http:// or https:// URL.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton.icon(
+                          onPressed: onRecordSubmission,
+                          icon:
+                              const Icon(Icons.upload_outlined, size: 18),
+                          label: const Text('Record submission'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+        const SizedBox(height: 12),
+
+        _SubmissionStageCard(
+          stepNumber: '3',
+          title: 'Confirmed (Portal receipt)',
+          description:
+              'Verify the organizer portal confirmation email or submission ID.',
+          isCompleted: isConfirmed,
+          isActive: isSubmitted && !isConfirmed,
+          child: isConfirmed
+              ? Text(
+                  'Confirmation reference: ${milestone.confirmationReference ?? 'Verified'}',
+                  style: AppTypography.monoMd(colorScheme.primary)
+                      .copyWith(fontWeight: FontWeight.w600),
+                )
+              : isSubmitted
+                  ? Form(
+                      key: confirmFormKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: confirmRefController,
+                            style: AppTypography.monoMd(
+                              colorScheme.onSurface,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Confirmation reference *',
+                              hintText: 'e.g. SUB-2026-94812',
+                            ),
+                            validator: (value) {
+                              if (value?.trim().isEmpty ?? true) {
+                                return 'Enter the confirmation ID or receipt reference.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              onPressed: onRecordConfirmation,
+                              icon: const Icon(
+                                Icons.verified_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Confirm submission'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Text(
+                      'Record submission first before confirming portal receipt.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+        ),
+      ],
+    );
   }
 }
 
