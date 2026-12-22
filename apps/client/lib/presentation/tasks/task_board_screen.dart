@@ -234,6 +234,8 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
   }
 }
 
+typedef _SimpleBadgeInfo = ({String label, StatusTone tone, IconData icon});
+
 class _TaskRowCard extends StatelessWidget {
   const _TaskRowCard({
     required this.task,
@@ -251,9 +253,7 @@ class _TaskRowCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  ({String label, StatusTone tone, IconData icon}) _simpleBadge(
-    TaskStatus status,
-  ) {
+  _SimpleBadgeInfo _simpleBadge(TaskStatus status) {
     if (status == TaskStatus.approved || status == TaskStatus.done) {
       return (
         label: 'Done',
