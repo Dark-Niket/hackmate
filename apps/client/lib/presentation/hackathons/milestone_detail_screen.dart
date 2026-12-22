@@ -448,8 +448,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: FilledButton.icon(
                           onPressed: onRecordSubmission,
-                          icon:
-                              const Icon(Icons.upload_outlined, size: 18),
+                          icon: const Icon(Icons.upload_outlined, size: 18),
                           label: const Text('Record submission'),
                         ),
                       ),

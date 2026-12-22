@@ -204,7 +204,8 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
       case _TaskFilter.all:
         return true;
       case _TaskFilter.myTasks:
-        return currentUserId != null && task.assigneeIds.contains(currentUserId);
+        return currentUserId != null &&
+            task.assigneeIds.contains(currentUserId);
       case _TaskFilter.todo:
         return task.status == TaskStatus.backlog ||
             task.status == TaskStatus.ready ||
