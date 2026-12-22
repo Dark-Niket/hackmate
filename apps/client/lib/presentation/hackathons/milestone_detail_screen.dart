@@ -386,7 +386,6 @@ class _DeveloperStagesSection extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 12),
-
         _SubmissionStageCard(
           stepNumber: '2',
           title: 'Submitted (Evidence & timestamp)',
@@ -454,7 +453,6 @@ class _DeveloperStagesSection extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 12),
-
         _SubmissionStageCard(
           stepNumber: '3',
           title: 'Confirmed (Portal receipt)',

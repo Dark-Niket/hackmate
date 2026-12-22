@@ -189,6 +189,7 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
       ],
     );
   }
+
   bool _matchesFilter(
     HackTask task,
     _TaskFilter filter,
