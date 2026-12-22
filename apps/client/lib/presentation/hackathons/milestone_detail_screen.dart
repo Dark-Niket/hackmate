@@ -294,7 +294,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                   evidenceController: _evidenceController,
                   onSetStatus: (status) => _setSimpleStatus(milestone, status),
                 ),
-              if (developerMode) ...[
+              if (developerMode)
                 _DeveloperStagesSection(
                   milestone: milestone,
                   isPrepared: isPrepared,
@@ -309,7 +309,6 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                   onRecordConfirmation: () => _recordConfirmation(milestone),
                   formatDateTime: _formatDateTime,
                 ),
-              ],
             ],
           ),
         ),
@@ -402,9 +401,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                     if (milestone.submittedAt != null)
                       Text(
                         'Submitted at: ${formatDateTime(milestone.submittedAt!)} (${milestone.timezone})',
-                        style: AppTypography.monoMd(
-                          colorScheme.onSurface,
-                        ),
+                        style: AppTypography.monoMd(colorScheme.onSurface),
                       ),
                     if (milestone.evidenceUrl != null) ...[
                       const SizedBox(height: 4),
@@ -479,9 +476,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                         children: [
                           TextFormField(
                             controller: confirmRefController,
-                            style: AppTypography.monoMd(
-                              colorScheme.onSurface,
-                            ),
+                            style: AppTypography.monoMd(colorScheme.onSurface),
                             decoration: const InputDecoration(
                               labelText: 'Confirmation reference *',
                               hintText: 'e.g. SUB-2026-94812',

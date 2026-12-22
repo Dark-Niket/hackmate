@@ -48,9 +48,10 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
         MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
     final colors = context.colors;
 
-    final availableFilters = _TaskFilter.values
-        .where((f) => developerMode || !f.devOnly)
-        .toList();
+    final availableFilters = <_TaskFilter>[
+      for (final f in _TaskFilter.values)
+        if (developerMode || !f.devOnly) f,
+    ];
     final activeFilter = availableFilters.contains(_selectedFilter)
         ? _selectedFilter
         : _TaskFilter.all;
