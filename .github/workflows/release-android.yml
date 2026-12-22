@@ -73,12 +73,11 @@ jobs:
       - name: Build arm64 release APK
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
-            flutter build apk --release --target-platform android-arm64 --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID"
-          else
-            flutter build apk --release --target-platform android-arm64
-          fi
+          flutter build apk --release --target-platform android-arm64 \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
       - name: Upload Android arm64 APK
         uses: actions/upload-artifact@v4

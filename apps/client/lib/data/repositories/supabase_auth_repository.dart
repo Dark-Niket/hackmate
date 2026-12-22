@@ -109,7 +109,13 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<UserProfile?> signInWithGoogle() async {
     try {
       await _ensureGoogleInitialized();
-      final account = await GoogleSignIn.instance.authenticate();
+      GoogleSignInAccount? account;
+      final lightweight =
+          GoogleSignIn.instance.attemptLightweightAuthentication();
+      if (lightweight != null) {
+        account = await lightweight;
+      }
+      account ??= await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) {
         throw Exception(
