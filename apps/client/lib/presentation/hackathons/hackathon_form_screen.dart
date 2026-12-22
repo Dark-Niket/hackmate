@@ -667,8 +667,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
     );
   }
 
-  int _selectedCount() =>
-      _extractedMilestones.where((m) => m.selected).length;
+  int _selectedCount() => _extractedMilestones.where((m) => m.selected).length;
 
   void _toggleMilestone(int index, bool selected) {
     final updated = List<ExtractedMilestoneDraft>.from(_extractedMilestones);
