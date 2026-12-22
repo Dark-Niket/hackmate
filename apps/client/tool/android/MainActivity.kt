@@ -1,4 +1,4 @@
-package com.hackmate.app
+package com.hackmate.app.hackmate
 
 import android.os.Bundle
 import androidx.credentials.ClearCredentialStateRequest
