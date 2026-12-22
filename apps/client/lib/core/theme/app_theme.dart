@@ -4,35 +4,6 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// Material 3 Expressive page transition with emphasized slide and fade.
-class _ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
-  const _ExpressivePageTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeInOutCubicEmphasized,
-      reverseCurve: Curves.easeInCubic,
-    );
-    final offset = Tween<Offset>(
-      begin: const Offset(0.06, 0),
-      end: Offset.zero,
-    ).animate(curved);
-
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(position: offset, child: child),
-    );
-  }
-}
-
 /// Material 3 Expressive theme factory for HackMate light and dark modes.
 abstract final class AppTheme {
   static ThemeData light() => _buildTheme(
@@ -89,11 +60,11 @@ abstract final class AppTheme {
 
     const transitions = PageTransitionsTheme(
       builders: <TargetPlatform, PageTransitionsBuilder>{
-        TargetPlatform.android: _ExpressivePageTransitionsBuilder(),
-        TargetPlatform.windows: _ExpressivePageTransitionsBuilder(),
-        TargetPlatform.iOS: _ExpressivePageTransitionsBuilder(),
-        TargetPlatform.linux: _ExpressivePageTransitionsBuilder(),
-        TargetPlatform.macOS: _ExpressivePageTransitionsBuilder(),
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
       },
     );
 

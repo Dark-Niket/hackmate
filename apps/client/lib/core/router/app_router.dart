@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +23,24 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(Ref ref) {
     ref.listen(authUserProvider, (_, __) => notifyListeners());
   }
+}
+
+CustomTransitionPage<void> _tabPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 180),
+    reverseTransitionDuration: const Duration(milliseconds: 150),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        ),
+        child: child,
+      );
+    },
+  );
 }
 
 /// Application router configured with auth-guarded shell and deep-link routes.
@@ -65,11 +83,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => const HomeDashboardScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const HomeDashboardScreen(),
+            ),
           ),
           GoRoute(
             path: '/hackathons',
-            builder: (context, state) => const HackathonListScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const HackathonListScreen(),
+            ),
           ),
           GoRoute(
             path: '/hackathons/new',
@@ -95,7 +119,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/tasks',
-            builder: (context, state) => const TaskBoardScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const TaskBoardScreen(),
+            ),
           ),
           GoRoute(
             path: '/tasks/:id',
@@ -106,15 +133,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/calendar',
-            builder: (context, state) => const CalendarScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const CalendarScreen(),
+            ),
           ),
           GoRoute(
             path: '/team',
-            builder: (context, state) => const TeamScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const TeamScreen(),
+            ),
           ),
           GoRoute(
             path: '/git',
-            builder: (context, state) => const GitActivityScreen(),
+            pageBuilder: (context, state) => _tabPage(
+              state,
+              const GitActivityScreen(),
+            ),
           ),
           GoRoute(
             path: '/notifications',
