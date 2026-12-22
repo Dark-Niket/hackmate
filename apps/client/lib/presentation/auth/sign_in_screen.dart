@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lottie/lottie.dart';
 
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:lottie/lottie.dart';
 
 /// Sign-in & sign-up screen supporting email/password, Google, and Demo.
 class SignInScreen extends ConsumerStatefulWidget {
