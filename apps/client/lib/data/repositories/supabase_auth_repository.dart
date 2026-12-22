@@ -1,25 +1,27 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/config/app_config.dart';
 import '../../domain/models/team_member.dart';
 import '../supabase_client.dart';
 import 'auth_repository.dart';
 
 /// Real Supabase-backed authentication implementation.
 ///
-/// Supports email/password sign-in, email/password sign-up, and Google
-/// Sign-In (exchanging the Google ID token for a Supabase session). Profile
-/// data is read from `profiles` and team membership from `team_members`.
+/// Uses `google_sign_in` v7+ (Android Credential Manager bottom modal sheet)
+/// to obtain an ID token and exchange it for a Supabase session via
+/// `signInWithIdToken`. Also supports email/password sign-in and sign-up.
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository() {
-    _googleSignIn.onCurrentUserChanged.listen((_) {
-      // Reactive sign-out detection is handled by Supabase auth state changes.
-    });
-  }
+  bool _googleInitialized = false;
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: <String>['email', 'profile'],
-  );
+  Future<void> _ensureGoogleInitialized() async {
+    if (_googleInitialized) return;
+    final webClientId = AppConfig.googleWebClientId.trim();
+    await GoogleSignIn.instance.initialize(
+      serverClientId: webClientId.isEmpty ? null : webClientId,
+    );
+    _googleInitialized = true;
+  }
 
   UserProfile? _profile;
   final Map<String, List<TeamMember>> _teamMembersCache = {};
@@ -106,15 +108,14 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<UserProfile?> signInWithGoogle() async {
     try {
-      final account = await _googleSignIn.signIn();
-      if (account == null) {
-        return null;
-      }
-
-      final googleAuth = await account.authentication;
-      final idToken = googleAuth.idToken;
+      await _ensureGoogleInitialized();
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
       if (idToken == null) {
-        throw Exception('Google sign-in returned no ID token.');
+        throw Exception(
+          'Google sign-in returned no ID token. Set GOOGLE_WEB_CLIENT_ID '
+          'for Credential Manager.',
+        );
       }
 
       final response = await supabase.auth.signInWithIdToken(
@@ -129,6 +130,11 @@ class SupabaseAuthRepository implements AuthRepository {
       _profile = await _fetchOrCreateProfile(user);
       await _loadTeamMembers(user.id);
       return _profile;
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      throw Exception('Google sign-in failed: ${error.description ?? error}');
     } on AuthException catch (error) {
       throw Exception(error.message);
     } on Exception catch (error) {
@@ -263,7 +269,9 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      await _googleSignIn.signOut();
+      if (_googleInitialized) {
+        await GoogleSignIn.instance.signOut();
+      }
     } catch (_) {
       // Google sign-out failure must not block Supabase sign-out.
     }

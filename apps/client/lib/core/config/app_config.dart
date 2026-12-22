@@ -18,5 +18,12 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// Google OAuth Web Client ID for Android Credential Manager (`serverClientId`)
+  /// when exchanging an ID token with Supabase Auth.
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '',
+  );
+
   AppConfig._();
 }
