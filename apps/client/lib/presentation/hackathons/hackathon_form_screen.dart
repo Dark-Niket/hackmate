@@ -248,27 +248,25 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
           _extractedMilestones.where((m) => m.selected).toList();
       for (var i = 0; i < selectedMilestones.length; i++) {
         final draft = selectedMilestones[i];
-        await ref.read(milestonesProvider.notifier).addMilestone(
-              Milestone(
-                id: 'ms-${DateTime.now().millisecondsSinceEpoch}-$i',
-                hackathonId: created.id,
-                title: draft.title,
-                category: draft.category,
-                description: draft.description,
-                dueAt: draft.dueAt,
-                timezone: draft.timezone,
-                sourceUrl: _websiteUrlController.text.trim().isEmpty
-                    ? null
-                    : _websiteUrlController.text.trim(),
-                sourceNote: draft.sourceSnippet,
-                requiredFormat: draft.requiredFormat,
-                submissionPortalUrl:
-                    _submissionUrlController.text.trim().isEmpty
-                        ? null
-                        : _submissionUrlController.text.trim(),
-                status: MilestoneStatus.notStarted,
-              ),
-            );
+        final milestone = Milestone(
+          id: 'ms-${DateTime.now().millisecondsSinceEpoch}-$i',
+          hackathonId: created.id,
+          title: draft.title,
+          category: draft.category,
+          description: draft.description,
+          dueAt: draft.dueAt,
+          timezone: draft.timezone,
+          sourceUrl: _websiteUrlController.text.trim().isEmpty
+              ? null
+              : _websiteUrlController.text.trim(),
+          sourceNote: draft.sourceSnippet,
+          requiredFormat: draft.requiredFormat,
+          submissionPortalUrl: _submissionUrlController.text.trim().isEmpty
+              ? null
+              : _submissionUrlController.text.trim(),
+          status: MilestoneStatus.notStarted,
+        );
+        await ref.read(milestonesProvider.notifier).addMilestone(milestone);
       }
 
       if (mounted) {
