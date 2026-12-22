@@ -434,8 +434,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       const SizedBox(height: 10),
                       Text(
                         'Confirm extracted deadlines '
-                        '(${_extractedMilestones.where((m) => m.selected).length}/'
-                        '${_extractedMilestones.length} selected)',
+                        '(${_selectedCount()}/${_extractedMilestones.length} '
+                        'selected)',
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 6),
@@ -666,6 +666,9 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
       ),
     );
   }
+
+  int _selectedCount() =>
+      _extractedMilestones.where((m) => m.selected).length;
 
   void _toggleMilestone(int index, bool selected) {
     final updated = List<ExtractedMilestoneDraft>.from(_extractedMilestones);
