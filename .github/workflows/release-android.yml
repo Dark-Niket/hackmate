@@ -70,6 +70,88 @@ jobs:
             echo "ANDROID_KEYSTORE_BASE64 not set; building without release keystore."
           fi
 
+      - name: Configure Gradle release signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          groovy_path = Path("android/app/build.gradle")
+          kts_path = Path("android/app/build.gradle.kts")
+
+          if groovy_path.exists():
+              text = groovy_path.read_text()
+              if "key.properties" not in text:
+                  loader = (
+                      "def keystoreProperties = new java.util.Properties()\n"
+                      "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                      "if (keystorePropertiesFile.exists()) {\n"
+                      "    keystoreProperties.load(new java.io.FileInputStream(keystorePropertiesFile))\n"
+                      "}\n\n"
+                  )
+                  text = loader + text
+              if "signingConfigs {" not in text:
+                  signing_block = (
+                      "    signingConfigs {\n"
+                      "        release {\n"
+                      "            if (keystorePropertiesFile.exists()) {\n"
+                      "                keyAlias keystoreProperties['keyAlias']\n"
+                      "                keyPassword keystoreProperties['keyPassword']\n"
+                      "                storeFile file(keystoreProperties['storeFile'])\n"
+                      "                storePassword keystoreProperties['storePassword']\n"
+                      "            }\n"
+                      "        }\n"
+                      "    }\n\n"
+                      "    buildTypes {"
+                  )
+                  text = text.replace("    buildTypes {", signing_block, 1)
+              text = text.replace(
+                  "signingConfig = signingConfigs.debug",
+                  "signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug",
+              )
+              groovy_path.write_text(text)
+              print("Configured release signing in android/app/build.gradle")
+          elif kts_path.exists():
+              text = kts_path.read_text()
+              if "java.util.Properties" not in text:
+                  imports = (
+                      "import java.io.FileInputStream\n"
+                      "import java.util.Properties\n\n"
+                  )
+                  text = imports + text
+              if "key.properties" not in text:
+                  loader = (
+                      "val keystoreProperties = Properties()\n"
+                      "val keystorePropertiesFile = rootProject.file(\"key.properties\")\n"
+                      "if (keystorePropertiesFile.exists()) {\n"
+                      "    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n"
+                      "}\n\n"
+                  )
+                  text = loader + text
+              if "signingConfigs {" not in text:
+                  signing_block = (
+                      "    signingConfigs {\n"
+                      "        create(\"release\") {\n"
+                      "            if (keystorePropertiesFile.exists()) {\n"
+                      "                keyAlias = keystoreProperties.getProperty(\"keyAlias\")\n"
+                      "                keyPassword = keystoreProperties.getProperty(\"keyPassword\")\n"
+                      "                storeFile = file(keystoreProperties.getProperty(\"storeFile\"))\n"
+                      "                storePassword = keystoreProperties.getProperty(\"storePassword\")\n"
+                      "            }\n"
+                      "        }\n"
+                      "    }\n\n"
+                      "    buildTypes {"
+                  )
+                  text = text.replace("    buildTypes {", signing_block, 1)
+              text = text.replace(
+                  "signingConfig = signingConfigs.getByName(\"debug\")",
+                  "signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName(\"release\") else signingConfigs.getByName(\"debug\")",
+              )
+              kts_path.write_text(text)
+              print("Configured release signing in android/app/build.gradle.kts")
+          else:
+              raise SystemExit("Neither android/app/build.gradle nor build.gradle.kts found")
+          PY
+
       - name: Restore Google Services config
         env:
           ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
@@ -89,6 +171,10 @@ jobs:
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+
+      - name: Verify APK signing certificate
+        run: |
+          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner:|SHA1:|SHA256:"
 
       - name: Upload Android arm64 APK
         uses: actions/upload-artifact@v4
