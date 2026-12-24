@@ -86,13 +86,10 @@ jobs:
           dependencies {
               implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
           }
-          '''
-          Path('android/app/build.gradle').write_text(content.strip() + '\n')
-          PY
-
       - name: Restore custom Android files from git
         run: |
           git checkout android/app/src/main/AndroidManifest.xml
+          git checkout android/app/build.gradle
 
       - name: Enable Android Predictive Back
         run: |
@@ -116,89 +113,6 @@ jobs:
           else
             echo "ANDROID_KEYSTORE_BASE64 not set; building without release keystore."
           fi
-
-      - name: Configure Gradle release signing
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          groovy_path = Path("android/app/build.gradle")
-          kts_path = Path("android/app/build.gradle.kts")
-
-          if groovy_path.exists():
-              text = groovy_path.read_text()
-              if "key.properties" not in text:
-                  loader = (
-                      "ext.keystoreProperties = new java.util.Properties()\n"
-                      "ext.keystorePropertiesFile = rootProject.file('key.properties')\n"
-                      "if (ext.keystorePropertiesFile.exists()) {\n"
-                      "    ext.keystoreProperties.load(new java.io.FileInputStream(ext.keystorePropertiesFile))\n"
-                      "}\n\n"
-                  )
-                  # Insert loader after the plugins {} block instead of at the top
-                  import re
-                  text = re.sub(r'(plugins \\{[^}]*\\}\n)', r'\\1\n' + loader, text, count=1)
-                  print("LOADER INSERTED, text has key.properties:", "key.properties" in text)
-              if "signingConfigs {" not in text:
-                  signing_block = (
-                      "    signingConfigs {\n"
-                      "        release {\n"
-                      "            keyAlias ext.keystoreProperties['keyAlias']\n"
-                      "            keyPassword ext.keystoreProperties['keyPassword']\n"
-                      "            storeFile file(ext.keystoreProperties['storeFile'])\n"
-                      "            storePassword ext.keystoreProperties['storePassword']\n"
-                      "        }\n"
-                      "    }\n\n"
-                      "    buildTypes {"
-                  )
-                  text = text.replace("    buildTypes {", signing_block, 1)
-              text = text.replace(
-                  "signingConfig = signingConfigs.debug",
-                  "signingConfig = ext.keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug",
-              )
-              groovy_path.write_text(text)
-              print("Configured release signing in android/app/build.gradle")
-          elif kts_path.exists():
-              text = kts_path.read_text()
-              if "java.util.Properties" not in text:
-                  imports = (
-                      "import java.io.FileInputStream\n"
-                      "import java.util.Properties\n\n"
-                  )
-                  text = imports + text
-              if "key.properties" not in text:
-                  loader = (
-                      "val keystoreProperties = Properties()\n"
-                      "val keystorePropertiesFile = rootProject.file(\"key.properties\")\n"
-                      "if (keystorePropertiesFile.exists()) {\n"
-                      "    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n"
-                      "}\n\n"
-                  )
-                  text = loader + text
-              if "signingConfigs {" not in text:
-                  signing_block = (
-                      "    signingConfigs {\n"
-                      "        create(\"release\") {\n"
-                      "            if (keystorePropertiesFile.exists()) {\n"
-                      "                keyAlias = keystoreProperties.getProperty(\"keyAlias\")\n"
-                      "                keyPassword = keystoreProperties.getProperty(\"keyPassword\")\n"
-                      "                storeFile = file(keystoreProperties.getProperty(\"storeFile\"))\n"
-                      "                storePassword = keystoreProperties.getProperty(\"storePassword\")\n"
-                      "            }\n"
-                      "        }\n"
-                      "    }\n\n"
-                      "    buildTypes {"
-                  )
-                  text = text.replace("    buildTypes {", signing_block, 1)
-              text = text.replace(
-                  "signingConfig = signingConfigs.getByName(\"debug\")",
-                  "signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName(\"release\") else signingConfigs.getByName(\"debug\")",
-              )
-              kts_path.write_text(text)
-              print("Configured release signing in android/app/build.gradle.kts")
-          else:
-              raise SystemExit("Neither android/app/build.gradle nor build.gradle.kts found")
-          PY
 
       - name: Restore Google Services config
         env:
