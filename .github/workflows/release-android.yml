@@ -41,6 +41,9 @@ jobs:
           git checkout android/app/src/main/kotlin/com/hackmate/app/hackmate/MainActivity.kt
           git checkout android/app/build.gradle
           git checkout android/app/src/main/AndroidManifest.xml
+          git checkout android/build.gradle
+          git checkout android/settings.gradle
+          git checkout android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Enable Android Predictive Back
         run: |
