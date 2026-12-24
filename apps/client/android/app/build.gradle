@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace 'com.hackmate.app.hackmate'
-    compileSdk 34
+    compileSdk 35
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -38,7 +38,7 @@ android {
     defaultConfig {
         applicationId "com.hackmate.app.hackmate"
         minSdk 21
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName "0.1.0"
     }

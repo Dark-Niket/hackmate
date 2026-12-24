@@ -92,8 +92,10 @@ jobs:
 
       - name: Restore custom Android files from git
         run: |
-          git checkout android/app/src/main/AndroidManifest.xml
+          git checkout android/build.gradle
           git checkout android/app/build.gradle
+          git checkout android/app/src/main/AndroidManifest.xml
+          git checkout android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Enable Android Predictive Back
         run: |
