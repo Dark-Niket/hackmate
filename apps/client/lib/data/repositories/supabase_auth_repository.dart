@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,16 +9,10 @@ import 'auth_repository.dart';
 
 /// Real Supabase-backed authentication implementation.
 ///
-/// On Android, uses a native Kotlin Credential Manager MethodChannel
-/// (`com.hackmate.app/google_auth`) to guarantee the modern bottom modal sheet.
-/// On other platforms, uses `google_sign_in` v7+.
+/// Uses `google_sign_in` v7+ on all platforms, which delegates to Android
+/// Credential Manager on Android for the modern bottom modal sheet.
 class SupabaseAuthRepository implements AuthRepository {
-  static const MethodChannel _androidAuthChannel =
-      MethodChannel('com.hackmate.app/google_auth');
   bool _googleInitialized = false;
-
-  bool get _useAndroidCredentialChannel =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
@@ -116,23 +109,15 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<UserProfile?> signInWithGoogle() async {
     try {
       AppConfig.validate();
-      final String? idToken;
-      if (_useAndroidCredentialChannel) {
-        idToken = await _androidAuthChannel.invokeMethod<String>(
-          'signIn',
-          {'serverClientId': AppConfig.googleWebClientId.trim()},
-        );
-      } else {
-        await _ensureGoogleInitialized();
-        GoogleSignInAccount? account;
-        final lightweight =
-            GoogleSignIn.instance.attemptLightweightAuthentication();
-        if (lightweight != null) {
-          account = await lightweight;
-        }
-        account ??= await GoogleSignIn.instance.authenticate();
-        idToken = account.authentication.idToken;
+      await _ensureGoogleInitialized();
+      GoogleSignInAccount? account;
+      final lightweight =
+          GoogleSignIn.instance.attemptLightweightAuthentication();
+      if (lightweight != null) {
+        account = await lightweight;
       }
+      account ??= await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
 
       if (idToken == null || idToken.isEmpty) {
         throw Exception(
@@ -169,13 +154,6 @@ class SupabaseAuthRepository implements AuthRepository {
       throw Exception('Google sign-in failed: ${error.description ?? error}');
     } on AuthException catch (error) {
       throw Exception(error.message);
-    } on MissingPluginException catch (_) {
-      throw Exception(
-        'Google sign-in is not available on this platform. The Android '
-        'Credential Manager channel (com.hackmate.app/google_auth) is not '
-        'registered — ensure an android/ directory exists with MainActivity '
-        'configured, or run on a platform supported by google_sign_in.',
-      );
     } on Exception catch (error) {
       throw Exception('Google sign-in failed: $error');
     }
@@ -308,9 +286,7 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      if (_useAndroidCredentialChannel) {
-        await _androidAuthChannel.invokeMethod<void>('signOut');
-      } else if (_googleInitialized) {
+      if (_googleInitialized) {
         await GoogleSignIn.instance.signOut();
       }
     } catch (_) {
