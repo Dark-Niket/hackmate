@@ -34,7 +34,14 @@ jobs:
           cache: true
 
       - name: Ensure Android runner files
-        run: flutter create --platforms=android --org com.hackmate.app --project-name hackmate .
+        run: |
+          flutter create --platforms=android --org com.hackmate.app --project-name hackmate .
+          echo "--- local.properties ---"
+          cat android/local.properties 2>/dev/null || echo "local.properties not found"
+          echo "--- app/build.gradle ---"
+          cat android/app/build.gradle
+          echo "--- MainActivity.kt ---"
+          find android -name "MainActivity.kt" -exec cat {} \;
 
       - name: Restore custom Android files from git
         run: |
