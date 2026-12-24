@@ -115,6 +115,7 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<UserProfile?> signInWithGoogle() async {
     try {
+      AppConfig.validate();
       final String? idToken;
       if (_useAndroidCredentialChannel) {
         idToken = await _androidAuthChannel.invokeMethod<String>(
@@ -168,6 +169,13 @@ class SupabaseAuthRepository implements AuthRepository {
       throw Exception('Google sign-in failed: ${error.description ?? error}');
     } on AuthException catch (error) {
       throw Exception(error.message);
+    } on MissingPluginException catch (_) {
+      throw Exception(
+        'Google sign-in is not available on this platform. The Android '
+        'Credential Manager channel (com.hackmate.app/google_auth) is not '
+        'registered — ensure an android/ directory exists with MainActivity '
+        'configured, or run on a platform supported by google_sign_in.',
+      );
     } on Exception catch (error) {
       throw Exception('Google sign-in failed: $error');
     }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hackmate/app.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
+import 'package:hackmate/core/config/app_config.dart';
 import 'package:hackmate/core/theme/app_theme.dart';
 import 'package:hackmate/data/repositories/auth_repository.dart';
 import 'package:hackmate/domain/models/models.dart';
@@ -150,6 +151,16 @@ void main() {
             'Git activity is evidence only — human review is required for approval.',
           ),
           findsOneWidget,
+        );
+      },
+    );
+
+    test(
+      'AppConfig.validate throws StateError when required config is missing',
+      () {
+        expect(
+          () => AppConfig.validate(),
+          throwsA(isA<StateError>()),
         );
       },
     );

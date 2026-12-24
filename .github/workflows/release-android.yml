@@ -36,22 +36,17 @@ jobs:
       - name: Ensure Android runner files
         run: flutter create --platforms=android --org com.hackmate.app --project-name hackmate .
 
+      - name: Restore custom Android files from git
+        run: |
+          git checkout android/app/src/main/kotlin/com/hackmate/app/hackmate/MainActivity.kt
+          git checkout android/app/build.gradle
+          git checkout android/app/src/main/AndroidManifest.xml
+
       - name: Enable Android Predictive Back
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q 'enableOnBackInvokedCallback' "$MANIFEST"; then
             sed -i 's/<application /<application android:enableOnBackInvokedCallback="true" /' "$MANIFEST"
-          fi
-
-      - name: Install native Credential Manager Kotlin handler
-        run: |
-          mkdir -p android/app/src/main/kotlin/com/hackmate/app/hackmate
-          cp tool/android/MainActivity.kt android/app/src/main/kotlin/com/hackmate/app/hackmate/MainActivity.kt
-          DEPS='dependencies {\n    implementation("androidx.credentials:credentials:1.3.0")\n    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")\n    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")\n'
-          if [ -f android/app/build.gradle.kts ]; then
-            printf '\ndependencies {\n    implementation("androidx.credentials:credentials:1.3.0")\n    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")\n    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")\n}\n' >> android/app/build.gradle.kts
-          elif [ -f android/app/build.gradle ]; then
-            printf '\ndependencies {\n    implementation "androidx.credentials:credentials:1.3.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"\n    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"\n}\n' >> android/app/build.gradle
           fi
 
       - name: Restore Android signing keystore

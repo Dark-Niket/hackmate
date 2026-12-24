@@ -26,4 +26,27 @@ class AppConfig {
   );
 
   AppConfig._();
+
+  /// Validates that required configuration values are present.
+  ///
+  /// Throws [StateError] with an actionable message when a required value is
+  /// missing (empty). Call before initializing Supabase or starting Google
+  /// sign-in so configuration problems surface at startup rather than deep in
+  /// the auth flow.
+  static void validate() {
+    final missing = <String>[];
+    if (supabasePublishableKey.isEmpty) {
+      missing.add('SUPABASE_PUBLISHABLE_KEY');
+    }
+    if (googleWebClientId.isEmpty) {
+      missing.add('GOOGLE_WEB_CLIENT_ID');
+    }
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Missing required configuration: ${missing.join(', ')}. '
+        'Pass them via --dart-define (e.g. --dart-define=SUPABASE_PUBLISHABLE_KEY=...) '
+        'or set them in your environment before building.',
+      );
+    }
+  }
 }
