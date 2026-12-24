@@ -113,7 +113,7 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/hackmate-release.jks
-            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=hackmate-release.jks\n' \
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=app/hackmate-release.jks\n' \
               "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" \
               > android/key.properties
           else
