@@ -129,10 +129,10 @@ jobs:
               text = groovy_path.read_text()
               if "key.properties" not in text:
                   loader = (
-                      "def keystoreProperties = new java.util.Properties()\n"
-                      "def keystorePropertiesFile = rootProject.file('key.properties')\n"
-                      "if (keystorePropertiesFile.exists()) {\n"
-                      "    keystoreProperties.load(new java.io.FileInputStream(keystorePropertiesFile))\n"
+                      "ext.keystoreProperties = new java.util.Properties()\n"
+                      "ext.keystorePropertiesFile = rootProject.file('key.properties')\n"
+                      "if (ext.keystorePropertiesFile.exists()) {\n"
+                      "    ext.keystoreProperties.load(new java.io.FileInputStream(ext.keystorePropertiesFile))\n"
                       "}\n\n"
                   )
                   # Insert loader after the plugins {} block instead of at the top
@@ -142,10 +142,10 @@ jobs:
                   signing_block = (
                       "    signingConfigs {\n"
                       "        release {\n"
-                      "            keyAlias keystoreProperties['keyAlias']\n"
-                      "            keyPassword keystoreProperties['keyPassword']\n"
-                      "            storeFile file(keystoreProperties['storeFile'])\n"
-                      "            storePassword keystoreProperties['storePassword']\n"
+                      "            keyAlias ext.keystoreProperties['keyAlias']\n"
+                      "            keyPassword ext.keystoreProperties['keyPassword']\n"
+                      "            storeFile file(ext.keystoreProperties['storeFile'])\n"
+                      "            storePassword ext.keystoreProperties['storePassword']\n"
                       "        }\n"
                       "    }\n\n"
                       "    buildTypes {"
@@ -153,7 +153,7 @@ jobs:
                   text = text.replace("    buildTypes {", signing_block, 1)
               text = text.replace(
                   "signingConfig = signingConfigs.debug",
-                  "signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug",
+                  "signingConfig = ext.keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug",
               )
               groovy_path.write_text(text)
               print("Configured release signing in android/app/build.gradle")
