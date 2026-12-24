@@ -86,6 +86,10 @@ jobs:
           dependencies {
               implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
           }
+          '''
+          Path('android/app/build.gradle').write_text(content.strip() + '\n')
+          PY
+
       - name: Restore custom Android files from git
         run: |
           git checkout android/app/src/main/AndroidManifest.xml
