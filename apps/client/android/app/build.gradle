@@ -15,6 +15,7 @@ if (localPropertiesFile.exists()) {
 android {
     namespace 'com.hackmate.app.hackmate'
     compileSdk 35
+    buildDir = rootProject.file('../build/app')
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
