@@ -146,6 +146,18 @@ jobs:
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
+      - name: Diagnose APK output location
+        if: always()
+        run: |
+          echo "=== Searching for APK files ==="
+          find build -name "*.apk" -type f 2>/dev/null || echo "No APK files found in build/"
+          echo "=== flutter-apk directory ==="
+          ls -la build/app/outputs/flutter-apk/ 2>/dev/null || echo "flutter-apk directory does not exist"
+          echo "=== apk directory ==="
+          ls -la build/app/outputs/apk/release/ 2>/dev/null || echo "apk/release directory does not exist"
+          echo "=== All output directories ==="
+          find build/app/outputs -type d 2>/dev/null || echo "No output directories"
+
       - name: Verify APK signing certificate
         run: |
           keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner:|SHA1:|SHA256:"
