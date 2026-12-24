@@ -142,11 +142,6 @@ class SupabaseAuthRepository implements AuthRepository {
         // Team loading failure must not block user sign-in.
       }
       return _profile;
-    } on PlatformException catch (error) {
-      if (error.code == 'canceled') {
-        return null;
-      }
-      throw Exception('Google sign-in failed: ${error.message ?? error.code}');
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         return null;
