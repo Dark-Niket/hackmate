@@ -131,12 +131,17 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Restore custom Android files before build
+        run: |
+          git checkout android/build.gradle
+          git checkout android/app/build.gradle
+          git checkout android/gradle/wrapper/gradle-wrapper.properties
+
       - name: Build arm64 release APK
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          ./gradlew assembleRelease --no-daemon --stacktrace --info || true
           flutter build apk --release --verbose \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
