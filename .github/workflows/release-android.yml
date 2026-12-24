@@ -129,15 +129,15 @@ jobs:
               text = groovy_path.read_text()
               if "key.properties" not in text:
                   loader = (
-                      "def keystoreProperties = new java.util.Properties()\\n"
-                      "def keystorePropertiesFile = rootProject.file('key.properties')\\n"
-                      "if (keystorePropertiesFile.exists()) {\\n"
-                      "    keystoreProperties.load(new java.io.FileInputStream(keystorePropertiesFile))\\n"
-                      "}\\n\\n"
+                      "def keystoreProperties = new java.util.Properties()\n"
+                      "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                      "if (keystorePropertiesFile.exists()) {\n"
+                      "    keystoreProperties.load(new java.io.FileInputStream(keystorePropertiesFile))\n"
+                      "}\n\n"
                   )
                   # Insert loader after the plugins {} block instead of at the top
                   import re
-                  text = re.sub(r'(plugins \\{[^}]*\\}\\n)', r'\\1\\n' + loader, text, count=1)
+                  text = re.sub(r'(plugins \\{[^}]*\\}\n)', r'\\1\n' + loader, text, count=1)
               if "signingConfigs {" not in text:
                   signing_block = (
                       "    signingConfigs {\n"
