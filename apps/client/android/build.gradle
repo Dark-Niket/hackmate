@@ -11,8 +11,3 @@ allprojects {
         mavenCentral()
     }
 }
-
-rootProject.buildDir = '../build'
-allprojects {
-    buildDir = "${rootProject.buildDir}/${project.name}"
-}
