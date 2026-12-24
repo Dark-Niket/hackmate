@@ -149,14 +149,22 @@ jobs:
       - name: Diagnose APK output location
         if: always()
         run: |
-          echo "=== Searching for APK files ==="
-          find build -name "*.apk" -type f 2>/dev/null || echo "No APK files found in build/"
-          echo "=== flutter-apk directory ==="
-          ls -la build/app/outputs/flutter-apk/ 2>/dev/null || echo "flutter-apk directory does not exist"
-          echo "=== apk directory ==="
-          ls -la build/app/outputs/apk/release/ 2>/dev/null || echo "apk/release directory does not exist"
-          echo "=== All output directories ==="
-          find build/app/outputs -type d 2>/dev/null || echo "No output directories"
+          echo "=== Working directory ==="
+          pwd
+          echo "=== Searching for APK files anywhere ==="
+          find . -name "*.apk" -type f 2>/dev/null || echo "No APK files found anywhere"
+          echo "=== build/ directory (Flutter project root) ==="
+          ls -la build/ 2>/dev/null || echo "build/ directory does not exist"
+          echo "=== android/build/ directory ==="
+          ls -la android/build/ 2>/dev/null || echo "android/build/ directory does not exist"
+          echo "=== android/app/build/ directory ==="
+          ls -la android/app/build/ 2>/dev/null || echo "android/app/build/ directory does not exist"
+          echo "=== All directories named 'build' ==="
+          find . -type d -name "build" 2>/dev/null || echo "No build directories found"
+          echo "=== Flutter build output dir ==="
+          ls -la build/app/outputs/ 2>/dev/null || echo "build/app/outputs/ does not exist"
+          echo "=== Android Gradle output dirs ==="
+          ls -la android/app/build/outputs/ 2>/dev/null || echo "android/app/build/outputs/ does not exist"
 
       - name: Verify APK signing certificate
         run: |
