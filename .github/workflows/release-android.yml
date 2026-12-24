@@ -138,6 +138,7 @@ jobs:
                   # Insert loader after the plugins {} block instead of at the top
                   import re
                   text = re.sub(r'(plugins \\{[^}]*\\}\n)', r'\\1\n' + loader, text, count=1)
+                  print("LOADER INSERTED, text has key.properties:", "key.properties" in text)
               if "signingConfigs {" not in text:
                   signing_block = (
                       "    signingConfigs {\n"
