@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,6 +18,9 @@ class SupabaseAuthRepository implements AuthRepository {
     if (_googleInitialized) return;
     final webClientId = AppConfig.googleWebClientId.trim();
     await GoogleSignIn.instance.initialize(
+      // Android uses serverClientId (Web OAuth client) to mint an ID token.
+      // On web we also pass it as clientId for consistency.
+      clientId: kIsWeb && webClientId.isNotEmpty ? webClientId : null,
       serverClientId: webClientId.isEmpty ? null : webClientId,
     );
     _googleInitialized = true;
@@ -109,25 +113,43 @@ class SupabaseAuthRepository implements AuthRepository {
     try {
       AppConfig.validate();
       await _ensureGoogleInitialized();
-      GoogleSignInAccount? account;
-      final lightweight =
-          GoogleSignIn.instance.attemptLightweightAuthentication();
-      if (lightweight != null) {
-        account = await lightweight;
-      }
-      account ??= await GoogleSignIn.instance.authenticate();
-      final idToken = account.authentication.idToken;
 
+      // Use explicit interactive sign-in for the button action.
+      final GoogleSignInAccount account;
+      try {
+        account = await GoogleSignIn.instance.authenticate();
+      } on GoogleSignInException catch (error) {
+        if (error.code == GoogleSignInExceptionCode.canceled) {
+          return null;
+        }
+        rethrow;
+      }
+
+      final idToken = account.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
         throw Exception(
-          'Google sign-in returned no ID token. Set GOOGLE_WEB_CLIENT_ID '
-          'for Credential Manager.',
+          'Google sign-in returned no ID token. Check GOOGLE_WEB_CLIENT_ID '
+          'and the Google Cloud / Supabase OAuth configuration.',
         );
       }
 
+      // Request profile/email scopes so Supabase receives a complete identity
+      // token context. The access token is included when available.
+      String? accessToken;
+      try {
+        const scopes = <String>['email', 'profile'];
+        final authorization =
+            await account.authorizationClient.authorizationForScopes(scopes) ??
+                await account.authorizationClient.authorizeScopes(scopes);
+        accessToken = authorization.accessToken;
+      } catch (_) {
+        // Access token is optional for Supabase ID-token sign-in; continue.
+      }
+
       final response = await supabase.auth.signInWithIdToken(
-        idToken: idToken,
         provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: accessToken,
       );
       final user = response.user;
       if (user == null) {
@@ -145,10 +167,12 @@ class SupabaseAuthRepository implements AuthRepository {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         return null;
       }
-      throw Exception('Google sign-in failed: ${error.description ?? error}');
+      throw Exception(
+        'Google sign-in failed (${error.code.name}): ${error.description ?? error}',
+      );
     } on AuthException catch (error) {
       throw Exception(error.message);
-    } on Exception catch (error) {
+    } catch (error) {
       throw Exception('Google sign-in failed: $error');
     }
   }

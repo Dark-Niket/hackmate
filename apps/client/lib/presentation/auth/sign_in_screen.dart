@@ -84,12 +84,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     try {
       await ref.read(authUserProvider.notifier).signInWithGoogle();
-      final signedInUser = ref.read(authUserProvider).valueOrNull;
+      final authState = ref.read(authUserProvider);
+      final signedInUser = authState.valueOrNull;
       if (signedInUser != null && mounted) {
         context.go('/');
-      } else if (ref.read(authUserProvider).hasError && mounted) {
+        return;
+      }
+      if (authState.hasError && mounted) {
         setState(() {
-          _errorMessage = ref.read(authUserProvider).error.toString();
+          _errorMessage = authState.error.toString();
+        });
+        return;
+      }
+      // Null result means the user cancelled or no account was returned.
+      // Surface this so the flow never fails silently.
+      if (mounted) {
+        setState(() {
+          _errorMessage =
+              'Google sign-in was cancelled or did not return an account. '
+              'If you did not cancel, check the Google/Supabase OAuth configuration.';
         });
       }
     } catch (error) {
