@@ -148,13 +148,13 @@ jobs:
 
       - name: Verify APK signing certificate
         run: |
-          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk 2>/dev/null | grep -E "Owner:|SHA1:|SHA256:" || true
+          keytool -printcert -jarfile apps/client/build/app/outputs/flutter-apk/app-release.apk 2>/dev/null | grep -E "Owner:|SHA1:|SHA256:" || true
 
       - name: Upload Android arm64 APK
         uses: actions/upload-artifact@v4
         with:
           name: hackmate-android-arm64-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: apps/client/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: Create or update GitHub Release
@@ -172,4 +172,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/app-release.apk --repo Dark-Niket/hackmate --clobber
+          gh release upload "${GITHUB_REF_NAME}" apps/client/build/app/outputs/flutter-apk/app-release.apk --repo Dark-Niket/hackmate --clobber
