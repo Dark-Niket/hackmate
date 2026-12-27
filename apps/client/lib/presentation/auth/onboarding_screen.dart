@@ -330,7 +330,8 @@ class _WorkspaceOptionTile extends StatelessWidget {
       color: selected
           ? colorScheme.primaryContainer
           : colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(selected ? AppRadius.lg : AppRadius.md),
+      borderRadius:
+          BorderRadius.circular(selected ? AppRadius.lg : AppRadius.md),
       child: InkWell(
         borderRadius:
             BorderRadius.circular(selected ? AppRadius.lg : AppRadius.md),

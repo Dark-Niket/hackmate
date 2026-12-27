@@ -241,7 +241,8 @@ class _WavyProgressPainter extends CustomPainter {
     final double amplitude = math.min(3.0, size.height * 0.3);
     path.moveTo(0, centerY);
     for (double x = 0; x <= splitX; x += 2.0) {
-      final double y = centerY + math.sin((x / wavelength) * 2 * math.pi) * amplitude;
+      final double y =
+          centerY + math.sin((x / wavelength) * 2 * math.pi) * amplitude;
       path.lineTo(x, y);
     }
     canvas.drawPath(path, activePaint);

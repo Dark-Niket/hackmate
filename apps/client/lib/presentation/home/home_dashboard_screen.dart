@@ -259,9 +259,8 @@ class _NextUpMilestoneCard extends StatelessWidget {
     final deadlineText = '${_formatUtcIsoShort(due)} (${m.timezone})';
 
     return Material(
-      color: isOverdue
-          ? colorScheme.errorContainer
-          : colorScheme.primaryContainer,
+      color:
+          isOverdue ? colorScheme.errorContainer : colorScheme.primaryContainer,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),

@@ -31,7 +31,8 @@ class HackMateCard extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color background = backgroundColor ??
         (isDark ? colors.surfaceContainerLow : colors.surfaceContainerLowest);
-    final BorderRadius radius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
+    final BorderRadius radius =
+        borderRadius ?? BorderRadius.circular(AppRadius.lg);
 
     final Widget content = Padding(
       padding: padding ?? const EdgeInsets.all(AppSpacing.lg),

@@ -199,108 +199,112 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
                       color: colorScheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                child: Wrap(
-                  spacing: 24,
-                  runSpacing: 12,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Wrap(
+                      spacing: 24,
+                      runSpacing: 12,
                       children: [
-                        Text(
-                          'Deadline',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Deadline',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${_formatDateTime(milestone.dueAt)} (${milestone.timezone})',
+                              style:
+                                  AppTypography.monoMd(colorScheme.onSurface),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Category',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              milestone.category.name,
+                              style:
+                                  AppTypography.monoMd(colorScheme.onSurface),
+                            ),
+                          ],
+                        ),
+                        if (milestone.requiredFormat != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Required format',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                milestone.requiredFormat!,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${_formatDateTime(milestone.dueAt)} (${milestone.timezone})',
-                          style: AppTypography.monoMd(colorScheme.onSurface),
-                        ),
+                        if (milestone.submissionPortalUrl != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Submission portal',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                milestone.submissionPortalUrl!,
+                                style: AppTypography.monoSm(
+                                  colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Category',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          milestone.category.name,
-                          style: AppTypography.monoMd(colorScheme.onSurface),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(height: 24),
+                  if (!developerMode)
+                    _SimpleMilestoneStatusCard(
+                      milestone: milestone,
+                      evidenceController: _evidenceController,
+                      onSetStatus: (status) =>
+                          _setSimpleStatus(milestone, status),
                     ),
-                    if (milestone.requiredFormat != null)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Required format',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            milestone.requiredFormat!,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    if (milestone.submissionPortalUrl != null)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Submission portal',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            milestone.submissionPortalUrl!,
-                            style: AppTypography.monoSm(
-                              colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+                  if (developerMode)
+                    _DeveloperStagesSection(
+                      milestone: milestone,
+                      isPrepared: isPrepared,
+                      isSubmitted: isSubmitted,
+                      isConfirmed: isConfirmed,
+                      evidenceFormKey: _evidenceFormKey,
+                      confirmFormKey: _confirmFormKey,
+                      evidenceController: _evidenceController,
+                      confirmRefController: _confirmRefController,
+                      onMarkPrepared: () => _markPrepared(milestone),
+                      onRecordSubmission: () => _recordSubmission(milestone),
+                      onRecordConfirmation: () =>
+                          _recordConfirmation(milestone),
+                      formatDateTime: _formatDateTime,
+                    ),
+                ],
               ),
-              const SizedBox(height: 24),
-              if (!developerMode)
-                _SimpleMilestoneStatusCard(
-                  milestone: milestone,
-                  evidenceController: _evidenceController,
-                  onSetStatus: (status) => _setSimpleStatus(milestone, status),
-                ),
-              if (developerMode)
-                _DeveloperStagesSection(
-                  milestone: milestone,
-                  isPrepared: isPrepared,
-                  isSubmitted: isSubmitted,
-                  isConfirmed: isConfirmed,
-                  evidenceFormKey: _evidenceFormKey,
-                  confirmFormKey: _confirmFormKey,
-                  evidenceController: _evidenceController,
-                  confirmRefController: _confirmRefController,
-                  onMarkPrepared: () => _markPrepared(milestone),
-                  onRecordSubmission: () => _recordSubmission(milestone),
-                  onRecordConfirmation: () => _recordConfirmation(milestone),
-                  formatDateTime: _formatDateTime,
-                ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
       ),
     );
   }

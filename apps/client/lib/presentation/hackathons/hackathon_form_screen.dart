@@ -305,349 +305,358 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       color: colorScheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(
-                          Icons.auto_awesome_outlined,
-                          size: 18,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Auto-fill deadlines from URL (AI)',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome_outlined,
+                              size: 18,
+                              color: colorScheme.primary,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Paste an Unstop, Devpost, or event link to auto-fill '
-                      'dates.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _aiUrlController,
-                      keyboardType: TextInputType.url,
-                      decoration: const InputDecoration(
-                        labelText: 'Hackathon website URL',
-                        hintText: 'https://unstop.com/hackathons/...',
-                      ),
-                    ),
-                    if (_showRawTextInput) ...[
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _aiRawTextController,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Pasted page text or email (optional)',
-                          hintText:
-                              'If a site blocks fetching, copy & paste the '
-                              'dates/rounds text here.',
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: _isExtracting
-                              ? null
-                              : () {
-                                  setState(() {
-                                    _showRawTextInput = !_showRawTextInput;
-                                  });
-                                },
-                          child: Text(
-                            _showRawTextInput
-                                ? 'Hide pasted text'
-                                : 'Site blocked? Paste text instead',
-                          ),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed:
-                              _isExtracting ? null : _extractFromUrlOrText,
-                          icon: _isExtracting
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.auto_awesome, size: 16),
-                          label: Text(
-                            _isExtracting
-                                ? 'Extracting...'
-                                : 'Extract deadlines',
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_extractError != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        _extractError!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.error,
-                        ),
-                      ),
-                    ],
-                    for (final warning in _extractWarnings) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        warning,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    if (_extractedMilestones.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        'Confirm deadlines '
-                        '(${_selectedCount()}/${_extractedMilestones.length})',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      for (var i = 0; i < _extractedMilestones.length; i++)
-                        CheckboxListTile(
-                          value: _extractedMilestones[i].selected,
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(_extractedMilestones[i].title),
-                          subtitle: Text(
-                            _milestoneSubtitle(_extractedMilestones[i]),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          onChanged: (checked) =>
-                              _toggleMilestone(i, checked ?? false),
-                        ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Hackathon name *',
-                          hintText: 'e.g. Meridian Global Hackathon',
-                        ),
-                        validator: (value) {
-                          if (value?.trim().isEmpty ?? true) {
-                            return 'Hackathon name is required.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _organizerController,
-                        decoration: const InputDecoration(
-                          labelText: 'Organizer',
-                          hintText: 'e.g. Meridian Labs',
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _descriptionController,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                          hintText:
-                              'Track, theme, or judging criteria notes...',
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<EventFormat>(
-                              value: _format,
-                              decoration: const InputDecoration(
-                                labelText: 'Format',
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Auto-fill deadlines from URL (AI)',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                              items: EventFormat.values
-                                  .map(
-                                    (f) => DropdownMenuItem(
-                                      value: f,
-                                      child: Text(f.name),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() => _format = value);
-                                }
-                              },
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Paste an Unstop, Devpost, or event link to auto-fill '
+                          'dates.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DropdownButtonFormField<ParticipationStatus>(
-                              value: _participationStatus,
-                              decoration: const InputDecoration(
-                                labelText: 'Participation',
-                              ),
-                              items: ParticipationStatus.values
-                                  .map(
-                                    (s) => DropdownMenuItem(
-                                      value: s,
-                                      child: Text(s.name),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() => _participationStatus = value);
-                                }
-                              },
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _aiUrlController,
+                          keyboardType: TextInputType.url,
+                          decoration: const InputDecoration(
+                            labelText: 'Hackathon website URL',
+                            hintText: 'https://unstop.com/hackathons/...',
+                          ),
+                        ),
+                        if (_showRawTextInput) ...[
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _aiRawTextController,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Pasted page text or email (optional)',
+                              hintText:
+                                  'If a site blocks fetching, copy & paste the '
+                                  'dates/rounds text here.',
                             ),
                           ),
                         ],
-                      ),
-                      if (_format != EventFormat.online) ...[
-                        const SizedBox(height: 14),
-                        TextFormField(
-                          controller: _locationController,
-                          decoration: const InputDecoration(
-                            labelText: 'Venue / City',
-                            hintText: 'e.g. Bengaluru, India',
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            TextButton(
+                              onPressed: _isExtracting
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _showRawTextInput = !_showRawTextInput;
+                                      });
+                                    },
+                              child: Text(
+                                _showRawTextInput
+                                    ? 'Hide pasted text'
+                                    : 'Site blocked? Paste text instead',
+                              ),
+                            ),
+                            FilledButton.tonalIcon(
+                              onPressed:
+                                  _isExtracting ? null : _extractFromUrlOrText,
+                              icon: _isExtracting
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.auto_awesome, size: 16),
+                              label: Text(
+                                _isExtracting
+                                    ? 'Extracting...'
+                                    : 'Extract deadlines',
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_extractError != null) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            _extractError!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.error,
+                            ),
                           ),
-                        ),
+                        ],
+                        for (final warning in _extractWarnings) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            warning,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (_extractedMilestones.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            'Confirm deadlines '
+                            '(${_selectedCount()}/${_extractedMilestones.length})',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 6),
+                          for (var i = 0; i < _extractedMilestones.length; i++)
+                            CheckboxListTile(
+                              value: _extractedMilestones[i].selected,
+                              contentPadding: EdgeInsets.zero,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              title: Text(_extractedMilestones[i].title),
+                              subtitle: Text(
+                                _milestoneSubtitle(_extractedMilestones[i]),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              onChanged: (checked) =>
+                                  _toggleMilestone(i, checked ?? false),
+                            ),
+                        ],
                       ],
-                      const SizedBox(height: 14),
-                      DropdownButtonFormField<String>(
-                        value: _timezone,
-                        decoration: const InputDecoration(
-                          labelText: 'Primary timezone (IANA)',
-                        ),
-                        items: _formTimezones
-                            .map(
-                              (tz) => DropdownMenuItem(
-                                value: tz,
-                                child: Text(
-                                  tz,
-                                  style: AppTypography.monoMd(
-                                    colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _nameController,
+                            decoration: const InputDecoration(
+                              labelText: 'Hackathon name *',
+                              hintText: 'e.g. Meridian Global Hackathon',
+                            ),
+                            validator: (value) {
+                              if (value?.trim().isEmpty ?? true) {
+                                return 'Hackathon name is required.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _organizerController,
+                            decoration: const InputDecoration(
+                              labelText: 'Organizer',
+                              hintText: 'e.g. Meridian Labs',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _descriptionController,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              labelText: 'Description',
+                              hintText:
+                                  'Track, theme, or judging criteria notes...',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<EventFormat>(
+                                  value: _format,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Format',
+                                  ),
+                                  items: EventFormat.values
+                                      .map(
+                                        (f) => DropdownMenuItem(
+                                          value: f,
+                                          child: Text(f.name),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _format = value);
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: DropdownButtonFormField<
+                                    ParticipationStatus>(
+                                  value: _participationStatus,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Participation',
+                                  ),
+                                  items: ParticipationStatus.values
+                                      .map(
+                                        (s) => DropdownMenuItem(
+                                          value: s,
+                                          child: Text(s.name),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(
+                                        () => _participationStatus = value,
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_format != EventFormat.online) ...[
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _locationController,
+                              decoration: const InputDecoration(
+                                labelText: 'Venue / City',
+                                hintText: 'e.g. Bengaluru, India',
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 14),
+                          DropdownButtonFormField<String>(
+                            value: _timezone,
+                            decoration: const InputDecoration(
+                              labelText: 'Primary timezone (IANA)',
+                            ),
+                            items: _formTimezones
+                                .map(
+                                  (tz) => DropdownMenuItem(
+                                    value: tz,
+                                    child: Text(
+                                      tz,
+                                      style: AppTypography.monoMd(
+                                        colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _timezone = value);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _pickDate(isStart: true),
+                                  icon: const Icon(
+                                    Icons.event_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _startsAt == null
+                                        ? 'Start date'
+                                        : _formatDate(_startsAt!),
                                   ),
                                 ),
                               ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _timezone = value);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _pickDate(isStart: true),
-                              icon: const Icon(Icons.event_outlined, size: 18),
-                              label: Text(
-                                _startsAt == null
-                                    ? 'Start date'
-                                    : _formatDate(_startsAt!),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _pickDate(isStart: false),
+                                  icon: const Icon(
+                                    Icons.event_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _endsAt == null
+                                        ? 'End date'
+                                        : _formatDate(_endsAt!),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _pickDate(isStart: false),
-                              icon: const Icon(Icons.event_outlined, size: 18),
-                              label: Text(
-                                _endsAt == null
-                                    ? 'End date'
-                                    : _formatDate(_endsAt!),
-                              ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _websiteUrlController,
+                            keyboardType: TextInputType.url,
+                            decoration: const InputDecoration(
+                              labelText: 'Event website URL',
+                              hintText: 'https://...',
                             ),
+                            validator: _validateOptionalUrl,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _submissionUrlController,
+                            keyboardType: TextInputType.url,
+                            decoration: const InputDecoration(
+                              labelText: 'Submission portal URL',
+                              hintText: 'https://devpost.com/...',
+                            ),
+                            validator: _validateOptionalUrl,
+                          ),
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () => context.go('/hackathons'),
+                                child: const Text('Cancel'),
+                              ),
+                              const SizedBox(width: 12),
+                              FilledButton(
+                                onPressed: _isSubmitting ? null : _submit,
+                                child: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text('Create hackathon'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _websiteUrlController,
-                        keyboardType: TextInputType.url,
-                        decoration: const InputDecoration(
-                          labelText: 'Event website URL',
-                          hintText: 'https://...',
-                        ),
-                        validator: _validateOptionalUrl,
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _submissionUrlController,
-                        keyboardType: TextInputType.url,
-                        decoration: const InputDecoration(
-                          labelText: 'Submission portal URL',
-                          hintText: 'https://devpost.com/...',
-                        ),
-                        validator: _validateOptionalUrl,
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: _isSubmitting
-                                ? null
-                                : () => context.go('/hackathons'),
-                            child: const Text('Cancel'),
-                          ),
-                          const SizedBox(width: 12),
-                          FilledButton(
-                            onPressed: _isSubmitting ? null : _submit,
-                            child: _isSubmitting
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Create hackathon'),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
       ),
     );
   }

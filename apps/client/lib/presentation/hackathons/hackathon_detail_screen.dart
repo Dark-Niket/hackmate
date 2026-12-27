@@ -119,105 +119,108 @@ class HackathonDetailScreen extends ConsumerWidget {
                           color: colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(AppRadius.lg),
                         ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (hackathon.description != null &&
-                        hackathon.description!.isNotEmpty) ...[
-                      Text(
-                        hackathon.description!,
-                        style: theme.textTheme.bodyMedium,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (hackathon.description != null &&
+                                hackathon.description!.isNotEmpty) ...[
+                              Text(
+                                hackathon.description!,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            Wrap(
+                              spacing: 24,
+                              runSpacing: 10,
+                              children: [
+                                _MetaItem(
+                                  label: 'Timezone',
+                                  value: hackathon.timezone,
+                                  mono: true,
+                                ),
+                                if (hackathon.location != null)
+                                  _MetaItem(
+                                    label: 'Location',
+                                    value: hackathon.location!,
+                                  ),
+                                if (hackathon.websiteUrl != null)
+                                  _MetaItem(
+                                    label: 'Website',
+                                    value: hackathon.websiteUrl!,
+                                    mono: true,
+                                  ),
+                                if (hackathon.submissionUrl != null)
+                                  _MetaItem(
+                                    label: 'Submission portal',
+                                    value: hackathon.submissionUrl!,
+                                    mono: true,
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Milestone timeline header
+                      Row(
+                        children: [
+                          Text(
+                            'Milestone timeline',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '(${milestones.length})',
+                            style: AppTypography.monoSm(
+                              colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const Spacer(),
+                          FilledButton.icon(
+                            onPressed: () => _showAddMilestoneDialog(
+                              context,
+                              ref,
+                              hackathon,
+                            ),
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('Add milestone'),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
+
+                      if (milestones.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerLowest,
+                            borderRadius: BorderRadius.circular(10),
+                            border:
+                                Border.all(color: colorScheme.outlineVariant),
+                          ),
+                          child: Text(
+                            'No milestones added yet. Add submission cutoffs (e.g. PPT, Demo Video, Final Repo) to track them independently.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        )
+                      else
+                        for (var i = 0; i < milestones.length; i++)
+                          _MilestoneTimelineRow(
+                            hackathonId: hackathonId,
+                            milestone: milestones[i],
+                            isLast: i == milestones.length - 1,
+                          ),
                     ],
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 10,
-                      children: [
-                        _MetaItem(
-                          label: 'Timezone',
-                          value: hackathon.timezone,
-                          mono: true,
-                        ),
-                        if (hackathon.location != null)
-                          _MetaItem(
-                            label: 'Location',
-                            value: hackathon.location!,
-                          ),
-                        if (hackathon.websiteUrl != null)
-                          _MetaItem(
-                            label: 'Website',
-                            value: hackathon.websiteUrl!,
-                            mono: true,
-                          ),
-                        if (hackathon.submissionUrl != null)
-                          _MetaItem(
-                            label: 'Submission portal',
-                            value: hackathon.submissionUrl!,
-                            mono: true,
-                          ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Milestone timeline header
-              Row(
-                children: [
-                  Text(
-                    'Milestone timeline',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '(${milestones.length})',
-                    style: AppTypography.monoSm(colorScheme.onSurfaceVariant),
-                  ),
-                  const Spacer(),
-                  FilledButton.icon(
-                    onPressed: () => _showAddMilestoneDialog(
-                      context,
-                      ref,
-                      hackathon,
-                    ),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Add milestone'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              if (milestones.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: colorScheme.outlineVariant),
-                  ),
-                  child: Text(
-                    'No milestones added yet. Add submission cutoffs (e.g. PPT, Demo Video, Final Repo) to track them independently.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              else
-                for (var i = 0; i < milestones.length; i++)
-                  _MilestoneTimelineRow(
-                    hackathonId: hackathonId,
-                    milestone: milestones[i],
-                    isLast: i == milestones.length - 1,
-                  ),
-            ],
-          ),
-        ),
-      ),
-    ),
+            ),
           ),
         ],
       ),

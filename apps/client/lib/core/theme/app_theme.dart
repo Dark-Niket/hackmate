@@ -93,7 +93,8 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge?.emphasized(weight: FontWeight.w800),
+        titleTextStyle:
+            textTheme.titleLarge?.emphasized(weight: FontWeight.w800),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: tokens.surfaceContainer,
