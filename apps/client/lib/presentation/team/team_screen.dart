@@ -178,76 +178,131 @@ class TeamScreen extends ConsumerWidget {
     TeamRole selectedRole = TeamRole.member;
 
     try {
-      await showDialog<void>(
+      await showModalBottomSheet<void>(
         context: context,
-        builder: (dialogContext) {
+        isScrollControlled: true,
+        showDragHandle: true,
+        useSafeArea: true,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
+        ),
+        builder: (sheetContext) {
           return StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                title: const Text('Invite team member'),
-                content: SizedBox(
-                  width: 400,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      TextField(
-                        controller: emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Teammate email',
-                          hintText: 'teammate@example.org',
+            builder: (ctx, setSheetState) {
+              final theme = Theme.of(ctx);
+              final cs = theme.colorScheme;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.xs,
+                  AppSpacing.xl,
+                  AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                          ),
+                          child: Icon(
+                            Icons.person_add_alt_1_rounded,
+                            color: cs.onPrimaryContainer,
+                          ),
                         ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Invite team member',
+                                style: theme.textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                'Send a workspace invite and assign a role.',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    TextField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        labelText: 'Teammate email',
+                        hintText: 'teammate@example.org',
+                        prefixIcon: Icon(Icons.alternate_email_rounded),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      DropdownButtonFormField<TeamRole>(
-                        value: selectedRole,
-                        decoration: const InputDecoration(
-                          labelText: 'Role',
-                        ),
-                        items: const <TeamRole>[
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text('Role', style: theme.textTheme.titleSmall),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[
+                        for (final role in const <TeamRole>[
                           TeamRole.admin,
                           TeamRole.member,
                           TeamRole.viewer,
-                        ]
-                            .map(
-                              (role) => DropdownMenuItem<TeamRole>(
-                                value: role,
-                                child: Text(role.name),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setDialogState(() => selectedRole = value);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                actions: <Widget>[
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      final email = emailController.text.trim();
-                      if (email.isEmpty) return;
-                      Navigator.of(dialogContext).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Demo mode: invitation prepared for $email '
-                            '(${selectedRole.name}).',
+                        ])
+                          ExpressiveTogglePill(
+                            label: role.name.toUpperCase(),
+                            selected: selectedRole == role,
+                            onTap: () =>
+                                setSheetState(() => selectedRole = role),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: FilledButton.tonal(
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            child: const Text('Cancel'),
                           ),
                         ),
-                      );
-                    },
-                    child: const Text('Send invite'),
-                  ),
-                ],
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () {
+                              final email = emailController.text.trim();
+                              if (email.isEmpty) return;
+                              Navigator.of(sheetContext).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  content: Text(
+                                    'Demo mode: invitation prepared for $email '
+                                    '(${selectedRole.name}).',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.send_rounded, size: 18),
+                            label: const Text('Send invite'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               );
             },
           );

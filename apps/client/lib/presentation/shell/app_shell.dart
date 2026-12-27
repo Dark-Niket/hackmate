@@ -699,9 +699,12 @@ class _MobileShell extends ConsumerWidget {
                   'Sign out',
                   style: TextStyle(color: colorScheme.error),
                 ),
-                onTap: () {
+                onTap: () async {
                   Navigator.pop(sheetContext);
-                  ref.read(authUserProvider.notifier).signOut();
+                  await ref.read(authUserProvider.notifier).signOut();
+                  if (context.mounted) {
+                    context.go('/sign-in');
+                  }
                 },
               ),
               const SizedBox(height: 8),

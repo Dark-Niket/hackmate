@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:hackmate/application/providers/app_providers.dart';
+import 'package:hackmate/core/theme/app_colors.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 
@@ -24,6 +25,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final useDynamicColor = ref.watch(useDynamicColorProvider);
+    final selectedPalette = ref.watch(themePaletteProvider);
     final developerMode = ref.watch(developerModeProvider);
     final user = ref.watch(authUserProvider).valueOrNull;
     final textTheme = Theme.of(context).textTheme;
@@ -161,6 +164,46 @@ class SettingsScreen extends ConsumerWidget {
                             }
                           },
                         ),
+                        const SizedBox(height: AppSpacing.lg),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            'Material You dynamic colors',
+                            style: textTheme.titleSmall,
+                          ),
+                          subtitle: Text(
+                            'Adapt surface and accent shades to your wallpaper (Android 12+).',
+                            style: textTheme.bodySmall,
+                          ),
+                          value: useDynamicColor,
+                          onChanged: (enabled) {
+                            ref
+                                .read(useDynamicColorProvider.notifier)
+                                .setEnabled(enabled);
+                          },
+                        ),
+                        if (!useDynamicColor) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Theme palette',
+                            style: textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final palette in AppThemePalette.values)
+                                _PaletteChip(
+                                  palette: palette,
+                                  selected: palette == selectedPalette,
+                                  onTap: () => ref
+                                      .read(themePaletteProvider.notifier)
+                                      .setPalette(palette),
+                                ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -218,33 +261,154 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Sign out of HackMate?'),
-          content: const Text(
-            'You will be returned to the sign-in screen.',
+      showDragHandle: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
+      ),
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final cs = theme.colorScheme;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xs,
+            AppSpacing.xl,
+            AppSpacing.xl,
           ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Sign out'),
-            ),
-          ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: cs.errorContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
+                    child: Icon(
+                      Icons.logout_rounded,
+                      color: cs.onErrorContainer,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Sign out of HackMate?',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Your local session will be cleared and you will return to sign-in.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: FilledButton.tonal(
+                      onPressed: () => Navigator.of(sheetContext).pop(false),
+                      child: const Text('Stay signed in'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: cs.error,
+                        foregroundColor: cs.onError,
+                      ),
+                      onPressed: () => Navigator.of(sheetContext).pop(true),
+                      child: const Text('Sign out'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
 
     if (confirmed == true) {
-      ref.read(authUserProvider.notifier).signOut();
+      await ref.read(authUserProvider.notifier).signOut();
       if (context.mounted) {
         context.go('/sign-in');
       }
     }
+  }
+}
+
+class _PaletteChip extends StatelessWidget {
+  const _PaletteChip({
+    required this.palette,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppThemePalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(
+      selected ? AppRadius.full : AppRadius.md,
+    );
+
+    return Material(
+      color: selected ? cs.primaryContainer : cs.surfaceContainerHighest,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: palette.seed,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                palette.label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: selected
+                          ? cs.onPrimaryContainer
+                          : cs.onSurfaceVariant,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

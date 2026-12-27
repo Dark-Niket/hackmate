@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/theme/app_colors.dart';
 import '../../data/repositories/repositories.dart';
 import '../../domain/models/models.dart';
 import '../../domain/services/dependency_graph.dart';
@@ -70,6 +71,32 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
+);
+
+/// Whether Material You wallpaper-derived dynamic color is enabled.
+class DynamicColorNotifier extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void setEnabled(bool enabled) => state = enabled;
+}
+
+final useDynamicColorProvider = NotifierProvider<DynamicColorNotifier, bool>(
+  DynamicColorNotifier.new,
+);
+
+/// Selected seed palette when Material You dynamic color is disabled or
+/// unavailable.
+class ThemePaletteNotifier extends Notifier<AppThemePalette> {
+  @override
+  AppThemePalette build() => AppThemePalette.indigo;
+
+  void setPalette(AppThemePalette palette) => state = palette;
+}
+
+final themePaletteProvider =
+    NotifierProvider<ThemePaletteNotifier, AppThemePalette>(
+  ThemePaletteNotifier.new,
 );
 
 /// Controls whether advanced developer/Git/review workflows are shown.
@@ -147,12 +174,10 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   }
 
   Future<void> signOut() async {
-    state = const AsyncLoading();
     try {
       await ref.read(authRepositoryProvider).signOut();
+    } finally {
       state = const AsyncData(null);
-    } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
     }
   }
 

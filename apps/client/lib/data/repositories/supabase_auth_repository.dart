@@ -132,15 +132,33 @@ class SupabaseAuthRepository implements AuthRepository {
       AppConfig.validate();
       await _ensureGoogleInitialized();
 
-      // Use explicit interactive sign-in for the button action.
-      final GoogleSignInAccount account;
+      // Prefer Android Credential Manager bottom sheet (`attemptLightweightAuthentication`)
+      // when the user taps "Continue with Google", falling back to full
+      // interactive `authenticate()` if no saved credential is available.
+      GoogleSignInAccount? account;
       try {
-        account = await GoogleSignIn.instance.authenticate();
+        final attempt =
+            GoogleSignIn.instance.attemptLightweightAuthentication();
+        if (attempt != null) {
+          account = await attempt;
+        }
       } on GoogleSignInException catch (error) {
         if (error.code == GoogleSignInExceptionCode.canceled) {
           return null;
         }
-        rethrow;
+      } catch (_) {
+        // Fall back to explicit interactive authenticate() below.
+      }
+
+      if (account == null) {
+        try {
+          account = await GoogleSignIn.instance.authenticate();
+        } on GoogleSignInException catch (error) {
+          if (error.code == GoogleSignInExceptionCode.canceled) {
+            return null;
+          }
+          rethrow;
+        }
       }
 
       return await _completeGoogleSignIn(account);
@@ -327,6 +345,8 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    _profile = null;
+    _teamMembersCache.clear();
     try {
       if (_googleInitialized) {
         await GoogleSignIn.instance.signOut();
@@ -334,8 +354,10 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (_) {
       // Google sign-out failure must not block Supabase sign-out.
     }
-    await supabase.auth.signOut();
-    _profile = null;
-    _teamMembersCache.clear();
+    try {
+      await supabase.auth.signOut();
+    } catch (_) {
+      // Local session is already cleared; ignore network sign-out failures.
+    }
   }
 }

@@ -1,6 +1,20 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 
+/// Curated Material 3 Expressive seed palettes when Material You dynamic color
+/// is turned off or unavailable (e.g. Windows / Android < 12).
+enum AppThemePalette {
+  indigo('Indigo', Color(0xFF4338CA)),
+  emerald('Emerald', Color(0xFF059669)),
+  amber('Amber', Color(0xFFD97706)),
+  rose('Rose', Color(0xFFE11D48)),
+  cyan('Cyan', Color(0xFF0891B2));
+
+  const AppThemePalette(this.label, this.seed);
+  final String label;
+  final Color seed;
+}
+
 /// Semantic and surface color tokens for HackMate light and dark themes.
 @immutable
 class AppColorTokens extends ThemeExtension<AppColorTokens> {
@@ -190,14 +204,47 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     outlineVariant: Color(0xFF434655),
   );
 
-  /// Derives [AppColorTokens] from a Material You wallpaper [ColorScheme],
-  /// harmonizing semantic status tokens with the dynamic primary color.
+  /// Derives [AppColorTokens] from a Material You wallpaper [ColorScheme] or
+  /// a seeded scheme, computing a distinct 5-step tonal surface ladder so cards
+  /// and grouped rows always stay visually separated.
   factory AppColorTokens.fromColorScheme(
     ColorScheme scheme, {
     required bool isDark,
   }) {
     final fallback = isDark ? AppColorTokens.dark : AppColorTokens.light;
     final seed = scheme.primary;
+
+    final Color surfaceDim;
+    final Color surface;
+    final Color surfaceBright;
+    final Color surfaceContainerLowest;
+    final Color surfaceContainerLow;
+    final Color surfaceContainer;
+    final Color surfaceContainerHigh;
+    final Color surfaceContainerHighest;
+
+    if (isDark) {
+      surfaceContainerLowest =
+          Color.lerp(const Color(0xFF080A10), seed, 0.03)!;
+      surfaceDim = Color.lerp(const Color(0xFF0E1018), seed, 0.05)!;
+      surface = Color.lerp(const Color(0xFF10121A), seed, 0.05)!;
+      surfaceContainerLow = Color.lerp(const Color(0xFF181B26), seed, 0.08)!;
+      surfaceContainer = Color.lerp(const Color(0xFF202432), seed, 0.11)!;
+      surfaceContainerHigh = Color.lerp(const Color(0xFF292E3F), seed, 0.14)!;
+      surfaceContainerHighest =
+          Color.lerp(const Color(0xFF33394D), seed, 0.17)!;
+      surfaceBright = Color.lerp(const Color(0xFF383E54), seed, 0.18)!;
+    } else {
+      surfaceContainerLowest = Colors.white;
+      surface = Color.lerp(const Color(0xFFFBF9FF), seed, 0.03)!;
+      surfaceBright = surface;
+      surfaceContainerLow = Color.lerp(Colors.white, seed, 0.06)!;
+      surfaceContainer = Color.lerp(Colors.white, seed, 0.10)!;
+      surfaceContainerHigh = Color.lerp(Colors.white, seed, 0.14)!;
+      surfaceContainerHighest = Color.lerp(Colors.white, seed, 0.18)!;
+      surfaceDim = Color.lerp(Colors.white, seed, 0.20)!;
+    }
+
     return AppColorTokens(
       primary: scheme.primary,
       onPrimary: scheme.onPrimary,
@@ -231,19 +278,31 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onInfo: fallback.onInfo,
       infoContainer: fallback.infoContainer.harmonizeWith(seed),
       onInfoContainer: fallback.onInfoContainer,
-      surfaceDim: scheme.surfaceDim,
-      surface: scheme.surface,
-      surfaceBright: scheme.surfaceBright,
-      surfaceContainerLowest: scheme.surfaceContainerLowest,
-      surfaceContainerLow: scheme.surfaceContainerLow,
-      surfaceContainer: scheme.surfaceContainer,
-      surfaceContainerHigh: scheme.surfaceContainerHigh,
-      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      surfaceDim: surfaceDim,
+      surface: surface,
+      surfaceBright: surfaceBright,
+      surfaceContainerLowest: surfaceContainerLowest,
+      surfaceContainerLow: surfaceContainerLow,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerHigh: surfaceContainerHigh,
+      surfaceContainerHighest: surfaceContainerHighest,
       onSurface: scheme.onSurface,
       onSurfaceVariant: scheme.onSurfaceVariant,
       outline: scheme.outline,
       outlineVariant: scheme.outlineVariant,
     );
+  }
+
+  /// Generates [AppColorTokens] from a curated seed [Color].
+  factory AppColorTokens.fromSeed(
+    Color seedColor, {
+    required bool isDark,
+  }) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: isDark ? Brightness.dark : Brightness.light,
+    );
+    return AppColorTokens.fromColorScheme(scheme, isDark: isDark);
   }
 
   @override
