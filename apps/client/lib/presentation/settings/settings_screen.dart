@@ -218,10 +218,9 @@ class SettingsScreen extends ConsumerWidget {
                       bottom: AppSpacing.sm,
                     ),
                     child: Text(
-                      'APPEARANCE & THEME',
-                      style: textTheme.labelSmall?.copyWith(
+                      'Appearance & theme',
+                      style: textTheme.labelLarge?.copyWith(
                         color: colorScheme.primary,
-                        letterSpacing: 0.8,
                       ),
                     ),
                   ),
@@ -338,10 +337,9 @@ class SettingsScreen extends ConsumerWidget {
                       bottom: AppSpacing.sm,
                     ),
                     child: Text(
-                      'WORKSPACE & PREFERENCES',
-                      style: textTheme.labelSmall?.copyWith(
+                      'Workspace & preferences',
+                      style: textTheme.labelLarge?.copyWith(
                         color: colorScheme.primary,
-                        letterSpacing: 0.8,
                       ),
                     ),
                   ),

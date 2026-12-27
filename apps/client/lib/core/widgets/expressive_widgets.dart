@@ -34,9 +34,12 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       onPointerUp: (_) => setState(() => _pressed = false),
       onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
-        scale: (!disableAnimations && _pressed) ? 0.97 : 1.0,
-        duration: AppMotion.duration(context, AppMotion.fastDuration),
-        curve: AppMotion.curve(context, AppMotion.spatialCurve),
+        scale: (!disableAnimations && _pressed) ? 0.985 : 1.0,
+        duration: AppMotion.duration(
+          context,
+          const Duration(milliseconds: 120),
+        ),
+        curve: AppMotion.curve(context, AppMotion.effectsCurve),
         child: widget.child,
       ),
     );

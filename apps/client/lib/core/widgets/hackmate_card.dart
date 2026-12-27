@@ -45,7 +45,7 @@ class HackMateCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: borderColor != null
-            ? BorderSide(color: borderColor!, width: 1.5)
+            ? BorderSide(color: borderColor!, width: 1.0)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
