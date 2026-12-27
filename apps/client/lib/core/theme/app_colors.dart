@@ -1,3 +1,4 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 
 /// Semantic and surface color tokens for HackMate light and dark themes.
@@ -188,6 +189,62 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     outline: Color(0xFF8E90A0),
     outlineVariant: Color(0xFF434655),
   );
+
+  /// Derives [AppColorTokens] from a Material You wallpaper [ColorScheme],
+  /// harmonizing semantic status tokens with the dynamic primary color.
+  factory AppColorTokens.fromColorScheme(
+    ColorScheme scheme, {
+    required bool isDark,
+  }) {
+    final fallback = isDark ? AppColorTokens.dark : AppColorTokens.light;
+    final seed = scheme.primary;
+    return AppColorTokens(
+      primary: scheme.primary,
+      onPrimary: scheme.onPrimary,
+      primaryContainer: scheme.primaryContainer,
+      onPrimaryContainer: scheme.onPrimaryContainer,
+      secondary: scheme.secondary,
+      onSecondary: scheme.onSecondary,
+      secondaryContainer: scheme.secondaryContainer,
+      onSecondaryContainer: scheme.onSecondaryContainer,
+      tertiary: scheme.tertiary,
+      onTertiary: scheme.onTertiary,
+      tertiaryContainer: scheme.tertiaryContainer,
+      onTertiaryContainer: scheme.onTertiaryContainer,
+      error: scheme.error,
+      onError: scheme.onError,
+      errorContainer: scheme.errorContainer,
+      onErrorContainer: scheme.onErrorContainer,
+      success: fallback.success.harmonizeWith(seed),
+      onSuccess: fallback.onSuccess,
+      successContainer: fallback.successContainer.harmonizeWith(seed),
+      onSuccessContainer: fallback.onSuccessContainer,
+      warning: fallback.warning.harmonizeWith(seed),
+      onWarning: fallback.onWarning,
+      warningContainer: fallback.warningContainer.harmonizeWith(seed),
+      onWarningContainer: fallback.onWarningContainer,
+      blocked: fallback.blocked,
+      onBlocked: fallback.onBlocked,
+      blockedContainer: fallback.blockedContainer,
+      onBlockedContainer: fallback.onBlockedContainer,
+      info: fallback.info.harmonizeWith(seed),
+      onInfo: fallback.onInfo,
+      infoContainer: fallback.infoContainer.harmonizeWith(seed),
+      onInfoContainer: fallback.onInfoContainer,
+      surfaceDim: scheme.surfaceDim,
+      surface: scheme.surface,
+      surfaceBright: scheme.surfaceBright,
+      surfaceContainerLowest: scheme.surfaceContainerLowest,
+      surfaceContainerLow: scheme.surfaceContainerLow,
+      surfaceContainer: scheme.surfaceContainer,
+      surfaceContainerHigh: scheme.surfaceContainerHigh,
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
+      onSurface: scheme.onSurface,
+      onSurfaceVariant: scheme.onSurfaceVariant,
+      outline: scheme.outline,
+      outlineVariant: scheme.outlineVariant,
+    );
+  }
 
   @override
   AppColorTokens copyWith({

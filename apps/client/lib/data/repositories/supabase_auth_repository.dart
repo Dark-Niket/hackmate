@@ -109,6 +109,24 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<UserProfile?> attemptLightweightGoogleSignIn() async {
+    try {
+      if (AppConfig.supabasePublishableKey.isEmpty ||
+          AppConfig.googleWebClientId.isEmpty) {
+        return null;
+      }
+      await _ensureGoogleInitialized();
+      final attempt = GoogleSignIn.instance.attemptLightweightAuthentication();
+      final account = attempt == null ? null : await attempt;
+      if (account == null) return null;
+      return _completeGoogleSignIn(account);
+    } catch (_) {
+      // Lightweight sign-in is opportunistic; never block or show errors.
+      return null;
+    }
+  }
+
+  @override
   Future<UserProfile?> signInWithGoogle() async {
     try {
       AppConfig.validate();
@@ -125,44 +143,7 @@ class SupabaseAuthRepository implements AuthRepository {
         rethrow;
       }
 
-      final idToken = account.authentication.idToken;
-      if (idToken == null || idToken.isEmpty) {
-        throw Exception(
-          'Google sign-in returned no ID token. Check GOOGLE_WEB_CLIENT_ID '
-          'and the Google Cloud / Supabase OAuth configuration.',
-        );
-      }
-
-      // Request profile/email scopes so Supabase receives a complete identity
-      // token context. The access token is included when available.
-      String? accessToken;
-      try {
-        const scopes = <String>['email', 'profile'];
-        final authorization =
-            await account.authorizationClient.authorizationForScopes(scopes) ??
-                await account.authorizationClient.authorizeScopes(scopes);
-        accessToken = authorization.accessToken;
-      } catch (_) {
-        // Access token is optional for Supabase ID-token sign-in; continue.
-      }
-
-      final response = await supabase.auth.signInWithIdToken(
-        provider: OAuthProvider.google,
-        idToken: idToken,
-        accessToken: accessToken,
-      );
-      final user = response.user;
-      if (user == null) {
-        throw Exception('Supabase sign-in returned no user.');
-      }
-
-      _profile = await _fetchOrCreateProfile(user);
-      try {
-        await _loadTeamMembers(user.id);
-      } catch (_) {
-        // Team loading failure must not block user sign-in.
-      }
-      return _profile;
+      return await _completeGoogleSignIn(account);
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         return null;
@@ -175,6 +156,49 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (error) {
       throw Exception('Google sign-in failed: $error');
     }
+  }
+
+  Future<UserProfile?> _completeGoogleSignIn(
+    GoogleSignInAccount account,
+  ) async {
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw Exception(
+        'Google sign-in returned no ID token. Check GOOGLE_WEB_CLIENT_ID '
+        'and the Google Cloud / Supabase OAuth configuration.',
+      );
+    }
+
+    // Request profile/email scopes so Supabase receives a complete identity
+    // token context. The access token is included when available.
+    String? accessToken;
+    try {
+      const scopes = <String>['email', 'profile'];
+      final authorization =
+          await account.authorizationClient.authorizationForScopes(scopes) ??
+              await account.authorizationClient.authorizeScopes(scopes);
+      accessToken = authorization.accessToken;
+    } catch (_) {
+      // Access token is optional for Supabase ID-token sign-in; continue.
+    }
+
+    final response = await supabase.auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
+      accessToken: accessToken,
+    );
+    final user = response.user;
+    if (user == null) {
+      throw Exception('Supabase sign-in returned no user.');
+    }
+
+    _profile = await _fetchOrCreateProfile(user);
+    try {
+      await _loadTeamMembers(user.id);
+    } catch (_) {
+      // Team loading failure must not block user sign-in.
+    }
+    return _profile;
   }
 
   Future<UserProfile?> _fetchOrCreateProfile(User user) async {

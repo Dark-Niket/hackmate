@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:hackmate/application/providers/app_providers.dart';
+import 'package:hackmate/core/config/app_config.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
@@ -25,6 +26,27 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   bool _isSignUpMode = false;
   bool _isSubmitting = false;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _attemptCredentialManagerSignIn();
+    });
+  }
+
+  Future<void> _attemptCredentialManagerSignIn() async {
+    if (AppConfig.supabasePublishableKey.isEmpty ||
+        AppConfig.googleWebClientId.isEmpty) {
+      return;
+    }
+    final profile = await ref
+        .read(authUserProvider.notifier)
+        .attemptLightweightGoogleSignIn();
+    if (profile != null && mounted) {
+      context.go('/');
+    }
+  }
 
   @override
   void dispose() {

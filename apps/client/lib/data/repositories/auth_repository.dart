@@ -26,6 +26,10 @@ abstract class AuthRepository {
   /// Signs in with Google. Returns null if the user cancels the sign-in flow.
   Future<UserProfile?> signInWithGoogle();
 
+  /// Attempts Android Credential Manager One-Tap / lightweight Google sign-in.
+  /// Returns null if no saved credential is selected or supported.
+  Future<UserProfile?> attemptLightweightGoogleSignIn();
+
   /// Signs out the current user.
   Future<void> signOut();
 }
@@ -64,6 +68,11 @@ class MockAuthRepository implements AuthRepository {
   Future<UserProfile?> signInWithGoogle() async {
     // Mock: no real Google integration. Returns the demo user.
     return MockData.currentUser;
+  }
+
+  @override
+  Future<UserProfile?> attemptLightweightGoogleSignIn() async {
+    return null;
   }
 
   @override

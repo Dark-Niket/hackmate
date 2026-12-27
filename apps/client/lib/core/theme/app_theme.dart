@@ -6,14 +6,18 @@ import 'app_typography.dart';
 
 /// Material 3 Expressive theme factory for HackMate light and dark modes.
 abstract final class AppTheme {
-  static ThemeData light() => _buildTheme(
+  static ThemeData light({ColorScheme? dynamicScheme}) => _buildTheme(
         brightness: Brightness.light,
-        tokens: AppColorTokens.light,
+        tokens: dynamicScheme != null
+            ? AppColorTokens.fromColorScheme(dynamicScheme, isDark: false)
+            : AppColorTokens.light,
       );
 
-  static ThemeData dark() => _buildTheme(
+  static ThemeData dark({ColorScheme? dynamicScheme}) => _buildTheme(
         brightness: Brightness.dark,
-        tokens: AppColorTokens.dark,
+        tokens: dynamicScheme != null
+            ? AppColorTokens.fromColorScheme(dynamicScheme, isDark: true)
+            : AppColorTokens.dark,
       );
 
   static ThemeData _buildTheme({
