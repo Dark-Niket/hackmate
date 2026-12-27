@@ -138,9 +138,8 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   }
 
   Future<UserProfile?> attemptLightweightGoogleSignIn() async {
-    final profile = await ref
-        .read(authRepositoryProvider)
-        .attemptLightweightGoogleSignIn();
+    final profile =
+        await ref.read(authRepositoryProvider).attemptLightweightGoogleSignIn();
     if (profile != null) {
       state = AsyncData(profile);
     }

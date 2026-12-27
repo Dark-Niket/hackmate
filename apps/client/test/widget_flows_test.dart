@@ -44,6 +44,9 @@ class _SignedOutAuthRepository implements AuthRepository {
       null;
 
   @override
+  Future<UserProfile?> attemptLightweightGoogleSignIn() async => null;
+
+  @override
   Future<UserProfile?> signInWithGoogle() async => null;
 
   @override
