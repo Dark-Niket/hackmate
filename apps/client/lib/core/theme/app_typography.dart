@@ -1,104 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-/// Material 3 Expressive typography definitions using bundled Plus Jakarta Sans
-/// (Display/Emphasized), Inter (UI/Body), and JetBrains Mono (tabular figures).
+/// Material 3 Expressive typography definitions loaded via Google Fonts:
+/// Plus Jakarta Sans (Display/Emphasized), Inter (UI/Body), and
+/// JetBrains Mono (tabular figures).
 abstract final class AppTypography {
-  static const String _displayFont = 'Plus Jakarta Sans';
-  static const String _bodyFont = 'Inter';
-  static const String _monoFont = 'JetBrains Mono';
-
   static TextTheme textTheme(Color onSurface, Color onSurfaceVariant) {
     return TextTheme(
-      displayLarge: TextStyle(
-        fontFamily: _displayFont,
+      displayLarge: GoogleFonts.plusJakartaSans(
         fontSize: 40,
         fontWeight: FontWeight.w800,
         height: 46 / 40,
         letterSpacing: -1.0,
         color: onSurface,
       ),
-      headlineLarge: TextStyle(
-        fontFamily: _displayFont,
+      headlineLarge: GoogleFonts.plusJakartaSans(
         fontSize: 30,
         fontWeight: FontWeight.w800,
         height: 36 / 30,
         letterSpacing: -0.6,
         color: onSurface,
       ),
-      headlineMedium: TextStyle(
-        fontFamily: _displayFont,
+      headlineMedium: GoogleFonts.plusJakartaSans(
         fontSize: 24,
         fontWeight: FontWeight.w700,
         height: 30 / 24,
         letterSpacing: -0.4,
         color: onSurface,
       ),
-      titleLarge: TextStyle(
-        fontFamily: _displayFont,
+      titleLarge: GoogleFonts.plusJakartaSans(
         fontSize: 21,
         fontWeight: FontWeight.w700,
         height: 27 / 21,
         letterSpacing: -0.2,
         color: onSurface,
       ),
-      titleMedium: TextStyle(
-        fontFamily: _bodyFont,
+      titleMedium: GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 22 / 16,
         letterSpacing: 0,
         color: onSurface,
       ),
-      titleSmall: TextStyle(
-        fontFamily: _bodyFont,
+      titleSmall: GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 21 / 15,
         letterSpacing: 0,
         color: onSurface,
       ),
-      bodyLarge: TextStyle(
-        fontFamily: _bodyFont,
+      bodyLarge: GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         height: 24 / 16,
         letterSpacing: 0,
         color: onSurface,
       ),
-      bodyMedium: TextStyle(
-        fontFamily: _bodyFont,
+      bodyMedium: GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 22 / 15,
         letterSpacing: 0,
         color: onSurface,
       ),
-      bodySmall: TextStyle(
-        fontFamily: _bodyFont,
+      bodySmall: GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w400,
         height: 18 / 13,
         letterSpacing: 0,
         color: onSurfaceVariant,
       ),
-      labelLarge: TextStyle(
-        fontFamily: _bodyFont,
+      labelLarge: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 19 / 14,
         letterSpacing: 0.1,
         color: onSurface,
       ),
-      labelMedium: TextStyle(
-        fontFamily: _bodyFont,
+      labelMedium: GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w600,
         height: 17 / 13,
         letterSpacing: 0.1,
         color: onSurfaceVariant,
       ),
-      labelSmall: TextStyle(
-        fontFamily: _bodyFont,
+      labelSmall: GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 15 / 12,
@@ -109,8 +95,7 @@ abstract final class AppTypography {
   }
 
   static TextStyle displayEmphasized(Color color, {double size = 32}) {
-    return TextStyle(
-      fontFamily: _displayFont,
+    return GoogleFonts.plusJakartaSans(
       fontSize: size,
       fontWeight: FontWeight.w800,
       height: 1.15,
@@ -120,8 +105,7 @@ abstract final class AppTypography {
   }
 
   static TextStyle monoMd(Color color) {
-    return TextStyle(
-      fontFamily: _monoFont,
+    return GoogleFonts.jetBrainsMono(
       fontSize: 13.5,
       fontWeight: FontWeight.w600,
       height: 19 / 13.5,
@@ -132,8 +116,7 @@ abstract final class AppTypography {
   }
 
   static TextStyle monoSm(Color color) {
-    return TextStyle(
-      fontFamily: _monoFont,
+    return GoogleFonts.jetBrainsMono(
       fontSize: 12.5,
       fontWeight: FontWeight.w500,
       height: 17 / 12.5,
@@ -151,8 +134,9 @@ extension ExpressiveTextStyle on TextStyle {
         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
       );
 
-  TextStyle emphasized({FontWeight weight = FontWeight.w800}) => copyWith(
-        fontFamily: 'Plus Jakarta Sans',
+  TextStyle emphasized({FontWeight weight = FontWeight.w800}) =>
+      GoogleFonts.plusJakartaSans(
+        textStyle: this,
         fontWeight: weight,
         letterSpacing: (letterSpacing ?? 0) - 0.2,
       );
