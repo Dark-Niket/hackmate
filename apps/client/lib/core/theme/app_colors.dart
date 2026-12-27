@@ -224,8 +224,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     final Color surfaceContainerHighest;
 
     if (isDark) {
-      surfaceContainerLowest =
-          Color.lerp(const Color(0xFF080A10), seed, 0.03)!;
+      surfaceContainerLowest = Color.lerp(const Color(0xFF080A10), seed, 0.03)!;
       surfaceDim = Color.lerp(const Color(0xFF0E1018), seed, 0.05)!;
       surface = Color.lerp(const Color(0xFF10121A), seed, 0.05)!;
       surfaceContainerLow = Color.lerp(const Color(0xFF181B26), seed, 0.08)!;
