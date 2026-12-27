@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Primary operational dashboard prioritizing the next critical milestone,
 /// tasks needing human action, and active hackathons.
@@ -153,12 +154,12 @@ class HomeDashboardScreen extends ConsumerWidget {
                     children: [
                       OutlinedButton.icon(
                         onPressed: () => context.go('/tasks'),
-                        icon: const Icon(Icons.check_box_outlined, size: 18),
+                        icon: const Icon(Symbols.check_box_rounded, size: 18),
                         label: Text(developerMode ? 'View tasks' : 'To-Dos'),
                       ),
                       FilledButton.icon(
                         onPressed: () => context.push('/hackathons/new'),
-                        icon: const Icon(Icons.add, size: 18),
+                        icon: const Icon(Symbols.add_rounded, size: 18),
                         label: const Text('Add hackathon'),
                       ),
                     ],
@@ -234,7 +235,7 @@ class _NextUpMilestoneCard extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.event_available_outlined,
+              Symbols.event_available_rounded,
               color: colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: 12),
@@ -319,7 +320,7 @@ class _NextUpMilestoneCard extends StatelessWidget {
                           Row(
                             children: [
                               Icon(
-                                Icons.schedule,
+                                Symbols.schedule_rounded,
                                 size: 15,
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -425,8 +426,8 @@ class _MyTodosSection extends StatelessWidget {
             for (final task in tasks.take(6))
               _ActionRow(
                 icon: task.status == TaskStatus.inProgress
-                    ? Icons.play_circle_outline
-                    : Icons.radio_button_unchecked,
+                    ? Symbols.play_circle_rounded
+                    : Symbols.radio_button_unchecked_rounded,
                 badgeLabel:
                     task.status == TaskStatus.inProgress ? 'Doing' : 'To do',
                 badgeColor: task.status == TaskStatus.inProgress
@@ -511,7 +512,7 @@ class _NeedsMyActionSection extends StatelessWidget {
           else ...[
             for (final task in pendingHandoffTasks)
               _ActionRow(
-                icon: Icons.handshake_outlined,
+                icon: Symbols.handshake_rounded,
                 badgeLabel: 'Needs your confirmation',
                 badgeColor: colorScheme.secondaryContainer,
                 badgeTextColor: colorScheme.onSecondaryContainer,
@@ -522,7 +523,7 @@ class _NeedsMyActionSection extends StatelessWidget {
               ),
             for (final task in reviewTasks)
               _ActionRow(
-                icon: Icons.rate_review_outlined,
+                icon: Symbols.rate_review_rounded,
                 badgeLabel: 'Ready for review',
                 badgeColor: colorScheme.primaryContainer,
                 badgeTextColor: colorScheme.onPrimaryContainer,
@@ -533,7 +534,7 @@ class _NeedsMyActionSection extends StatelessWidget {
               ),
             for (final task in blockedTasks)
               _ActionRow(
-                icon: Icons.block_outlined,
+                icon: Symbols.block_rounded,
                 badgeLabel: 'Blocked',
                 badgeColor: colorScheme.errorContainer,
                 badgeTextColor: colorScheme.onErrorContainer,

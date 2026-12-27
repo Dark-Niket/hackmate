@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Lists all hackathons with status filtering and search.
 class HackathonListScreen extends ConsumerStatefulWidget {
@@ -77,7 +78,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                   ),
                   FilledButton.icon(
                     onPressed: () => context.push('/hackathons/new'),
-                    icon: const Icon(Icons.add, size: 18),
+                    icon: const Icon(Symbols.add_rounded, size: 18),
                     label: const Text('Add hackathon'),
                   ),
                 ],
@@ -85,7 +86,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
               const SizedBox(height: 16),
               TextField(
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                  prefixIcon: const Icon(Symbols.search_rounded, size: 20),
                   hintText: 'Search hackathons',
                   fillColor: colorScheme.surfaceContainerHigh,
                   border: OutlineInputBorder(
@@ -138,7 +139,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                   child: Column(
                     children: [
                       Icon(
-                        Icons.flag_outlined,
+                        Symbols.flag_rounded,
                         size: 32,
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -298,7 +299,7 @@ class _HackathonCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Icon(
-                Icons.chevron_right,
+                Symbols.chevron_right_rounded,
                 color: colorScheme.onSurfaceVariant,
               ),
             ],

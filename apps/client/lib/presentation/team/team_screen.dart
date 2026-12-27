@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Team overview showing member roles, timezones, GitHub logins, and an
 /// invitation dialog (demo-backed).
@@ -29,14 +30,14 @@ class TeamScreen extends ConsumerWidget {
             subtitle: '${members.length} members · Demo workspace roster',
             trailing: FilledButton.icon(
               onPressed: () => _showInviteDialog(context),
-              icon: const Icon(Icons.person_add_outlined, size: 16),
+              icon: const Icon(Symbols.person_add_rounded, size: 16),
               label: const Text('Invite member'),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
           if (members.isEmpty)
             const EmptyState(
-              icon: Icons.group_outlined,
+              icon: Symbols.group_rounded,
               title: 'No team members',
               message: 'Invite teammates to coordinate tasks and reviews.',
             )
@@ -100,7 +101,7 @@ class TeamScreen extends ConsumerWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
                                     Icon(
-                                      Icons.schedule,
+                                      Symbols.schedule_rounded,
                                       size: 14,
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -118,7 +119,7 @@ class TeamScreen extends ConsumerWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: <Widget>[
                                       Icon(
-                                        Icons.code,
+                                        Symbols.code_rounded,
                                         size: 14,
                                         color: colors.onSurfaceVariant,
                                       ),
@@ -153,22 +154,22 @@ class TeamScreen extends ConsumerWidget {
       TeamRole.owner => (
           label: 'Owner',
           tone: StatusTone.primary,
-          icon: Icons.shield_outlined,
+          icon: Symbols.shield_rounded,
         ),
       TeamRole.admin => (
           label: 'Admin',
           tone: StatusTone.info,
-          icon: Icons.admin_panel_settings_outlined,
+          icon: Symbols.admin_panel_settings_rounded,
         ),
       TeamRole.member => (
           label: 'Member',
           tone: StatusTone.success,
-          icon: Icons.person_outline,
+          icon: Symbols.person_rounded,
         ),
       TeamRole.viewer => (
           label: 'Viewer',
           tone: StatusTone.neutral,
-          icon: Icons.visibility_outlined,
+          icon: Symbols.visibility_rounded,
         ),
     };
   }
@@ -215,7 +216,7 @@ class TeamScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(AppRadius.lg),
                           ),
                           child: Icon(
-                            Icons.person_add_alt_1_rounded,
+                            Symbols.person_add_rounded,
                             color: cs.onPrimaryContainer,
                           ),
                         ),
@@ -246,7 +247,7 @@ class TeamScreen extends ConsumerWidget {
                       decoration: const InputDecoration(
                         labelText: 'Teammate email',
                         hintText: 'teammate@example.org',
-                        prefixIcon: Icon(Icons.alternate_email_rounded),
+                        prefixIcon: Icon(Symbols.alternate_email_rounded),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -295,7 +296,7 @@ class TeamScreen extends ConsumerWidget {
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.send_rounded, size: 18),
+                            icon: const Icon(Symbols.send_rounded, size: 18),
                             label: const Text('Send invite'),
                           ),
                         ),

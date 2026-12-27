@@ -16,6 +16,7 @@ dependencies:
   google_sign_in: ^7.1.0
   intl: ^0.19.0
   lottie: ^3.1.2
+  material_symbols_icons: ^4.2960.0
   shared_preferences: ^2.3.3
   supabase_flutter: ^2.8.0
 

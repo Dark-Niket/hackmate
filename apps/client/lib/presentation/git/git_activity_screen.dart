@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Displays connected Git repository summary and chronological webhook activity.
 class GitActivityScreen extends ConsumerWidget {
@@ -42,7 +43,7 @@ class GitActivityScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Icon(
-                  Icons.info_outline,
+                  Symbols.info_rounded,
                   size: 18,
                   color: colors.onInfoContainer,
                 ),
@@ -70,7 +71,7 @@ class GitActivityScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           if (sortedEvents.isEmpty)
             const EmptyState(
-              icon: Icons.code_off,
+              icon: Symbols.code_off_rounded,
               title: 'No Git events recorded',
               message:
                   'Push a branch or open a pull request to see repository activity.',
@@ -118,7 +119,7 @@ class _RepositorySummaryCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(Icons.folder_outlined, size: 18, color: colors.primary),
+              Icon(Symbols.folder_rounded, size: 18, color: colors.primary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -129,7 +130,7 @@ class _RepositorySummaryCard extends StatelessWidget {
               const StatusBadge(
                 label: 'Connected',
                 tone: StatusTone.success,
-                icon: Icons.link,
+                icon: Symbols.link_rounded,
               ),
             ],
           ),
@@ -234,7 +235,7 @@ class _GitEventCard extends StatelessWidget {
               StatusBadge(
                 label: isPullRequest ? 'Pull request' : 'Push',
                 tone: isPullRequest ? StatusTone.primary : StatusTone.info,
-                icon: isPullRequest ? Icons.merge_type : Icons.upload_outlined,
+                icon: isPullRequest ? Symbols.merge_type_rounded : Symbols.upload_rounded,
               ),
               const SizedBox(width: AppSpacing.sm),
               if (event.pullRequestNumber != null) ...<Widget>[

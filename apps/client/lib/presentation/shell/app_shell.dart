@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class _NavDestination {
   const _NavDestination({
@@ -23,38 +23,38 @@ class _NavDestination {
 const List<_NavDestination> _simpleDestinations = [
   _NavDestination(
     label: 'Home',
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home,
+    icon: Symbols.home_rounded,
+    selectedIcon: Symbols.home_rounded,
     path: '/',
   ),
   _NavDestination(
     label: 'Hackathons',
-    icon: Icons.flag_outlined,
-    selectedIcon: Icons.flag,
+    icon: Symbols.flag_rounded,
+    selectedIcon: Symbols.flag_rounded,
     path: '/hackathons',
   ),
   _NavDestination(
     label: 'To-Do',
-    icon: Icons.check_box_outlined,
-    selectedIcon: Icons.check_box,
+    icon: Symbols.check_box_rounded,
+    selectedIcon: Symbols.check_box_rounded,
     path: '/tasks',
   ),
   _NavDestination(
     label: 'Team',
-    icon: Icons.group_outlined,
-    selectedIcon: Icons.group,
+    icon: Symbols.group_rounded,
+    selectedIcon: Symbols.group_rounded,
     path: '/team',
   ),
   _NavDestination(
     label: 'Notifications',
-    icon: Icons.notifications_outlined,
-    selectedIcon: Icons.notifications,
+    icon: Symbols.notifications_rounded,
+    selectedIcon: Symbols.notifications_rounded,
     path: '/notifications',
   ),
   _NavDestination(
     label: 'Settings',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings,
+    icon: Symbols.settings_rounded,
+    selectedIcon: Symbols.settings_rounded,
     path: '/settings',
   ),
 ];
@@ -62,50 +62,50 @@ const List<_NavDestination> _simpleDestinations = [
 const List<_NavDestination> _allDestinations = [
   _NavDestination(
     label: 'Home',
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home,
+    icon: Symbols.home_rounded,
+    selectedIcon: Symbols.home_rounded,
     path: '/',
   ),
   _NavDestination(
     label: 'Hackathons',
-    icon: Icons.flag_outlined,
-    selectedIcon: Icons.flag,
+    icon: Symbols.flag_rounded,
+    selectedIcon: Symbols.flag_rounded,
     path: '/hackathons',
   ),
   _NavDestination(
     label: 'Tasks',
-    icon: Icons.check_box_outlined,
-    selectedIcon: Icons.check_box,
+    icon: Symbols.check_box_rounded,
+    selectedIcon: Symbols.check_box_rounded,
     path: '/tasks',
   ),
   _NavDestination(
     label: 'Calendar',
-    icon: Icons.calendar_today_outlined,
-    selectedIcon: Icons.calendar_today,
+    icon: Symbols.calendar_today_rounded,
+    selectedIcon: Symbols.calendar_today_rounded,
     path: '/calendar',
   ),
   _NavDestination(
     label: 'Team',
-    icon: Icons.group_outlined,
-    selectedIcon: Icons.group,
+    icon: Symbols.group_rounded,
+    selectedIcon: Symbols.group_rounded,
     path: '/team',
   ),
   _NavDestination(
     label: 'Git Activity',
-    icon: Icons.code_outlined,
-    selectedIcon: Icons.code,
+    icon: Symbols.code_rounded,
+    selectedIcon: Symbols.code_rounded,
     path: '/git',
   ),
   _NavDestination(
     label: 'Notifications',
-    icon: Icons.notifications_outlined,
-    selectedIcon: Icons.notifications,
+    icon: Symbols.notifications_rounded,
+    selectedIcon: Symbols.notifications_rounded,
     path: '/notifications',
   ),
   _NavDestination(
     label: 'Settings',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings,
+    icon: Symbols.settings_rounded,
+    selectedIcon: Symbols.settings_rounded,
     path: '/settings',
   ),
 ];
@@ -288,8 +288,8 @@ class _DesktopShell extends ConsumerWidget {
                             : 'Switch to dark theme',
                         icon: Icon(
                           isDark
-                              ? Icons.light_mode_outlined
-                              : Icons.dark_mode_outlined,
+                              ? Symbols.light_mode_rounded
+                              : Symbols.dark_mode_rounded,
                           size: 20,
                         ),
                         onPressed: () {
@@ -340,7 +340,7 @@ class _DesktopShell extends ConsumerWidget {
                       ),
                       IconButton(
                         tooltip: 'Sign out',
-                        icon: const Icon(Icons.logout, size: 18),
+                        icon: const Icon(Symbols.logout_rounded, size: 18),
                         onPressed: () {
                           ref.read(authUserProvider.notifier).signOut();
                         },
@@ -512,14 +512,14 @@ class _MobileShell extends ConsumerWidget {
             icon: Badge(
               isLabelVisible: unreadCount > 0,
               label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
-              child: const Icon(Icons.notifications_outlined),
+              child: const Icon(Symbols.notifications_rounded),
             ),
           ),
           if (!developerMode)
             IconButton(
               tooltip: 'Settings',
               onPressed: () => context.push('/settings'),
-              icon: const Icon(Icons.settings_outlined),
+              icon: const Icon(Symbols.settings_rounded),
             ),
         ],
       ),
@@ -543,29 +543,29 @@ class _MobileShell extends ConsumerWidget {
               },
               destinations: [
                 const NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
+                  icon: Icon(Symbols.home_rounded),
+                  selectedIcon: Icon(Symbols.home_rounded, fill: 1),
                   label: 'Home',
                 ),
                 const NavigationDestination(
-                  icon: Icon(Icons.flag_outlined),
-                  selectedIcon: Icon(Icons.flag),
+                  icon: Icon(Symbols.flag_rounded),
+                  selectedIcon: Icon(Symbols.flag_rounded, fill: 1),
                   label: 'Hackathons',
                 ),
                 const NavigationDestination(
-                  icon: Icon(Icons.calendar_today_outlined),
-                  selectedIcon: Icon(Icons.calendar_today),
+                  icon: Icon(Symbols.calendar_today_rounded),
+                  selectedIcon: Icon(Symbols.calendar_today_rounded, fill: 1),
                   label: 'Calendar',
                 ),
                 const NavigationDestination(
-                  icon: Icon(Icons.check_box_outlined),
-                  selectedIcon: Icon(Icons.check_box),
+                  icon: Icon(Symbols.check_box_rounded),
+                  selectedIcon: Icon(Symbols.check_box_rounded, fill: 1),
                   label: 'Tasks',
                 ),
                 NavigationDestination(
                   icon: Badge(
                     isLabelVisible: unreadCount > 0,
-                    child: const Icon(Icons.more_horiz),
+                    child: const Icon(Symbols.more_horiz_rounded),
                   ),
                   label: 'More',
                 ),
@@ -587,23 +587,23 @@ class _MobileShell extends ConsumerWidget {
               },
               destinations: const [
                 NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
+                  icon: Icon(Symbols.home_rounded),
+                  selectedIcon: Icon(Symbols.home_rounded, fill: 1),
                   label: 'Home',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.flag_outlined),
-                  selectedIcon: Icon(Icons.flag),
+                  icon: Icon(Symbols.flag_rounded),
+                  selectedIcon: Icon(Symbols.flag_rounded, fill: 1),
                   label: 'Hackathons',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.check_box_outlined),
-                  selectedIcon: Icon(Icons.check_box),
+                  icon: Icon(Symbols.check_box_rounded),
+                  selectedIcon: Icon(Symbols.check_box_rounded, fill: 1),
                   label: 'To-Do',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.group_outlined),
-                  selectedIcon: Icon(Icons.group),
+                  icon: Icon(Symbols.group_rounded),
+                  selectedIcon: Icon(Symbols.group_rounded, fill: 1),
                   label: 'Team',
                 ),
               ],
@@ -631,7 +631,7 @@ class _MobileShell extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.group_outlined),
+                leading: const Icon(Symbols.group_rounded),
                 title: const Text('Team'),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -639,7 +639,7 @@ class _MobileShell extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.code_outlined),
+                leading: const Icon(Symbols.code_rounded),
                 title: const Text('Git Activity'),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -647,7 +647,7 @@ class _MobileShell extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.notifications_outlined),
+                leading: const Icon(Symbols.notifications_rounded),
                 title: const Text('Notifications'),
                 trailing: unreadCount > 0
                     ? Container(
@@ -673,7 +673,7 @@ class _MobileShell extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.settings_outlined),
+                leading: const Icon(Symbols.settings_rounded),
                 title: const Text('Settings'),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -683,7 +683,7 @@ class _MobileShell extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               ListTile(
                 leading: Icon(
-                  isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                  isDark ? Symbols.light_mode_rounded : Symbols.dark_mode_rounded,
                 ),
                 title: Text(
                   isDark ? 'Switch to light theme' : 'Switch to dark theme',
@@ -694,7 +694,7 @@ class _MobileShell extends ConsumerWidget {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.logout, color: colorScheme.error),
+                leading: Icon(Symbols.logout_rounded, color: colorScheme.error),
                 title: Text(
                   'Sign out',
                   style: TextStyle(color: colorScheme.error),

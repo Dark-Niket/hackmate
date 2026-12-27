@@ -9,6 +9,7 @@ import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:hackmate/presentation/tasks/task_detail_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 class _CalendarEntry {
   const _CalendarEntry({
@@ -100,7 +101,7 @@ class CalendarScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           if (sortedDays.isEmpty)
             const EmptyState(
-              icon: Icons.calendar_today_outlined,
+              icon: Symbols.calendar_today_rounded,
               title: 'No scheduled deadlines',
               message:
                   'Upcoming hackathon milestones and task due dates will appear here.',
@@ -204,8 +205,8 @@ class CalendarScreen extends ConsumerWidget {
                                               ? StatusTone.primary
                                               : StatusTone.neutral,
                                           icon: entry.isMilestone
-                                              ? Icons.flag_outlined
-                                              : Icons.check_box_outlined,
+                                              ? Symbols.flag_rounded
+                                              : Symbols.check_box_rounded,
                                         ),
                                         StatusBadge(
                                           label: entry.statusLabel,
@@ -227,7 +228,7 @@ class CalendarScreen extends ConsumerWidget {
                                 ),
                               ),
                               Icon(
-                                Icons.chevron_right,
+                                Symbols.chevron_right_rounded,
                                 color: colors.onSurfaceVariant,
                               ),
                             ],
@@ -266,11 +267,11 @@ class CalendarScreen extends ConsumerWidget {
 
   IconData _milestoneStatusIcon(MilestoneStatus status) {
     return switch (status) {
-      MilestoneStatus.notStarted => Icons.radio_button_unchecked,
-      MilestoneStatus.inProgress => Icons.timelapse,
-      MilestoneStatus.readyToSubmit => Icons.inventory_2_outlined,
-      MilestoneStatus.submitted => Icons.outbox_outlined,
-      MilestoneStatus.confirmed => Icons.verified_outlined,
+      MilestoneStatus.notStarted => Symbols.radio_button_unchecked_rounded,
+      MilestoneStatus.inProgress => Symbols.timelapse_rounded,
+      MilestoneStatus.readyToSubmit => Symbols.inventory_2_rounded,
+      MilestoneStatus.submitted => Symbols.outbox_rounded,
+      MilestoneStatus.confirmed => Symbols.verified_rounded,
     };
   }
 }

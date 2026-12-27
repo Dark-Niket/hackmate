@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Inline error banner with an optional retry action.
 class ErrorBanner extends StatelessWidget {
@@ -32,7 +33,7 @@ class ErrorBanner extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Icon(
-            Icons.error_outline,
+            Symbols.error_rounded,
             size: 20,
             color: colors.onErrorContainer,
           ),

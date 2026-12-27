@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_colors.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 const List<String> _commonTimezones = <String>[
   'Asia/Kolkata',
@@ -39,7 +39,7 @@ class SettingsScreen extends ConsumerWidget {
           vertical: AppSpacing.xs,
         ),
         secondary: Icon(
-          Icons.terminal_rounded,
+          Symbols.terminal_rounded,
           color: colorScheme.onSurfaceVariant,
         ),
         title: Text('Developer mode', style: textTheme.titleMedium),
@@ -61,7 +61,7 @@ class SettingsScreen extends ConsumerWidget {
               Row(
                 children: <Widget>[
                   Icon(
-                    Icons.public_rounded,
+                    Symbols.public_rounded,
                     color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -114,7 +114,7 @@ class SettingsScreen extends ConsumerWidget {
             vertical: AppSpacing.xs,
           ),
           secondary: Icon(
-            Icons.notifications_active_outlined,
+            Symbols.notifications_active_rounded,
             color: colorScheme.onSurfaceVariant,
           ),
           title: Text(
@@ -237,7 +237,7 @@ class SettingsScreen extends ConsumerWidget {
                             Row(
                               children: <Widget>[
                                 Icon(
-                                  Icons.palette_outlined,
+                                  Symbols.palette_rounded,
                                   color: colorScheme.primary,
                                 ),
                                 const SizedBox(width: AppSpacing.md),
@@ -266,7 +266,7 @@ class SettingsScreen extends ConsumerWidget {
                               children: <Widget>[
                                 ExpressiveTogglePill(
                                   label: 'Light',
-                                  icon: Icons.light_mode_outlined,
+                                  icon: Symbols.light_mode_rounded,
                                   selected: themeMode == ThemeMode.light,
                                   onTap: () => ref
                                       .read(themeModeProvider.notifier)
@@ -274,7 +274,7 @@ class SettingsScreen extends ConsumerWidget {
                                 ),
                                 ExpressiveTogglePill(
                                   label: 'Dark',
-                                  icon: Icons.dark_mode_outlined,
+                                  icon: Symbols.dark_mode_rounded,
                                   selected: themeMode == ThemeMode.dark,
                                   onTap: () => ref
                                       .read(themeModeProvider.notifier)
@@ -282,7 +282,7 @@ class SettingsScreen extends ConsumerWidget {
                                 ),
                                 ExpressiveTogglePill(
                                   label: 'System',
-                                  icon: Icons.brightness_auto_outlined,
+                                  icon: Symbols.brightness_auto_rounded,
                                   selected: themeMode == ThemeMode.system,
                                   onTap: () => ref
                                       .read(themeModeProvider.notifier)
@@ -304,7 +304,7 @@ class SettingsScreen extends ConsumerWidget {
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
                               secondary: Icon(
-                                Icons.wallpaper_rounded,
+                                Symbols.wallpaper_rounded,
                                 color: colorScheme.primary,
                               ),
                               title: Text(
@@ -370,7 +370,7 @@ class SettingsScreen extends ConsumerWidget {
                     child: Row(
                       children: <Widget>[
                         ExpressiveIconBadge(
-                          icon: Icons.logout_rounded,
+                          icon: Symbols.logout_rounded,
                           backgroundColor: colorScheme.errorContainer,
                           iconColor: colorScheme.onErrorContainer,
                         ),
@@ -393,7 +393,7 @@ class SettingsScreen extends ConsumerWidget {
                         const SizedBox(width: AppSpacing.md),
                         FilledButton.tonalIcon(
                           onPressed: () => _confirmSignOut(context, ref),
-                          icon: const Icon(Icons.logout, size: 16),
+                          icon: const Icon(Symbols.logout_rounded, size: 16),
                           label: const Text('Sign out'),
                         ),
                       ],
@@ -436,7 +436,7 @@ class SettingsScreen extends ConsumerWidget {
               Row(
                 children: <Widget>[
                   ExpressiveIconBadge(
-                    icon: Icons.logout_rounded,
+                    icon: Symbols.logout_rounded,
                     backgroundColor: cs.errorContainer,
                     iconColor: cs.onErrorContainer,
                     size: 48,

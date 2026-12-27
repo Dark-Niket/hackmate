@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 enum _WorkspaceChoice { personal, createTeam, joinInvite }
 
@@ -189,7 +190,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.info_outline,
+                                  Symbols.info_rounded,
                                   size: 16,
                                   color: colorScheme.onSurfaceVariant,
                                 ),
@@ -344,8 +345,8 @@ class _WorkspaceOptionTile extends StatelessWidget {
             children: [
               Icon(
                 selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
+                    ? Symbols.radio_button_checked_rounded
+                    : Symbols.radio_button_unchecked_rounded,
                 size: 20,
                 color: selected
                     ? colorScheme.primary

@@ -9,6 +9,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Material 3 Expressive sign-in & sign-up screen supporting Google Credential
 /// Manager, email/password, Demo Workspace, and post-login Lottie celebration.
@@ -313,7 +314,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                       child: Row(
                                         children: [
                                           Icon(
-                                            Icons.error_outline,
+                                            Symbols.error_rounded,
                                             size: 18,
                                             color: colorScheme.onErrorContainer,
                                           ),
@@ -340,8 +341,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                       decoration: const InputDecoration(
                                         labelText: 'Your name',
                                         hintText: 'Alex',
-                                        prefixIcon:
-                                            Icon(Icons.person_outline_rounded),
+                                        prefixIcon: const Icon(
+                                          Symbols.person_rounded,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: AppSpacing.md),
@@ -354,8 +356,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                     decoration: const InputDecoration(
                                       labelText: 'Email',
                                       hintText: 'you@team.dev',
-                                      prefixIcon:
-                                          Icon(Icons.mail_outline_rounded),
+                                      prefixIcon: const Icon(
+                                        Symbols.mail_rounded,
+                                      ),
                                     ),
                                     validator: (value) {
                                       final text = value?.trim() ?? '';
@@ -378,7 +381,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                     decoration: InputDecoration(
                                       labelText: 'Password',
                                       prefixIcon: const Icon(
-                                        Icons.lock_outline_rounded,
+                                        Symbols.lock_rounded,
                                       ),
                                       suffixIcon: IconButton(
                                         tooltip: _obscurePassword
@@ -386,8 +389,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                             : 'Hide password',
                                         icon: Icon(
                                           _obscurePassword
-                                              ? Icons.visibility_outlined
-                                              : Icons.visibility_off_outlined,
+                                              ? Symbols.visibility_rounded
+                                              : Symbols.visibility_off_rounded,
                                         ),
                                         onPressed: () {
                                           setState(() {
@@ -431,7 +434,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           const SizedBox(height: AppSpacing.md),
                           OutlinedButton.icon(
                             onPressed: _isSubmitting ? null : _continueWithDemo,
-                            icon: const Icon(Icons.play_arrow_outlined),
+                            icon: const Icon(Symbols.play_arrow_rounded),
                             label: const Text('Continue with Demo Workspace'),
                           ),
                           const SizedBox(height: AppSpacing.xs),

@@ -9,6 +9,7 @@ import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:hackmate/domain/services/dependency_graph.dart';
 import 'package:hackmate/presentation/tasks/task_detail_screen.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 enum _TaskFilter {
   all('All', devOnly: false),
@@ -112,7 +113,7 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
               ? const Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
                   child: EmptyState(
-                    icon: Icons.check_box_outlined,
+                    icon: Symbols.check_box_rounded,
                     title: 'No matching tasks',
                     message:
                         'Try switching filters to view tasks in another state.',
@@ -176,7 +177,7 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(AppSpacing.xl),
                     child: EmptyState(
-                      icon: Icons.view_sidebar_outlined,
+                      icon: Symbols.view_sidebar_rounded,
                       title: 'Select a task',
                       message:
                           'Choose a task from the list to inspect checklists, '
@@ -259,7 +260,7 @@ class _TaskRowCard extends StatelessWidget {
       return (
         label: 'Done',
         tone: StatusTone.success,
-        icon: Icons.check_circle_outline,
+        icon: Symbols.check_circle_rounded,
       );
     }
     if (status == TaskStatus.inProgress ||
@@ -268,13 +269,13 @@ class _TaskRowCard extends StatelessWidget {
       return (
         label: 'Doing',
         tone: StatusTone.info,
-        icon: Icons.play_circle_outline,
+        icon: Symbols.play_circle_rounded,
       );
     }
     return (
       label: 'To do',
       tone: StatusTone.neutral,
-      icon: Icons.radio_button_unchecked,
+      icon: Symbols.radio_button_unchecked_rounded,
     );
   }
 
@@ -319,7 +320,7 @@ class _TaskRowCard extends StatelessWidget {
                 StatusBadge(
                   label: 'Locked ($blockingCount)',
                   tone: StatusTone.blocked,
-                  icon: Icons.lock_outline,
+                  icon: Symbols.lock_rounded,
                 ),
             ],
           ),

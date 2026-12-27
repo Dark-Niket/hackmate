@@ -8,6 +8,7 @@ import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/data/repositories/supabase_hackathon_repository.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 const List<String> _formTimezones = [
   'UTC',
@@ -312,7 +313,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                         Row(
                           children: [
                             Icon(
-                              Icons.auto_awesome_rounded,
+                              Symbols.auto_awesome_rounded,
                               color: colorScheme.primary,
                             ),
                             const SizedBox(width: AppSpacing.md),
@@ -387,7 +388,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Icon(Icons.auto_awesome, size: 16),
+                                  : const Icon(Symbols.auto_awesome_rounded, size: 16),
                               label: Text(
                                 _isExtracting
                                     ? 'Extracting...'
@@ -716,7 +717,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.rocket_launch_rounded, size: 18),
+                        : const Icon(Symbols.rocket_launch_rounded, size: 18),
                     label: const Text('Create hackathon'),
                   ),
                 ),
@@ -790,7 +791,7 @@ class _DatePickCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      Icons.event_outlined,
+                      Symbols.event_rounded,
                       size: 16,
                       color: cs.primary,
                     ),

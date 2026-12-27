@@ -6,6 +6,7 @@ import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Milestone detail screen clearly separating Prepared (`readyToSubmit`),
 /// Submitted (`submitted` with evidence URL & timestamp), and Confirmed
@@ -140,7 +141,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.search_off,
+                  Symbols.search_off_rounded,
                   size: 36,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -364,7 +365,7 @@ class _DeveloperStagesSection extends StatelessWidget {
               ? Row(
                   children: [
                     Icon(
-                      Icons.check_circle_outline,
+                      Symbols.check_circle_rounded,
                       size: 18,
                       color: colorScheme.primary,
                     ),
@@ -374,7 +375,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                 )
               : FilledButton.tonalIcon(
                   onPressed: onMarkPrepared,
-                  icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                  icon: const Icon(Symbols.inventory_2_rounded, size: 18),
                   label: const Text('Mark as prepared'),
                 ),
         ),
@@ -437,7 +438,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: FilledButton.icon(
                           onPressed: onRecordSubmission,
-                          icon: const Icon(Icons.upload_outlined, size: 18),
+                          icon: const Icon(Symbols.upload_rounded, size: 18),
                           label: const Text('Record submission'),
                         ),
                       ),
@@ -485,7 +486,7 @@ class _DeveloperStagesSection extends StatelessWidget {
                             child: FilledButton.icon(
                               onPressed: onRecordConfirmation,
                               icon: const Icon(
-                                Icons.verified_outlined,
+                                Symbols.verified_rounded,
                                 size: 18,
                               ),
                               label: const Text('Confirm submission'),
@@ -640,7 +641,7 @@ class _SubmissionStageCard extends StatelessWidget {
                 ),
                 child: isCompleted
                     ? Icon(
-                        Icons.check,
+                        Symbols.check_rounded,
                         size: 14,
                         color: colorScheme.onPrimary,
                       )

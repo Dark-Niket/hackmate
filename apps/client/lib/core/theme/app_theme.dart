@@ -98,6 +98,12 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: tokens.surface,
       pageTransitionsTheme: transitions,
       textTheme: textTheme,
+      iconTheme: IconThemeData(
+        color: tokens.onSurfaceVariant,
+        fill: 0.0,
+        weight: 400,
+        opticalSize: 24,
+      ),
       dividerTheme: DividerThemeData(
         color: tokens.outlineVariant,
         thickness: 1,
@@ -118,9 +124,18 @@ abstract final class AppTheme {
         indicatorColor: tokens.secondaryContainer,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        iconTheme: const WidgetStatePropertyAll<IconThemeData>(
-          IconThemeData(size: 24),
-        ),
+        iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            fill: selected ? 1.0 : 0.0,
+            weight: selected ? 600 : 400,
+            opticalSize: 24,
+            color: selected
+                ? tokens.onSecondaryContainer
+                : tokens.onSurfaceVariant,
+          );
+        }),
         labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
           textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),

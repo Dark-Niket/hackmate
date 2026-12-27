@@ -8,6 +8,7 @@ import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Full-screen notification inbox (outside ShellRoute for predictive back).
 class NotificationsScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class NotificationsScreen extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: () =>
                     ref.read(notificationsProvider.notifier).markAllRead(),
-                icon: const Icon(Icons.done_all, size: 18),
+                icon: const Icon(Symbols.done_all_rounded, size: 18),
                 label: const Text('Mark all read'),
               ),
             ),
@@ -61,7 +62,7 @@ class NotificationsScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                   if (sorted.isEmpty)
                     const EmptyState(
-                      icon: Icons.notifications_none,
+                      icon: Symbols.notifications_rounded,
                       title: 'No notifications yet',
                       message:
                           'Deadline reminders, review requests, and handoff '
@@ -124,27 +125,27 @@ class NotificationsScreen extends ConsumerWidget {
       NotificationType.deadline => (
           label: 'Deadline',
           tone: StatusTone.warning,
-          icon: Icons.schedule,
+          icon: Symbols.schedule_rounded,
         ),
       NotificationType.reviewRequested => (
           label: 'Review requested',
           tone: StatusTone.primary,
-          icon: Icons.rate_review_outlined,
+          icon: Symbols.rate_review_rounded,
         ),
       NotificationType.handoffUnlocked => (
           label: 'Handoff unlocked',
           tone: StatusTone.success,
-          icon: Icons.lock_open,
+          icon: Symbols.lock_open_rounded,
         ),
       NotificationType.changesRequested => (
           label: 'Changes requested',
           tone: StatusTone.danger,
-          icon: Icons.edit_note,
+          icon: Symbols.edit_note_rounded,
         ),
       NotificationType.gitActivity => (
           label: 'Git activity',
           tone: StatusTone.info,
-          icon: Icons.code,
+          icon: Symbols.code_rounded,
         ),
     };
   }
@@ -185,7 +186,7 @@ class _NotificationRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Icon(
-                item.isRead ? Icons.mark_email_read_outlined : Icons.circle,
+                item.isRead ? Symbols.mark_email_read_rounded : Symbols.circle_rounded,
                 size: item.isRead ? 16 : 10,
                 color: item.isRead ? colors.onSurfaceVariant : colors.primary,
               ),
@@ -227,7 +228,7 @@ class _NotificationRow extends StatelessWidget {
               IconButton(
                 tooltip: 'Mark as read',
                 onPressed: onMarkRead,
-                icon: const Icon(Icons.check, size: 18),
+                icon: const Icon(Symbols.check_rounded, size: 18),
               ),
             ],
           ],

@@ -9,6 +9,7 @@ import 'package:hackmate/domain/models/models.dart';
 import 'package:hackmate/domain/services/dependency_graph.dart';
 import 'package:hackmate/domain/services/state_machine.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Full-page task detail screen for mobile and direct deep-link routes.
 class TaskDetailScreen extends StatelessWidget {
@@ -61,7 +62,7 @@ class TaskDetailPane extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
           child: EmptyState(
-            icon: Icons.search_off,
+            icon: Symbols.search_off_rounded,
             title: 'Task not found',
             message: 'This task may have been removed or is unavailable.',
           ),
@@ -626,7 +627,7 @@ class _HeaderSection extends StatelessWidget {
                 const StatusBadge(
                   label: 'Locked by dependencies',
                   tone: StatusTone.blocked,
-                  icon: Icons.lock_outline,
+                  icon: Symbols.lock_rounded,
                 ),
             ],
           ),
@@ -740,7 +741,7 @@ class _OwnershipSection extends StatelessWidget {
           Text('Who is doing what', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.md),
           _InfoRow(
-            icon: Icons.person_outline,
+            icon: Symbols.person_rounded,
             label: 'Assigned to',
             value: assigneesLabel,
             colors: colors,
@@ -749,7 +750,7 @@ class _OwnershipSection extends StatelessWidget {
           if (showWorkflowRoles) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
             _InfoRow(
-              icon: Icons.verified_user_outlined,
+              icon: Symbols.verified_user_rounded,
               label: 'Checked by',
               value: reviewerLabel,
               colors: colors,
@@ -757,7 +758,7 @@ class _OwnershipSection extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _InfoRow(
-              icon: Icons.swap_horiz,
+              icon: Symbols.swap_horiz_rounded,
               label: 'Next person in line',
               value: recipientLabel,
               colors: colors,
@@ -766,7 +767,7 @@ class _OwnershipSection extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
           _InfoRow(
-            icon: Icons.schedule,
+            icon: Symbols.schedule_rounded,
             label: 'Due',
             value: dueLabel,
             monoValue: dueAt != null,
@@ -928,7 +929,7 @@ class _DependenciesSection extends StatelessWidget {
               ),
               OutlinedButton.icon(
                 onPressed: onAddDependency,
-                icon: const Icon(Icons.add_link, size: 16),
+                icon: const Icon(Symbols.add_link_rounded, size: 16),
                 label: const Text('Add dependency'),
               ),
             ],
@@ -946,7 +947,7 @@ class _DependenciesSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Icon(
-                    Icons.lock_outline,
+                    Symbols.lock_rounded,
                     size: 18,
                     color: colors.onBlockedContainer,
                   ),
@@ -983,8 +984,8 @@ class _DependenciesSection extends StatelessWidget {
                   children: <Widget>[
                     Icon(
                       isSatisfied
-                          ? Icons.check_circle_outline
-                          : Icons.lock_clock,
+                          ? Symbols.check_circle_rounded
+                          : Symbols.lock_clock_rounded,
                       size: 16,
                       color: isSatisfied ? colors.success : colors.blocked,
                     ),
@@ -1037,7 +1038,7 @@ class _GitEvidenceSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Icon(
-                  Icons.info_outline,
+                  Symbols.info_rounded,
                   size: 18,
                   color: colors.onInfoContainer,
                 ),
@@ -1055,7 +1056,7 @@ class _GitEvidenceSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           _InfoRow(
-            icon: Icons.call_split,
+            icon: Symbols.call_split_rounded,
             label: 'Linked branch',
             value: task.linkedBranch ?? 'Not linked',
             monoValue: task.linkedBranch != null,
@@ -1064,7 +1065,7 @@ class _GitEvidenceSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           _InfoRow(
-            icon: Icons.merge_type,
+            icon: Symbols.merge_type_rounded,
             label: 'Pull request URL',
             value: task.pullRequestUrl ?? 'Not linked',
             monoValue: task.pullRequestUrl != null,
@@ -1126,31 +1127,31 @@ class _WorkflowActionsSection extends StatelessWidget {
             children: <Widget>[
               FilledButton.icon(
                 onPressed: canSubmit ? onSubmitForReview : null,
-                icon: const Icon(Icons.send_outlined, size: 16),
+                icon: const Icon(Symbols.send_rounded, size: 16),
                 label: const Text('Submit for review'),
               ),
               if (canReview) ...<Widget>[
                 FilledButton.icon(
                   onPressed: () => onReviewDecision(ReviewDecision.approved),
-                  icon: const Icon(Icons.check_circle_outline, size: 16),
+                  icon: const Icon(Symbols.check_circle_rounded, size: 16),
                   label: const Text('Approve'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () =>
                       onReviewDecision(ReviewDecision.changesRequested),
-                  icon: const Icon(Icons.edit_note, size: 16),
+                  icon: const Icon(Symbols.edit_note_rounded, size: 16),
                   label: const Text('Request changes'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => onReviewDecision(ReviewDecision.blocked),
-                  icon: const Icon(Icons.block, size: 16),
+                  icon: const Icon(Symbols.block_rounded, size: 16),
                   label: const Text('Block'),
                 ),
               ],
               if (canAcknowledge)
                 OutlinedButton.icon(
                   onPressed: onAcknowledgeHandoff,
-                  icon: const Icon(Icons.handshake_outlined, size: 16),
+                  icon: const Icon(Symbols.handshake_rounded, size: 16),
                   label: const Text("Got it, I'm on it"),
                 ),
             ],
@@ -1173,7 +1174,7 @@ class _WorkflowActionsSection extends StatelessWidget {
                 const StatusBadge(
                   label: 'Handoff acknowledged',
                   tone: StatusTone.success,
-                  icon: Icons.handshake_outlined,
+                  icon: Symbols.handshake_rounded,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -1216,42 +1217,42 @@ class _WorkflowActionsSection extends StatelessWidget {
     TaskStatus.backlog => (
         label: 'Backlog',
         tone: StatusTone.neutral,
-        icon: Icons.inbox_outlined,
+        icon: Symbols.inbox_rounded,
       ),
     TaskStatus.ready => (
         label: 'Ready',
         tone: StatusTone.info,
-        icon: Icons.play_circle_outline,
+        icon: Symbols.play_circle_rounded,
       ),
     TaskStatus.inProgress => (
         label: 'In progress',
         tone: StatusTone.primary,
-        icon: Icons.timelapse,
+        icon: Symbols.timelapse_rounded,
       ),
     TaskStatus.blocked => (
         label: 'Blocked',
         tone: StatusTone.blocked,
-        icon: Icons.lock_outline,
+        icon: Symbols.lock_rounded,
       ),
     TaskStatus.readyForReview => (
         label: 'Ready for review',
         tone: StatusTone.warning,
-        icon: Icons.rate_review_outlined,
+        icon: Symbols.rate_review_rounded,
       ),
     TaskStatus.changesRequested => (
         label: 'Changes requested',
         tone: StatusTone.danger,
-        icon: Icons.edit_note,
+        icon: Symbols.edit_note_rounded,
       ),
     TaskStatus.approved => (
         label: 'Approved',
         tone: StatusTone.success,
-        icon: Icons.check_circle_outline,
+        icon: Symbols.check_circle_rounded,
       ),
     TaskStatus.done => (
         label: 'Done',
         tone: StatusTone.success,
-        icon: Icons.task_alt,
+        icon: Symbols.task_alt_rounded,
       ),
   };
 }
@@ -1264,22 +1265,22 @@ class _WorkflowActionsSection extends StatelessWidget {
     TaskPriority.low => (
         label: 'Low',
         tone: StatusTone.neutral,
-        icon: Icons.arrow_downward,
+        icon: Symbols.arrow_downward_rounded,
       ),
     TaskPriority.normal => (
         label: 'Normal',
         tone: StatusTone.info,
-        icon: Icons.remove,
+        icon: Symbols.remove_rounded,
       ),
     TaskPriority.high => (
         label: 'High',
         tone: StatusTone.warning,
-        icon: Icons.arrow_upward,
+        icon: Symbols.arrow_upward_rounded,
       ),
     TaskPriority.urgent => (
         label: 'Urgent',
         tone: StatusTone.danger,
-        icon: Icons.priority_high,
+        icon: Symbols.priority_high_rounded,
       ),
   };
 }

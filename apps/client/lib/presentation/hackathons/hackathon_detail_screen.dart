@@ -7,6 +7,7 @@ import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 /// Displays hackathon metadata, milestone timeline, and an Add Milestone dialog.
 class HackathonDetailScreen extends ConsumerWidget {
@@ -37,7 +38,7 @@ class HackathonDetailScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.search_off,
+                  Symbols.search_off_rounded,
                   size: 36,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -206,7 +207,7 @@ class HackathonDetailScreen extends ConsumerWidget {
                               ref,
                               hackathon,
                             ),
-                            icon: const Icon(Icons.add, size: 18),
+                            icon: const Icon(Symbols.add_rounded, size: 18),
                             label: const Text('Add milestone'),
                           ),
                         ],
@@ -343,7 +344,7 @@ class HackathonDetailScreen extends ConsumerWidget {
                               });
                             }
                           },
-                          icon: const Icon(Icons.schedule, size: 18),
+                          icon: const Icon(Symbols.schedule_rounded, size: 18),
                           label: Text(
                             'Due: ${dueAt.year}-${dueAt.month.toString().padLeft(2, '0')}-${dueAt.day.toString().padLeft(2, '0')} 23:59 UTC',
                           ),
@@ -528,7 +529,7 @@ class _MilestoneTimelineRow extends StatelessWidget {
                         _StatusBadge(status: milestone.status),
                         const SizedBox(width: 8),
                         Icon(
-                          Icons.chevron_right,
+                          Symbols.chevron_right_rounded,
                           size: 18,
                           color: colorScheme.onSurfaceVariant,
                         ),
