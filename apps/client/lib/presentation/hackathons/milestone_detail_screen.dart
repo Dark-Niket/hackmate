@@ -301,6 +301,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
         ),
       ),
     ),
+      ),
     );
   }
 

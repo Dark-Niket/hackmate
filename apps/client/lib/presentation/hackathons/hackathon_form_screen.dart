@@ -648,6 +648,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         ),
       ),
     ),
+      ),
     );
   }
 
