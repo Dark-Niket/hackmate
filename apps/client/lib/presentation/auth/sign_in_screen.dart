@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lottie/lottie.dart';
-
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_motion.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
+import 'package:lottie/lottie.dart';
 
 /// Material 3 Expressive sign-in & sign-up screen supporting Google Credential
 /// Manager, email/password, Demo Workspace, and post-login Lottie celebration.
@@ -277,9 +276,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             ),
                             onPressed:
                                 _isSubmitting ? null : _continueWithGoogle,
-                            child: Row(
+                            child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: const [
+                              children: [
                                 _GoogleLogo(size: 20),
                                 SizedBox(width: AppSpacing.md),
                                 Text('Continue with Google'),
@@ -406,8 +405,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                         _submitEmailSignIn(),
                                     decoration: InputDecoration(
                                       labelText: 'Password',
-                                      prefixIcon:
-                                          const Icon(Icons.lock_outline_rounded),
+                                      prefixIcon: const Icon(
+                                        Icons.lock_outline_rounded,
+                                      ),
                                       suffixIcon: IconButton(
                                         tooltip: _obscurePassword
                                             ? 'Show password'
@@ -458,8 +458,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
                           OutlinedButton.icon(
-                            onPressed:
-                                _isSubmitting ? null : _continueWithDemo,
+                            onPressed: _isSubmitting ? null : _continueWithDemo,
                             icon: const Icon(Icons.play_arrow_outlined),
                             label: const Text('Continue with Demo Workspace'),
                           ),
@@ -509,9 +508,7 @@ class _LoginSuccessView extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              displayName != null
-                  ? 'Welcome, $displayName!'
-                  : 'Signed in!',
+              displayName != null ? 'Welcome, $displayName!' : 'Signed in!',
               style: theme.textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
