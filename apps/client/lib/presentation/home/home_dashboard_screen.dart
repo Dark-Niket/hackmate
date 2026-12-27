@@ -266,103 +266,103 @@ class _NextUpMilestoneCard extends StatelessWidget {
     return ExpressivePressable(
       onTap: openMilestone,
       child: Material(
-        color:
-            isOverdue ? colorScheme.errorContainer : colorScheme.primaryContainer,
+        color: isOverdue
+            ? colorScheme.errorContainer
+            : colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.xl),
           onTap: openMilestone,
           child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    'NEXT UP',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color:
-                          isOverdue ? colorScheme.error : colorScheme.primary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  if (hackathon != null) ...[
-                    const SizedBox(width: 8),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
                     Text(
-                      '· ${hackathon!.name}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      'NEXT UP',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color:
+                            isOverdue ? colorScheme.error : colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    if (hackathon != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '· ${hackathon!.name}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    _MilestoneStatusChip(status: m.status),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.schedule,
+                                size: 15,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                deadlineText,
+                                style: AppTypography.monoMd(
+                                  colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            isOverdue ? colorScheme.error : colorScheme.primary,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        countdownText,
+                        style: AppTypography.monoMd(
+                          isOverdue
+                              ? colorScheme.onError
+                              : colorScheme.onPrimary,
+                        ).copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
-                  const Spacer(),
-                  _MilestoneStatusChip(status: m.status),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          m.title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.schedule,
-                              size: 15,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              deadlineText,
-                              style: AppTypography.monoMd(
-                                colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isOverdue
-                          ? colorScheme.error
-                          : colorScheme.primary,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Text(
-                      countdownText,
-                      style: AppTypography.monoMd(
-                        isOverdue
-                            ? colorScheme.onError
-                            : colorScheme.onPrimary,
-                      ).copyWith(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }
