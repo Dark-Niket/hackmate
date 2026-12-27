@@ -439,174 +439,246 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _nameController,
-                            decoration: const InputDecoration(
-                              labelText: 'Hackathon name *',
-                              hintText: 'e.g. Meridian Global Hackathon',
-                            ),
-                            validator: (value) {
-                              if (value?.trim().isEmpty ?? true) {
-                                return 'Hackathon name is required.';
-                              }
-                              return null;
-                            },
+                  const SizedBox(height: AppSpacing.xl),
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: AppSpacing.xs,
+                            bottom: AppSpacing.sm,
                           ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _organizerController,
-                            decoration: const InputDecoration(
-                              labelText: 'Organizer',
-                              hintText: 'e.g. Meridian Labs',
+                          child: Text(
+                            'Basics',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _descriptionController,
-                            maxLines: 3,
-                            decoration: const InputDecoration(
-                              labelText: 'Description',
-                              hintText:
-                                  'Track, theme, or judging criteria notes...',
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text('Format', style: theme.textTheme.titleSmall),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final f in EventFormat.values)
-                                ExpressiveTogglePill(
-                                  label: f.name.toUpperCase(),
-                                  selected: _format == f,
-                                  onTap: () => setState(() => _format = f),
+                        ),
+                        ExpressiveGroupedSection(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: TextFormField(
+                                controller: _nameController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Hackathon name *',
+                                  hintText: 'e.g. Meridian Global Hackathon',
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Participation',
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final s in ParticipationStatus.values)
-                                ExpressiveTogglePill(
-                                  label: s.name.toUpperCase(),
-                                  selected: _participationStatus == s,
-                                  onTap: () =>
-                                      setState(() => _participationStatus = s),
+                                validator: (value) {
+                                  if (value?.trim().isEmpty ?? true) {
+                                    return 'Hackathon name is required.';
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: TextFormField(
+                                controller: _organizerController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Organizer',
+                                  hintText: 'e.g. Meridian Labs',
                                 ),
-                            ],
-                          ),
-                          if (_format != EventFormat.online) ...[
-                            const SizedBox(height: 14),
-                            TextFormField(
-                              controller: _locationController,
-                              decoration: const InputDecoration(
-                                labelText: 'Venue / City',
-                                hintText: 'e.g. Bengaluru, India',
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: TextFormField(
+                                controller: _descriptionController,
+                                maxLines: 3,
+                                decoration: const InputDecoration(
+                                  labelText: 'Description',
+                                  hintText:
+                                      'Track, theme, or judging criteria notes...',
+                                ),
                               ),
                             ),
                           ],
-                          const SizedBox(height: 14),
-                          DropdownButtonFormField<String>(
-                            value: _timezone,
-                            decoration: const InputDecoration(
-                              labelText: 'Primary timezone (IANA)',
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: AppSpacing.xs,
+                            bottom: AppSpacing.sm,
+                          ),
+                          child: Text(
+                            'Schedule & format',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
                             ),
-                            items: _formTimezones
-                                .map(
-                                  (tz) => DropdownMenuItem(
-                                    value: tz,
-                                    child: Text(
-                                      tz,
-                                      style: AppTypography.monoMd(
-                                        colorScheme.onSurface,
+                          ),
+                        ),
+                        ExpressiveGroupedSection(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Format',
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    runSpacing: AppSpacing.sm,
+                                    children: [
+                                      for (final f in EventFormat.values)
+                                        ExpressiveTogglePill(
+                                          label: f.name.toUpperCase(),
+                                          selected: _format == f,
+                                          onTap: () =>
+                                              setState(() => _format = f),
+                                        ),
+                                    ],
+                                  ),
+                                  if (_format != EventFormat.online) ...[
+                                    const SizedBox(height: AppSpacing.md),
+                                    TextFormField(
+                                      controller: _locationController,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Venue / City',
+                                        hintText: 'e.g. Bengaluru, India',
                                       ),
                                     ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _timezone = value);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _pickDate(isStart: true),
-                                  icon: const Icon(
-                                    Icons.event_outlined,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    _startsAt == null
-                                        ? 'Start date'
-                                        : _formatDate(_startsAt!),
-                                  ),
-                                ),
+                                  ],
+                                ],
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _pickDate(isStart: false),
-                                  icon: const Icon(
-                                    Icons.event_outlined,
-                                    size: 18,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Participation',
+                                    style: theme.textTheme.titleSmall,
                                   ),
-                                  label: Text(
-                                    _endsAt == null
-                                        ? 'End date'
-                                        : _formatDate(_endsAt!),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    runSpacing: AppSpacing.sm,
+                                    children: [
+                                      for (final s
+                                          in ParticipationStatus.values)
+                                        ExpressiveTogglePill(
+                                          label: s.name.toUpperCase(),
+                                          selected: _participationStatus == s,
+                                          onTap: () => setState(
+                                            () => _participationStatus = s,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _websiteUrlController,
-                            keyboardType: TextInputType.url,
-                            decoration: const InputDecoration(
-                              labelText: 'Event website URL',
-                              hintText: 'https://...',
                             ),
-                            validator: _validateOptionalUrl,
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _submissionUrlController,
-                            keyboardType: TextInputType.url,
-                            decoration: const InputDecoration(
-                              labelText: 'Submission portal URL',
-                              hintText: 'https://devpost.com/...',
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  DropdownButtonFormField<String>(
+                                    value: _timezone,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Primary timezone (IANA)',
+                                    ),
+                                    items: _formTimezones
+                                        .map(
+                                          (tz) => DropdownMenuItem(
+                                            value: tz,
+                                            child: Text(
+                                              tz,
+                                              style: AppTypography.monoMd(
+                                                colorScheme.onSurface,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (value) {
+                                      if (value != null) {
+                                        setState(() => _timezone = value);
+                                      }
+                                    },
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _DatePickCard(
+                                          label: 'Start date',
+                                          value: _startsAt == null
+                                              ? 'Select'
+                                              : _formatDate(_startsAt!),
+                                          onTap: () => _pickDate(isStart: true),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Expanded(
+                                        child: _DatePickCard(
+                                          label: 'End date',
+                                          value: _endsAt == null
+                                              ? 'Select'
+                                              : _formatDate(_endsAt!),
+                                          onTap: () =>
+                                              _pickDate(isStart: false),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                            validator: _validateOptionalUrl,
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: AppSpacing.xs,
+                            bottom: AppSpacing.sm,
                           ),
-                        ],
-                      ),
+                          child: Text(
+                            'Links',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        ExpressiveGroupedSection(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: TextFormField(
+                                controller: _websiteUrlController,
+                                keyboardType: TextInputType.url,
+                                decoration: const InputDecoration(
+                                  labelText: 'Event website URL',
+                                  hintText: 'https://...',
+                                ),
+                                validator: _validateOptionalUrl,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: TextFormField(
+                                controller: _submissionUrlController,
+                                keyboardType: TextInputType.url,
+                                decoration: const InputDecoration(
+                                  labelText: 'Submission portal URL',
+                                  hintText: 'https://devpost.com/...',
+                                ),
+                                validator: _validateOptionalUrl,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -682,5 +754,63 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
         '${local.day.toString().padLeft(2, '0')} '
         '${local.hour.toString().padLeft(2, '0')}:'
         '${local.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _DatePickCard extends StatelessWidget {
+  const _DatePickCard({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final radius = BorderRadius.circular(AppRadius.md);
+
+    return ExpressivePressable(
+      onTap: onTap,
+      child: Material(
+        color: cs.surfaceContainerHigh,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.event_outlined,
+                      size: 16,
+                      color: cs.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      label,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  value,
+                  style: AppTypography.monoMd(cs.onSurface),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -113,9 +113,14 @@ abstract final class AppTheme {
             textTheme.titleLarge?.emphasized(weight: FontWeight.w800),
       ),
       navigationBarTheme: NavigationBarThemeData(
+        height: 86,
         backgroundColor: tokens.surfaceContainer,
         indicatorColor: tokens.secondaryContainer,
         indicatorShape: const StadiumBorder(),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: const WidgetStatePropertyAll<IconThemeData>(
+          IconThemeData(size: 24),
+        ),
         labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
           textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
