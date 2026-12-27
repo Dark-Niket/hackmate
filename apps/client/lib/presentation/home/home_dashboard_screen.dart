@@ -106,23 +106,22 @@ class HomeDashboardScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Welcome back, ${user?.displayName ?? 'Builder'}',
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                            style: AppTypography.displayEmphasized(
+                              colorScheme.onSurface,
+                              size: 26,
                             ),
                           ),
                           if (isDemo) ...[
                             const SizedBox(width: 10),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
+                                horizontal: AppSpacing.sm + 2,
+                                vertical: AppSpacing.xs,
                               ),
                               decoration: BoxDecoration(
                                 color: colorScheme.secondaryContainer,
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: colorScheme.outlineVariant,
-                                ),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.full),
                               ),
                               child: Text(
                                 'Demo data',

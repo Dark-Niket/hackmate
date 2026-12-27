@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
@@ -52,20 +53,32 @@ final supabaseNotificationRepositoryProvider =
   (ref) => const SupabaseNotificationRepository(),
 );
 
+/// Overridden in `main.dart` with a live [SharedPreferences] instance.
+/// Defaults to `null` in tests for safe in-memory fallback.
+final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
+
 // ---------------------------------------------------------------------------
 // Theme & Auth
 // ---------------------------------------------------------------------------
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const _key = 'hackmate.theme_mode';
+
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() {
+    final stored = ref.read(sharedPreferencesProvider)?.getString(_key);
+    return ThemeMode.values.where((m) => m.name == stored).firstOrNull ??
+        ThemeMode.system;
+  }
 
   void setThemeMode(ThemeMode mode) {
     state = mode;
+    unawaited(ref.read(sharedPreferencesProvider)?.setString(_key, mode.name));
   }
 
   void toggle() {
-    state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    final next = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    setThemeMode(next);
   }
 }
 
@@ -75,10 +88,15 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
 
 /// Whether Material You wallpaper-derived dynamic color is enabled.
 class DynamicColorNotifier extends Notifier<bool> {
-  @override
-  bool build() => true;
+  static const _key = 'hackmate.use_dynamic_color';
 
-  void setEnabled(bool enabled) => state = enabled;
+  @override
+  bool build() => ref.read(sharedPreferencesProvider)?.getBool(_key) ?? true;
+
+  void setEnabled(bool enabled) {
+    state = enabled;
+    unawaited(ref.read(sharedPreferencesProvider)?.setBool(_key, enabled));
+  }
 }
 
 final useDynamicColorProvider = NotifierProvider<DynamicColorNotifier, bool>(
@@ -88,10 +106,21 @@ final useDynamicColorProvider = NotifierProvider<DynamicColorNotifier, bool>(
 /// Selected seed palette when Material You dynamic color is disabled or
 /// unavailable.
 class ThemePaletteNotifier extends Notifier<AppThemePalette> {
-  @override
-  AppThemePalette build() => AppThemePalette.indigo;
+  static const _key = 'hackmate.theme_palette';
 
-  void setPalette(AppThemePalette palette) => state = palette;
+  @override
+  AppThemePalette build() {
+    final stored = ref.read(sharedPreferencesProvider)?.getString(_key);
+    return AppThemePalette.values.where((p) => p.name == stored).firstOrNull ??
+        AppThemePalette.indigo;
+  }
+
+  void setPalette(AppThemePalette palette) {
+    state = palette;
+    unawaited(
+      ref.read(sharedPreferencesProvider)?.setString(_key, palette.name),
+    );
+  }
 }
 
 final themePaletteProvider =

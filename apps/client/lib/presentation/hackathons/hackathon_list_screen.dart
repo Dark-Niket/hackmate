@@ -60,8 +60,9 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                       children: [
                         Text(
                           'Hackathons',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.displayEmphasized(
+                            colorScheme.onSurface,
+                            size: 28,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -85,7 +86,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
               TextField(
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search, size: 20),
-                  hintText: 'Filter by hackathon or organizer...',
+                  hintText: 'Search hackathons',
                   fillColor: colorScheme.surfaceContainerHigh,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.full),

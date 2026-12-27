@@ -44,7 +44,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         title: Text('Developer mode', style: textTheme.titleMedium),
         subtitle: Text(
-          'Show Git activity, task dependencies, and formal review workflows.',
+          'Git activity, dependencies, and reviews',
           style: textTheme.bodySmall,
         ),
         value: developerMode,
@@ -70,11 +70,11 @@ class SettingsScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Timezone & schedule',
+                          'Timezone',
                           style: textTheme.titleMedium,
                         ),
                         Text(
-                          'Deadlines are formatted in this IANA zone.',
+                          'Format deadlines in this zone',
                           style: textTheme.bodySmall,
                         ),
                       ],
@@ -118,11 +118,11 @@ class SettingsScreen extends ConsumerWidget {
             color: colorScheme.onSurfaceVariant,
           ),
           title: Text(
-            'Deadline & review notifications',
+            'Notifications',
             style: textTheme.titleMedium,
           ),
           subtitle: Text(
-            'Reminders for upcoming milestones, reviews, and handoffs.',
+            'Milestones, reviews, and handoffs',
             style: textTheme.bodySmall,
           ),
           value: user.notificationsEnabled,
@@ -142,7 +142,10 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.lg,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
@@ -305,11 +308,11 @@ class SettingsScreen extends ConsumerWidget {
                                 color: colorScheme.primary,
                               ),
                               title: Text(
-                                'Material You dynamic colors',
-                                style: textTheme.titleSmall,
+                                'Material You',
+                                style: textTheme.titleMedium,
                               ),
                               subtitle: Text(
-                                'Adapt surface and accent shades to your wallpaper (Android 12+).',
+                                'Adapt colors to your wallpaper',
                                 style: textTheme.bodySmall,
                               ),
                               value: useDynamicColor,

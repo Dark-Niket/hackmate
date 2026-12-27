@@ -96,6 +96,7 @@ jobs:
           git checkout android/app/build.gradle
           git checkout android/app/src/main/AndroidManifest.xml
           git checkout android/gradle/wrapper/gradle-wrapper.properties
+          git checkout android/app/src/main/res
 
       - name: Enable Android Predictive Back
         run: |
@@ -136,6 +137,7 @@ jobs:
           git checkout android/build.gradle
           git checkout android/app/build.gradle
           git checkout android/gradle/wrapper/gradle-wrapper.properties
+          git checkout android/app/src/main/res
 
       - name: Build arm64 release APK
         env:

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
+import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 
 /// Displays hackathon metadata, milestone timeline, and an Add Milestone dialog.
@@ -64,7 +65,13 @@ class HackathonDetailScreen extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.large(
-            title: Text(hackathon.name),
+            title: Text(
+              hackathon.name,
+              style: AppTypography.displayEmphasized(
+                colorScheme.onSurface,
+                size: 26,
+              ),
+            ),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.md),
@@ -161,6 +168,19 @@ class HackathonDetailScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (milestones.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        ExpressiveWavyProgressIndicator(
+                          value: milestones
+                                  .where(
+                                    (m) =>
+                                        m.status == MilestoneStatus.submitted ||
+                                        m.status == MilestoneStatus.confirmed,
+                                  )
+                                  .length /
+                              milestones.length,
+                        ),
+                      ],
                       const SizedBox(height: 24),
 
                       // Milestone timeline header
