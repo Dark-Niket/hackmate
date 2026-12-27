@@ -224,24 +224,25 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     final Color surfaceContainerHighest;
 
     if (isDark) {
-      surfaceContainerLowest = Color.lerp(const Color(0xFF080A10), seed, 0.03)!;
-      surfaceDim = Color.lerp(const Color(0xFF0E1018), seed, 0.05)!;
-      surface = Color.lerp(const Color(0xFF10121A), seed, 0.05)!;
-      surfaceContainerLow = Color.lerp(const Color(0xFF181B26), seed, 0.08)!;
-      surfaceContainer = Color.lerp(const Color(0xFF202432), seed, 0.11)!;
-      surfaceContainerHigh = Color.lerp(const Color(0xFF292E3F), seed, 0.14)!;
+      surfaceContainerLowest = Color.lerp(const Color(0xFF090B10), seed, 0.02)!;
+      surfaceDim = Color.lerp(const Color(0xFF0E1017), seed, 0.04)!;
+      surface = Color.lerp(const Color(0xFF101219), seed, 0.04)!;
+      surfaceContainerLow = Color.lerp(const Color(0xFF1A1D28), seed, 0.07)!;
+      surfaceContainer = Color.lerp(const Color(0xFF222635), seed, 0.10)!;
+      surfaceContainerHigh = Color.lerp(const Color(0xFF2C3144), seed, 0.13)!;
       surfaceContainerHighest =
-          Color.lerp(const Color(0xFF33394D), seed, 0.17)!;
-      surfaceBright = Color.lerp(const Color(0xFF383E54), seed, 0.18)!;
+          Color.lerp(const Color(0xFF363C52), seed, 0.16)!;
+      surfaceBright = Color.lerp(const Color(0xFF3B4158), seed, 0.18)!;
     } else {
       surfaceContainerLowest = Colors.white;
-      surface = Color.lerp(const Color(0xFFFBF9FF), seed, 0.03)!;
+      surfaceContainerLow = Color.lerp(Colors.white, seed, 0.04)!;
+      surface = Color.lerp(const Color(0xFFF3F1FA), seed, 0.05)!;
       surfaceBright = surface;
-      surfaceContainerLow = Color.lerp(Colors.white, seed, 0.06)!;
-      surfaceContainer = Color.lerp(Colors.white, seed, 0.10)!;
-      surfaceContainerHigh = Color.lerp(Colors.white, seed, 0.14)!;
-      surfaceContainerHighest = Color.lerp(Colors.white, seed, 0.18)!;
-      surfaceDim = Color.lerp(Colors.white, seed, 0.20)!;
+      surfaceContainer = Color.lerp(const Color(0xFFECEAF6), seed, 0.07)!;
+      surfaceContainerHigh = Color.lerp(const Color(0xFFE4E2F0), seed, 0.11)!;
+      surfaceContainerHighest =
+          Color.lerp(const Color(0xFFDCDAE9), seed, 0.15)!;
+      surfaceDim = Color.lerp(const Color(0xFFD5D3E4), seed, 0.17)!;
     }
 
     return AppColorTokens(

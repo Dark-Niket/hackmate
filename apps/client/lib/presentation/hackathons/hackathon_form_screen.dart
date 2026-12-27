@@ -303,18 +303,17 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: colorScheme.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      color: colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
-                            ExpressiveIconBadge(
-                              icon: Icons.auto_awesome_rounded,
-                              backgroundColor: colorScheme.tertiary,
-                              iconColor: colorScheme.onTertiary,
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              color: colorScheme.primary,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
@@ -323,17 +322,11 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                                 children: [
                                   Text(
                                     'Auto-fill deadlines from URL',
-                                    style:
-                                        theme.textTheme.titleMedium?.copyWith(
-                                      color: colorScheme.onTertiaryContainer,
-                                    ),
+                                    style: theme.textTheme.titleMedium,
                                   ),
                                   Text(
                                     'Paste an Unstop, Devpost, or event link.',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onTertiaryContainer
-                                          .withValues(alpha: 0.8),
-                                    ),
+                                    style: theme.textTheme.bodySmall,
                                   ),
                                 ],
                               ),

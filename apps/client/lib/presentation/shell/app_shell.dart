@@ -524,114 +524,90 @@ class _MobileShell extends ConsumerWidget {
         ],
       ),
       body: child,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.xs,
-            AppSpacing.md,
-            AppSpacing.sm,
-          ),
-          child: Material(
-            color: colorScheme.surfaceContainerHigh,
-            elevation: 2,
-            shadowColor: colorScheme.shadow.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            clipBehavior: Clip.antiAlias,
-            child: developerMode
-                ? NavigationBar(
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    height: 68,
-                    selectedIndex: _selectedMobileIndex(),
-                    onDestinationSelected: (index) {
-                      switch (index) {
-                        case 0:
-                          context.go('/');
-                        case 1:
-                          context.go('/hackathons');
-                        case 2:
-                          context.go('/calendar');
-                        case 3:
-                          context.go('/tasks');
-                        case 4:
-                          _showMoreSheet(context, ref, unreadCount);
-                      }
-                    },
-                    destinations: [
-                      const NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home),
-                        label: 'Home',
-                      ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.flag_outlined),
-                        selectedIcon: Icon(Icons.flag),
-                        label: 'Hackathons',
-                      ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.calendar_today_outlined),
-                        selectedIcon: Icon(Icons.calendar_today),
-                        label: 'Calendar',
-                      ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.check_box_outlined),
-                        selectedIcon: Icon(Icons.check_box),
-                        label: 'Tasks',
-                      ),
-                      NavigationDestination(
-                        icon: Badge(
-                          isLabelVisible: unreadCount > 0,
-                          child: const Icon(Icons.more_horiz),
-                        ),
-                        label: 'More',
-                      ),
-                    ],
-                  )
-                : NavigationBar(
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    height: 68,
-                    selectedIndex: _selectedMobileIndex(),
-                    onDestinationSelected: (index) {
-                      switch (index) {
-                        case 0:
-                          context.go('/');
-                        case 1:
-                          context.go('/hackathons');
-                        case 2:
-                          context.go('/tasks');
-                        case 3:
-                          context.go('/team');
-                      }
-                    },
-                    destinations: const [
-                      NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home),
-                        label: 'Home',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.flag_outlined),
-                        selectedIcon: Icon(Icons.flag),
-                        label: 'Hackathons',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.check_box_outlined),
-                        selectedIcon: Icon(Icons.check_box),
-                        label: 'To-Do',
-                      ),
-                      NavigationDestination(
-                        icon: Icon(Icons.group_outlined),
-                        selectedIcon: Icon(Icons.group),
-                        label: 'Team',
-                      ),
-                    ],
+      bottomNavigationBar: developerMode
+          ? NavigationBar(
+              selectedIndex: _selectedMobileIndex(),
+              onDestinationSelected: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/');
+                  case 1:
+                    context.go('/hackathons');
+                  case 2:
+                    context.go('/calendar');
+                  case 3:
+                    context.go('/tasks');
+                  case 4:
+                    _showMoreSheet(context, ref, unreadCount);
+                }
+              },
+              destinations: [
+                const NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.flag_outlined),
+                  selectedIcon: Icon(Icons.flag),
+                  label: 'Hackathons',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.calendar_today_outlined),
+                  selectedIcon: Icon(Icons.calendar_today),
+                  label: 'Calendar',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.check_box_outlined),
+                  selectedIcon: Icon(Icons.check_box),
+                  label: 'Tasks',
+                ),
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: unreadCount > 0,
+                    child: const Icon(Icons.more_horiz),
                   ),
-          ),
-        ),
-      ),
+                  label: 'More',
+                ),
+              ],
+            )
+          : NavigationBar(
+              selectedIndex: _selectedMobileIndex(),
+              onDestinationSelected: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/');
+                  case 1:
+                    context.go('/hackathons');
+                  case 2:
+                    context.go('/tasks');
+                  case 3:
+                    context.go('/team');
+                }
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.flag_outlined),
+                  selectedIcon: Icon(Icons.flag),
+                  label: 'Hackathons',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.check_box_outlined),
+                  selectedIcon: Icon(Icons.check_box),
+                  label: 'To-Do',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.group_outlined),
+                  selectedIcon: Icon(Icons.group),
+                  label: 'Team',
+                ),
+              ],
+            ),
     );
   }
 

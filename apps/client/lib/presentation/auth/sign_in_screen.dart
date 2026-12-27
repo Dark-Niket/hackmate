@@ -196,12 +196,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Expressive Hero Header
-                          Container(
-                            padding: const EdgeInsets.all(AppSpacing.xl),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
+                          // Clean Open M3E Header
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: AppSpacing.sm,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,53 +209,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   children: [
                                     const BrandMark(size: 40),
                                     const SizedBox(width: AppSpacing.md),
-                                    Expanded(
-                                      child: Text(
-                                        'HackMate',
-                                        style: theme.textTheme.headlineMedium
-                                            ?.copyWith(
-                                          color: colorScheme.onPrimaryContainer,
-                                        ),
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.md,
-                                        vertical: AppSpacing.xs,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: colorScheme.tertiaryContainer,
-                                        borderRadius: BorderRadius.circular(
-                                          AppRadius.full,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        'WORKSPACE',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color:
-                                              colorScheme.onTertiaryContainer,
-                                          letterSpacing: 0.7,
-                                        ),
-                                      ),
+                                    Text(
+                                      'HackMate',
+                                      style: theme.textTheme.headlineLarge,
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: AppSpacing.md),
+                                const SizedBox(height: AppSpacing.sm),
                                 Text(
                                   _isSignUpMode
                                       ? 'Create your team workspace'
                                       : 'Build together. Submit on time.',
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    color: colorScheme.onPrimaryContainer,
+                                    color: colorScheme.primary,
                                   ),
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   'Track milestones, handoffs, and repo proof in one place.',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onPrimaryContainer
-                                        .withValues(alpha: 0.82),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],

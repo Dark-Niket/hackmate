@@ -38,10 +38,9 @@ class SettingsScreen extends ConsumerWidget {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
-        secondary: ExpressiveIconBadge(
-          icon: Icons.terminal_rounded,
-          backgroundColor: colorScheme.secondaryContainer,
-          iconColor: colorScheme.onSecondaryContainer,
+        secondary: Icon(
+          Icons.terminal_rounded,
+          color: colorScheme.onSurfaceVariant,
         ),
         title: Text('Developer mode', style: textTheme.titleMedium),
         subtitle: Text(
@@ -61,10 +60,9 @@ class SettingsScreen extends ConsumerWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  ExpressiveIconBadge(
-                    icon: Icons.public_rounded,
-                    backgroundColor: colorScheme.tertiaryContainer,
-                    iconColor: colorScheme.onTertiaryContainer,
+                  Icon(
+                    Icons.public_rounded,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -115,10 +113,9 @@ class SettingsScreen extends ConsumerWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.xs,
           ),
-          secondary: ExpressiveIconBadge(
-            icon: Icons.notifications_active_outlined,
-            backgroundColor: colorScheme.primaryContainer,
-            iconColor: colorScheme.onPrimaryContainer,
+          secondary: Icon(
+            Icons.notifications_active_outlined,
+            color: colorScheme.onSurfaceVariant,
           ),
           title: Text(
             'Deadline & review notifications',
@@ -234,10 +231,9 @@ class SettingsScreen extends ConsumerWidget {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            ExpressiveIconBadge(
-                              icon: Icons.palette_outlined,
-                              backgroundColor: colorScheme.secondaryContainer,
-                              iconColor: colorScheme.onSecondaryContainer,
+                            Icon(
+                              Icons.palette_outlined,
+                              color: colorScheme.primary,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
@@ -291,10 +287,9 @@ class SettingsScreen extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.lg),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          secondary: ExpressiveIconBadge(
-                            icon: Icons.wallpaper_rounded,
-                            backgroundColor: colorScheme.tertiaryContainer,
-                            iconColor: colorScheme.onTertiaryContainer,
+                          secondary: Icon(
+                            Icons.wallpaper_rounded,
+                            color: colorScheme.primary,
                           ),
                           title: Text(
                             'Material You dynamic colors',
