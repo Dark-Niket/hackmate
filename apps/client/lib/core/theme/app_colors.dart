@@ -12,6 +12,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.onSecondary,
     required this.secondaryContainer,
     required this.onSecondaryContainer,
+    required this.tertiary,
+    required this.onTertiary,
+    required this.tertiaryContainer,
+    required this.onTertiaryContainer,
     required this.error,
     required this.onError,
     required this.errorContainer,
@@ -32,11 +36,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     required this.onInfo,
     required this.infoContainer,
     required this.onInfoContainer,
+    required this.surfaceDim,
     required this.surface,
+    required this.surfaceBright,
     required this.surfaceContainerLowest,
     required this.surfaceContainerLow,
     required this.surfaceContainer,
     required this.surfaceContainerHigh,
+    required this.surfaceContainerHighest,
     required this.onSurface,
     required this.onSurfaceVariant,
     required this.outline,
@@ -51,6 +58,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color onSecondary;
   final Color secondaryContainer;
   final Color onSecondaryContainer;
+  final Color tertiary;
+  final Color onTertiary;
+  final Color tertiaryContainer;
+  final Color onTertiaryContainer;
   final Color error;
   final Color onError;
   final Color errorContainer;
@@ -71,11 +82,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   final Color onInfo;
   final Color infoContainer;
   final Color onInfoContainer;
+  final Color surfaceDim;
   final Color surface;
+  final Color surfaceBright;
   final Color surfaceContainerLowest;
   final Color surfaceContainerLow;
   final Color surfaceContainer;
   final Color surfaceContainerHigh;
+  final Color surfaceContainerHighest;
   final Color onSurface;
   final Color onSurfaceVariant;
   final Color outline;
@@ -90,6 +104,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onSecondary: Color(0xFFFFFFFF),
     secondaryContainer: Color(0xFFFFEDD5),
     onSecondaryContainer: Color(0xFF431407),
+    tertiary: Color(0xFF0F766E),
+    onTertiary: Color(0xFFFFFFFF),
+    tertiaryContainer: Color(0xFFCCFBF1),
+    onTertiaryContainer: Color(0xFF042F2E),
     error: Color(0xFFBA1A1A),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD6),
@@ -110,11 +128,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onInfo: Color(0xFFFFFFFF),
     infoContainer: Color(0xFFDBEAFE),
     onInfoContainer: Color(0xFF1E3A8A),
+    surfaceDim: Color(0xFFE0DFEC),
     surface: Color(0xFFFAF8FF),
+    surfaceBright: Color(0xFFFAF8FF),
     surfaceContainerLowest: Color(0xFFFFFFFF),
     surfaceContainerLow: Color(0xFFF3F2FE),
     surfaceContainer: Color(0xFFEDEDF9),
     surfaceContainerHigh: Color(0xFFE8E7F3),
+    surfaceContainerHighest: Color(0xFFE2E1ED),
     onSurface: Color(0xFF1A1B23),
     onSurfaceVariant: Color(0xFF434655),
     outline: Color(0xFF747686),
@@ -130,6 +151,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onSecondary: Color(0xFF431407),
     secondaryContainer: Color(0xFF9A3412),
     onSecondaryContainer: Color(0xFFFFEDD5),
+    tertiary: Color(0xFF5EEAD4),
+    onTertiary: Color(0xFF042F2E),
+    tertiaryContainer: Color(0xFF115E59),
+    onTertiaryContainer: Color(0xFFCCFBF1),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF690005),
     errorContainer: Color(0xFF93000A),
@@ -150,11 +175,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     onInfo: Color(0xFF1E3A8A),
     infoContainer: Color(0xFF1E40AF),
     onInfoContainer: Color(0xFFDBEAFE),
+    surfaceDim: Color(0xFF11131B),
     surface: Color(0xFF11131B),
+    surfaceBright: Color(0xFF363842),
     surfaceContainerLowest: Color(0xFF0C0E16),
     surfaceContainerLow: Color(0xFF1A1B23),
     surfaceContainer: Color(0xFF1E1F27),
     surfaceContainerHigh: Color(0xFF282932),
+    surfaceContainerHighest: Color(0xFF32343E),
     onSurface: Color(0xFFE2E1ED),
     onSurfaceVariant: Color(0xFFC4C5D7),
     outline: Color(0xFF8E90A0),
@@ -171,6 +199,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? onSecondary,
     Color? secondaryContainer,
     Color? onSecondaryContainer,
+    Color? tertiary,
+    Color? onTertiary,
+    Color? tertiaryContainer,
+    Color? onTertiaryContainer,
     Color? error,
     Color? onError,
     Color? errorContainer,
@@ -191,11 +223,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
     Color? onInfo,
     Color? infoContainer,
     Color? onInfoContainer,
+    Color? surfaceDim,
     Color? surface,
+    Color? surfaceBright,
     Color? surfaceContainerLowest,
     Color? surfaceContainerLow,
     Color? surfaceContainer,
     Color? surfaceContainerHigh,
+    Color? surfaceContainerHighest,
     Color? onSurface,
     Color? onSurfaceVariant,
     Color? outline,
@@ -210,6 +245,10 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onSecondary: onSecondary ?? this.onSecondary,
       secondaryContainer: secondaryContainer ?? this.secondaryContainer,
       onSecondaryContainer: onSecondaryContainer ?? this.onSecondaryContainer,
+      tertiary: tertiary ?? this.tertiary,
+      onTertiary: onTertiary ?? this.onTertiary,
+      tertiaryContainer: tertiaryContainer ?? this.tertiaryContainer,
+      onTertiaryContainer: onTertiaryContainer ?? this.onTertiaryContainer,
       error: error ?? this.error,
       onError: onError ?? this.onError,
       errorContainer: errorContainer ?? this.errorContainer,
@@ -230,12 +269,16 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onInfo: onInfo ?? this.onInfo,
       infoContainer: infoContainer ?? this.infoContainer,
       onInfoContainer: onInfoContainer ?? this.onInfoContainer,
+      surfaceDim: surfaceDim ?? this.surfaceDim,
       surface: surface ?? this.surface,
+      surfaceBright: surfaceBright ?? this.surfaceBright,
       surfaceContainerLowest:
           surfaceContainerLowest ?? this.surfaceContainerLowest,
       surfaceContainerLow: surfaceContainerLow ?? this.surfaceContainerLow,
       surfaceContainer: surfaceContainer ?? this.surfaceContainer,
       surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
+      surfaceContainerHighest:
+          surfaceContainerHighest ?? this.surfaceContainerHighest,
       onSurface: onSurface ?? this.onSurface,
       onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
       outline: outline ?? this.outline,
@@ -261,6 +304,12 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
           Color.lerp(secondaryContainer, other.secondaryContainer, t)!,
       onSecondaryContainer:
           Color.lerp(onSecondaryContainer, other.onSecondaryContainer, t)!,
+      tertiary: Color.lerp(tertiary, other.tertiary, t)!,
+      onTertiary: Color.lerp(onTertiary, other.onTertiary, t)!,
+      tertiaryContainer:
+          Color.lerp(tertiaryContainer, other.tertiaryContainer, t)!,
+      onTertiaryContainer:
+          Color.lerp(onTertiaryContainer, other.onTertiaryContainer, t)!,
       error: Color.lerp(error, other.error, t)!,
       onError: Color.lerp(onError, other.onError, t)!,
       errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
@@ -288,7 +337,9 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
       onInfo: Color.lerp(onInfo, other.onInfo, t)!,
       infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
       onInfoContainer: Color.lerp(onInfoContainer, other.onInfoContainer, t)!,
+      surfaceDim: Color.lerp(surfaceDim, other.surfaceDim, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
+      surfaceBright: Color.lerp(surfaceBright, other.surfaceBright, t)!,
       surfaceContainerLowest:
           Color.lerp(surfaceContainerLowest, other.surfaceContainerLowest, t)!,
       surfaceContainerLow:
@@ -297,6 +348,8 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
           Color.lerp(surfaceContainer, other.surfaceContainer, t)!,
       surfaceContainerHigh:
           Color.lerp(surfaceContainerHigh, other.surfaceContainerHigh, t)!,
+      surfaceContainerHighest: Color.lerp(
+          surfaceContainerHighest, other.surfaceContainerHighest, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
       onSurfaceVariant:
           Color.lerp(onSurfaceVariant, other.onSurfaceVariant, t)!,

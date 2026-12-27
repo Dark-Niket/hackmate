@@ -131,26 +131,29 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
         .firstOrNull;
 
     if (milestone == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.search_off,
-                size: 36,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text('Milestone not found', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () =>
-                    context.go('/hackathons/${widget.hackathonId}'),
-                child: const Text('Back to hackathon'),
-              ),
-            ],
+      return Scaffold(
+        appBar: AppBar(title: const Text('Milestone')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.search_off,
+                  size: 36,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 12),
+                Text('Milestone not found', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () =>
+                      context.go('/hackathons/${widget.hackathonId}'),
+                  child: const Text('Back to hackathon'),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -163,55 +166,39 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
         milestone.status == MilestoneStatus.confirmed;
     final isConfirmed = milestone.status == MilestoneStatus.confirmed;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(isDesktop ? 24 : 16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 880),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Back to hackathon',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () =>
-                        context.go('/hackathons/${widget.hackathonId}'),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (hackathon != null)
-                          Text(
-                            hackathon.name,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        Text(
-                          milestone.title,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Deadline & metadata summary
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (hackathon != null)
+              Text(
+                hackathon.name,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
+              ),
+            Text(milestone.title),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isDesktop ? 24 : 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 880),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Deadline & metadata summary
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                    ),
                 child: Wrap(
                   spacing: 24,
                   runSpacing: 12,
@@ -313,6 +300,7 @@ class _MilestoneDetailScreenState extends ConsumerState<MilestoneDetailScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

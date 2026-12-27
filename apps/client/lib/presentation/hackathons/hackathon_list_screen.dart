@@ -74,7 +74,7 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                     ),
                   ),
                   FilledButton.icon(
-                    onPressed: () => context.go('/hackathons/new'),
+                    onPressed: () => context.push('/hackathons/new'),
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Add hackathon'),
                   ),
@@ -190,17 +190,13 @@ class _HackathonCard extends StatelessWidget {
         .length;
 
     return Material(
-      color: colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(10),
+      color: colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => context.go('/hackathons/${hackathon.id}'),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: () => context.push('/hackathons/${hackathon.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

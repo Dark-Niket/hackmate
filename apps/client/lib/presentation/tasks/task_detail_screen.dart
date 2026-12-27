@@ -1168,8 +1168,6 @@ class _WorkflowActionsSection extends StatelessWidget {
           ],
           if (task.handoffAck != null) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
-            const Divider(),
-            const SizedBox(height: AppSpacing.sm),
             Row(
               children: <Widget>[
                 const StatusBadge(
@@ -1190,8 +1188,6 @@ class _WorkflowActionsSection extends StatelessWidget {
           ],
           if (task.reviews.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
-            const Divider(),
-            const SizedBox(height: AppSpacing.sm),
             Text('Review history', style: textTheme.titleSmall),
             const SizedBox(height: AppSpacing.sm),
             ...task.reviews.map((review) {

@@ -27,25 +27,28 @@ class HackathonDetailScreen extends ConsumerWidget {
     final hackathon = hackathons.where((h) => h.id == hackathonId).firstOrNull;
 
     if (hackathon == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.search_off,
-                size: 36,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text('Hackathon not found', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => context.go('/hackathons'),
-                child: const Text('Back to hackathons'),
-              ),
-            ],
+      return Scaffold(
+        appBar: AppBar(title: const Text('Hackathon')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.search_off,
+                  size: 36,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 12),
+                Text('Hackathon not found', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => context.go('/hackathons'),
+                  child: const Text('Back to hackathons'),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -57,71 +60,65 @@ class HackathonDetailScreen extends ConsumerWidget {
         .toList()
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(isDesktop ? 24 : 16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Back to hackathons',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => context.go('/hackathons'),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          hackathon.name,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${hackathon.organizer ?? 'Independent'} · ${hackathon.format.name} · ${hackathon.timezone}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+            title: Text(hackathon.name),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: Center(
+                  child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
                       hackathon.participationStatus.name.toUpperCase(),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Metadata panel
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
+              ),
+            ],
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              isDesktop ? 24 : 16,
+              8,
+              isDesktop ? 24 : 16,
+              32,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1040),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '${hackathon.organizer ?? 'Independent'} · ${hackathon.format.name} · ${hackathon.timezone}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Metadata panel
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -219,6 +216,10 @@ class HackathonDetailScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    ),
+          ),
+        ],
       ),
     );
   }
@@ -469,19 +470,15 @@ class _MilestoneTimelineRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Material(
-                color: colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(10),
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => context.go(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  onTap: () => context.push(
                     '/hackathons/$hackathonId/milestones/${milestone.id}',
                   ),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: colorScheme.outlineVariant),
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md + 2),
                     child: Row(
                       children: [
                         Expanded(
@@ -570,10 +567,13 @@ class _StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Text(
         label,

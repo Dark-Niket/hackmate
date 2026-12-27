@@ -38,11 +38,17 @@ abstract final class AppTheme {
       onSecondary: tokens.onSecondary,
       secondaryContainer: tokens.secondaryContainer,
       onSecondaryContainer: tokens.onSecondaryContainer,
+      tertiary: tokens.tertiary,
+      onTertiary: tokens.onTertiary,
+      tertiaryContainer: tokens.tertiaryContainer,
+      onTertiaryContainer: tokens.onTertiaryContainer,
       error: tokens.error,
       onError: tokens.onError,
       errorContainer: tokens.errorContainer,
       onErrorContainer: tokens.onErrorContainer,
+      surfaceDim: tokens.surfaceDim,
       surface: tokens.surface,
+      surfaceBright: tokens.surfaceBright,
       onSurface: tokens.onSurface,
       onSurfaceVariant: tokens.onSurfaceVariant,
       outline: tokens.outline,
@@ -51,6 +57,7 @@ abstract final class AppTheme {
       surfaceContainerLow: tokens.surfaceContainerLow,
       surfaceContainer: tokens.surfaceContainer,
       surfaceContainerHigh: tokens.surfaceContainerHigh,
+      surfaceContainerHighest: tokens.surfaceContainerHighest,
     );
 
     final OutlineInputBorder defaultInputBorder = OutlineInputBorder(
@@ -60,10 +67,10 @@ abstract final class AppTheme {
 
     const transitions = PageTransitionsTheme(
       builders: <TargetPlatform, PageTransitionsBuilder>{
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
         TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
         TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
       },
     );
@@ -86,15 +93,22 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.titleLarge?.emphasized(weight: FontWeight.w800),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: tokens.surfaceContainerLow,
-        indicatorColor: tokens.primaryContainer,
+        backgroundColor: tokens.surfaceContainer,
+        indicatorColor: tokens.secondaryContainer,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
           textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: tokens.surfaceContainerLow,
+        indicatorColor: tokens.secondaryContainer,
+        indicatorShape: const StadiumBorder(),
+        selectedIconTheme: IconThemeData(color: tokens.onSecondaryContainer),
+        unselectedIconTheme: IconThemeData(color: tokens.onSurfaceVariant),
       ),
       cardTheme: CardTheme(
         color: cardSurface,
@@ -104,12 +118,13 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: tokens.outlineVariant, width: 1),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        side: BorderSide(color: tokens.outlineVariant),
+        side: BorderSide.none,
+        backgroundColor: tokens.surfaceContainerHigh,
+        selectedColor: tokens.primaryContainer,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -123,7 +138,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: cardSurface,
+        fillColor: tokens.surfaceContainerLow,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
@@ -181,6 +196,14 @@ abstract final class AppTheme {
             vertical: AppSpacing.sm,
           ),
           textStyle: textTheme.labelLarge,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: tokens.primaryContainer,
+        foregroundColor: tokens.onPrimaryContainer,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
       ),
       extensions: <ThemeExtension<dynamic>>[tokens],

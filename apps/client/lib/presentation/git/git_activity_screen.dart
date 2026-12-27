@@ -36,8 +36,7 @@ class GitActivityScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: colors.infoContainer,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: colors.outlineVariant),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

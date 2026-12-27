@@ -285,38 +285,26 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
     final isDesktop =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.desktop;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(isDesktop ? 24 : 16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add hackathon'),
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isDesktop ? 24 : 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  IconButton(
-                    tooltip: 'Back to hackathons',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => context.go('/hackathons'),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Add hackathon',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -428,9 +416,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                       ),
                     ],
                     if (_extractedMilestones.isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      const Divider(),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 16),
                       Text(
                         'Confirm deadlines '
                         '(${_selectedCount()}/${_extractedMilestones.length})',
@@ -458,9 +444,8 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Form(
                   key: _formKey,
@@ -662,6 +647,7 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

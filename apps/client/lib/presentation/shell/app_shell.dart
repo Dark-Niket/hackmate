@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
+import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 
 class _NavDestination {
@@ -228,7 +229,7 @@ class _DesktopShell extends ConsumerWidget {
                           ),
                           decoration: BoxDecoration(
                             color: colorScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
                             'Demo',
@@ -241,8 +242,7 @@ class _DesktopShell extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Divider(height: 1, color: colorScheme.outlineVariant),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -255,12 +255,19 @@ class _DesktopShell extends ConsumerWidget {
                           selected: isSelected(dest.path),
                           badgeCount:
                               dest.path == '/notifications' ? unreadCount : 0,
-                          onTap: () => context.go(dest.path),
+                          onTap: () {
+                            if (dest.path == '/notifications' ||
+                                dest.path == '/settings') {
+                              context.push(dest.path);
+                            } else {
+                              context.go(dest.path);
+                            }
+                          },
                         ),
                     ],
                   ),
                 ),
-                Divider(height: 1, color: colorScheme.outlineVariant),
+                const SizedBox(height: AppSpacing.xs),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -293,7 +300,7 @@ class _DesktopShell extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Divider(height: 1, color: colorScheme.outlineVariant),
+                const SizedBox(height: AppSpacing.xs),
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Row(
@@ -502,7 +509,7 @@ class _MobileShell extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Notifications',
-            onPressed: () => context.go('/notifications'),
+            onPressed: () => context.push('/notifications'),
             icon: Badge(
               isLabelVisible: unreadCount > 0,
               label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
@@ -512,7 +519,7 @@ class _MobileShell extends ConsumerWidget {
           if (!developerMode)
             IconButton(
               tooltip: 'Settings',
-              onPressed: () => context.go('/settings'),
+              onPressed: () => context.push('/settings'),
               icon: const Icon(Icons.settings_outlined),
             ),
         ],
@@ -651,7 +658,7 @@ class _MobileShell extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           color: colorScheme.primary,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                         child: Text(
                           '$unreadCount',
@@ -663,7 +670,7 @@ class _MobileShell extends ConsumerWidget {
                     : null,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  context.go('/notifications');
+                  context.push('/notifications');
                 },
               ),
               ListTile(
@@ -671,10 +678,10 @@ class _MobileShell extends ConsumerWidget {
                 title: const Text('Settings'),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  context.go('/settings');
+                  context.push('/settings');
                 },
               ),
-              const Divider(height: 1),
+              const SizedBox(height: AppSpacing.sm),
               ListTile(
                 leading: Icon(
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,

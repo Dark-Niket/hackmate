@@ -96,40 +96,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
-            path: '/hackathons/new',
-            builder: (context, state) => const HackathonFormScreen(),
-          ),
-          GoRoute(
-            path: '/hackathons/:id',
-            builder: (context, state) {
-              final id = state.pathParameters['id']!;
-              return HackathonDetailScreen(hackathonId: id);
-            },
-          ),
-          GoRoute(
-            path: '/hackathons/:id/milestones/:milestoneId',
-            builder: (context, state) {
-              final hackathonId = state.pathParameters['id']!;
-              final milestoneId = state.pathParameters['milestoneId']!;
-              return MilestoneDetailScreen(
-                hackathonId: hackathonId,
-                milestoneId: milestoneId,
-              );
-            },
-          ),
-          GoRoute(
             path: '/tasks',
             pageBuilder: (context, state) => _tabPage(
               state,
               const TaskBoardScreen(),
             ),
-          ),
-          GoRoute(
-            path: '/tasks/:id',
-            builder: (context, state) {
-              final taskId = state.pathParameters['id']!;
-              return TaskDetailScreen(taskId: taskId);
-            },
           ),
           GoRoute(
             path: '/calendar',
@@ -152,15 +123,44 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               const GitActivityScreen(),
             ),
           ),
-          GoRoute(
-            path: '/notifications',
-            builder: (context, state) => const NotificationsScreen(),
-          ),
-          GoRoute(
-            path: '/settings',
-            builder: (context, state) => const SettingsScreen(),
-          ),
         ],
+      ),
+      GoRoute(
+        path: '/hackathons/new',
+        builder: (context, state) => const HackathonFormScreen(),
+      ),
+      GoRoute(
+        path: '/hackathons/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return HackathonDetailScreen(hackathonId: id);
+        },
+      ),
+      GoRoute(
+        path: '/hackathons/:id/milestones/:milestoneId',
+        builder: (context, state) {
+          final hackathonId = state.pathParameters['id']!;
+          final milestoneId = state.pathParameters['milestoneId']!;
+          return MilestoneDetailScreen(
+            hackathonId: hackathonId,
+            milestoneId: milestoneId,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/tasks/:id',
+        builder: (context, state) {
+          final taskId = state.pathParameters['id']!;
+          return TaskDetailScreen(taskId: taskId);
+        },
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
       ),
     ],
   );

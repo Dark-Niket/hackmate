@@ -131,3 +131,16 @@ abstract final class AppTypography {
     );
   }
 }
+
+/// Material 3 Expressive typography helpers for emphasized weights and tabular
+/// figures on countdowns, metrics, and progress indicators.
+extension ExpressiveTextStyle on TextStyle {
+  TextStyle tabular() => copyWith(
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      );
+
+  TextStyle emphasized({FontWeight weight = FontWeight.w800}) => copyWith(
+        fontWeight: weight,
+        letterSpacing: (letterSpacing ?? 0) - 0.2,
+      );
+}

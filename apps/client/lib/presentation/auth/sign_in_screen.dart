@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:hackmate/application/providers/app_providers.dart';
+import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 import 'package:lottie/lottie.dart';
@@ -33,6 +34,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() => _errorMessage = message);
+    final colorScheme = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: TextStyle(color: colorScheme.onErrorContainer),
+          ),
+          backgroundColor: colorScheme.errorContainer,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   Future<void> _submitEmailSignIn() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -59,16 +78,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       if (signedInUser != null && mounted) {
         context.go('/');
       } else if (ref.read(authUserProvider).hasError && mounted) {
-        setState(() {
-          _errorMessage = ref.read(authUserProvider).error.toString();
-        });
+        _showError(ref.read(authUserProvider).error.toString());
       }
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = error.toString();
-        });
-      }
+      _showError(error.toString());
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -91,26 +104,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         return;
       }
       if (authState.hasError && mounted) {
-        setState(() {
-          _errorMessage = authState.error.toString();
-        });
+        _showError(authState.error.toString());
         return;
       }
       // Null result means the user cancelled or no account was returned.
       // Surface this so the flow never fails silently.
-      if (mounted) {
-        setState(() {
-          _errorMessage =
-              'Google sign-in was cancelled or did not return an account. '
-              'If you did not cancel, check the Google/Supabase OAuth configuration.';
-        });
-      }
+      _showError(
+        'Google sign-in was cancelled or did not return an account. '
+        'If you did not cancel, check the Google/Supabase OAuth configuration.',
+      );
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = error.toString();
-        });
-      }
+      _showError(error.toString());
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -157,11 +161,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Container(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Form(
                   key: _formKey,
@@ -202,11 +205,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       const SizedBox(height: 24),
                       if (_errorMessage != null) ...[
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppSpacing.md),
                           decoration: BoxDecoration(
                             color: colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: colorScheme.error),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Row(
                             children: [
@@ -323,27 +325,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               : 'New here? Create an account',
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Divider(color: colorScheme.outlineVariant),
+                      const SizedBox(height: AppSpacing.lg),
+                      Center(
+                        child: Text(
+                          'or',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              'or',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Divider(color: colorScheme.outlineVariant),
-                          ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.lg),
                       OutlinedButton.icon(
                         onPressed: _isSubmitting ? null : _continueWithGoogle,
                         icon: const Icon(Icons.login, size: 18),

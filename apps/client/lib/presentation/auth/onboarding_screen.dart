@@ -88,11 +88,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
               child: Container(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Form(
                   key: _formKey,
@@ -163,11 +162,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       const SizedBox(height: 8),
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: colorScheme.outlineVariant),
+                          color: colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,22 +327,15 @@ class _WorkspaceOptionTile extends StatelessWidget {
 
     return Material(
       color: selected
-          ? colorScheme.primaryContainer.withValues(alpha: 0.35)
+          ? colorScheme.primaryContainer
           : colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(selected ? AppRadius.lg : AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius:
+            BorderRadius.circular(selected ? AppRadius.lg : AppRadius.md),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color:
-                  selected ? colorScheme.primary : colorScheme.outlineVariant,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
               Icon(

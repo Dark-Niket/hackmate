@@ -157,7 +157,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                         label: Text(developerMode ? 'View tasks' : 'To-Dos'),
                       ),
                       FilledButton.icon(
-                        onPressed: () => context.go('/hackathons/new'),
+                        onPressed: () => context.push('/hackathons/new'),
                         icon: const Icon(Icons.add, size: 18),
                         label: const Text('Add hackathon'),
                       ),
@@ -259,21 +259,17 @@ class _NextUpMilestoneCard extends StatelessWidget {
     final deadlineText = '${_formatUtcIsoShort(due)} (${m.timezone})';
 
     return Material(
-      color: colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(10),
+      color: isOverdue
+          ? colorScheme.errorContainer
+          : colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => context.go(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: () => context.push(
           '/hackathons/${m.hackathonId}/milestones/${m.id}',
         ),
-        child: Container(
+        child: Padding(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isOverdue ? colorScheme.error : colorScheme.outlineVariant,
-            ),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -437,7 +433,7 @@ class _MyTodosSection extends StatelessWidget {
                     : colorScheme.onSurface,
                 title: task.title,
                 subtitle: task.description ?? 'Tap to update progress',
-                onTap: () => context.go('/tasks/${task.id}'),
+                onTap: () => context.push('/tasks/${task.id}'),
               ),
         ],
       ),
@@ -518,7 +514,7 @@ class _NeedsMyActionSection extends StatelessWidget {
                 title: task.title,
                 subtitle: task.handoffNotes ??
                     'Upstream work approved — confirm receipt.',
-                onTap: () => context.go('/tasks/${task.id}'),
+                onTap: () => context.push('/tasks/${task.id}'),
               ),
             for (final task in reviewTasks)
               _ActionRow(
@@ -529,7 +525,7 @@ class _NeedsMyActionSection extends StatelessWidget {
                 title: task.title,
                 subtitle: task.handoffNotes ??
                     'Human review required before approval.',
-                onTap: () => context.go('/tasks/${task.id}'),
+                onTap: () => context.push('/tasks/${task.id}'),
               ),
             for (final task in blockedTasks)
               _ActionRow(
@@ -539,7 +535,7 @@ class _NeedsMyActionSection extends StatelessWidget {
                 badgeTextColor: colorScheme.onErrorContainer,
                 title: task.title,
                 subtitle: 'Resolve dependency or blocker to continue.',
-                onTap: () => context.go('/tasks/${task.id}'),
+                onTap: () => context.push('/tasks/${task.id}'),
               ),
           ],
         ],
@@ -727,7 +723,7 @@ class _HackathonSummaryCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        onTap: () => context.go('/hackathons/${hackathon.id}'),
+        onTap: () => context.push('/hackathons/${hackathon.id}'),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(

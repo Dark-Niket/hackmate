@@ -95,10 +95,10 @@ class _TaskBoardScreenState extends ConsumerState<TaskBoardScreen> {
                 final isSelected = filter == activeFilter;
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: FilterChip(
-                    label: Text(filter.label),
+                  child: ExpressiveTogglePill(
+                    label: filter.label,
                     selected: isSelected,
-                    onSelected: (_) {
+                    onTap: () {
                       setState(() => _selectedFilter = filter);
                     },
                   ),

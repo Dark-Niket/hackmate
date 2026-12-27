@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Standard HackMate surface card with a crisp 1px border and zero drop shadow.
+/// Material 3 Expressive tonal surface card with zero drop shadow.
+///
+/// Uses tonal surface layering by default; only draws a border when
+/// [borderColor] is explicitly provided (e.g. overdue or error emphasis).
 class HackMateCard extends StatelessWidget {
   const HackMateCard({
     super.key,
@@ -11,20 +14,24 @@ class HackMateCard extends StatelessWidget {
     this.padding,
     this.onTap,
     this.borderColor,
+    this.backgroundColor,
+    this.borderRadius,
   });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final Color? borderColor;
+  final Color? backgroundColor;
+  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final AppColorTokens colors = context.colors;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color background =
-        isDark ? colors.surfaceContainerLow : colors.surfaceContainerLowest;
-    final BorderRadius radius = BorderRadius.circular(AppRadius.md);
+    final Color background = backgroundColor ??
+        (isDark ? colors.surfaceContainerLow : colors.surfaceContainerLowest);
+    final BorderRadius radius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
 
     final Widget content = Padding(
       padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
@@ -35,10 +42,9 @@ class HackMateCard extends StatelessWidget {
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(
-          color: borderColor ?? colors.outlineVariant,
-          width: 1,
-        ),
+        side: borderColor != null
+            ? BorderSide(color: borderColor!, width: 1.5)
+            : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap != null

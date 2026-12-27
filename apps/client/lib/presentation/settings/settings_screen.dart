@@ -17,7 +17,7 @@ const List<String> _commonTimezones = <String>[
   'Asia/Tokyo',
 ];
 
-/// Application settings for theme mode, timezone, notifications, and sign out.
+/// Full-screen settings page (outside ShellRoute for Android predictive back).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -27,169 +27,190 @@ class SettingsScreen extends ConsumerWidget {
     final developerMode = ref.watch(developerModeProvider);
     final user = ref.watch(authUserProvider).valueOrNull;
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+    final preferenceTiles = <Widget>[
+      SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xs,
+        ),
+        title: Text('Developer mode', style: textTheme.titleMedium),
+        subtitle: Text(
+          'Show Git activity, task dependencies, and formal review workflows.',
+          style: textTheme.bodySmall,
+        ),
+        value: developerMode,
+        onChanged: (enabled) {
+          ref.read(developerModeProvider.notifier).setEnabled(enabled);
+        },
+      ),
+      if (user != null) ...[
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const SectionHeader(
-                title: 'Settings',
-                subtitle: 'Appearance, timezone, and workspace preferences',
+              Text('Timezone & schedule', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Deadlines and calendar groups are formatted using this IANA timezone.',
+                style: textTheme.bodySmall,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              HackMateCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text('Appearance', style: textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Choose how HackMate renders on this device.',
-                      style: textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    SegmentedButton<ThemeMode>(
-                      segments: const <ButtonSegment<ThemeMode>>[
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_outlined, size: 16),
-                          label: Text('Light'),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_outlined, size: 16),
-                          label: Text('Dark'),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_outlined, size: 16),
-                          label: Text('System'),
-                        ),
-                      ],
-                      selected: <ThemeMode>{themeMode},
-                      onSelectionChanged: (selection) {
-                        if (selection.isNotEmpty) {
-                          ref
-                              .read(themeModeProvider.notifier)
-                              .setThemeMode(selection.first);
-                        }
-                      },
-                    ),
-                  ],
+              const SizedBox(height: AppSpacing.md),
+              DropdownButtonFormField<String>(
+                value: _commonTimezones.contains(user.timezone)
+                    ? user.timezone
+                    : _commonTimezones.first,
+                decoration: const InputDecoration(
+                  labelText: 'Preferred timezone',
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              HackMateCard(
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('Developer mode', style: textTheme.titleMedium),
-                  subtitle: Text(
-                    'Show Git activity, task dependencies, and formal '
-                    'review workflows.',
-                    style: textTheme.bodySmall,
-                  ),
-                  value: developerMode,
-                  onChanged: (enabled) {
-                    ref
-                        .read(developerModeProvider.notifier)
-                        .setEnabled(enabled);
-                  },
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (user != null) ...<Widget>[
-                HackMateCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text('Timezone & schedule', style: textTheme.titleMedium),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'Deadlines and calendar groups are formatted using '
-                        'this IANA timezone.',
-                        style: textTheme.bodySmall,
+                items: _commonTimezones
+                    .map(
+                      (tz) => DropdownMenuItem<String>(
+                        value: tz,
+                        child: Text(tz),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      DropdownButtonFormField<String>(
-                        value: _commonTimezones.contains(user.timezone)
-                            ? user.timezone
-                            : _commonTimezones.first,
-                        decoration: const InputDecoration(
-                          labelText: 'Preferred timezone',
-                        ),
-                        items: _commonTimezones
-                            .map(
-                              (tz) => DropdownMenuItem<String>(
-                                value: tz,
-                                child: Text(tz),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value == null) return;
-                          ref.read(authUserProvider.notifier).updateProfile(
-                                user.copyWith(timezone: value),
-                              );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                HackMateCard(
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Deadline & review notifications',
-                      style: textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      'Receive reminders for upcoming milestones, review '
-                      'requests, and unlocked handoffs.',
-                      style: textTheme.bodySmall,
-                    ),
-                    value: user.notificationsEnabled,
-                    onChanged: (enabled) {
-                      ref.read(authUserProvider.notifier).updateProfile(
-                            user.copyWith(notificationsEnabled: enabled),
-                          );
-                    },
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
-              HackMateCard(
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text('Session', style: textTheme.titleMedium),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            user == null
-                                ? 'Not signed in'
-                                : 'Signed in as ${user.displayName} (${user.email})',
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: () => _confirmSignOut(context, ref),
-                      icon: const Icon(Icons.logout, size: 16),
-                      label: const Text('Sign out'),
-                    ),
-                  ],
-                ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  ref.read(authUserProvider.notifier).updateProfile(
+                        user.copyWith(timezone: value),
+                      );
+                },
               ),
             ],
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xs,
+          ),
+          title: Text(
+            'Deadline & review notifications',
+            style: textTheme.titleMedium,
+          ),
+          subtitle: Text(
+            'Receive reminders for upcoming milestones, review requests, and unlocked handoffs.',
+            style: textTheme.bodySmall,
+          ),
+          value: user.notificationsEnabled,
+          onChanged: (enabled) {
+            ref.read(authUserProvider.notifier).updateProfile(
+                  user.copyWith(notificationsEnabled: enabled),
+                );
+          },
+        ),
+      ],
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  HackMateCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text('Appearance', style: textTheme.titleMedium),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Choose how HackMate renders on this device.',
+                          style: textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SegmentedButton<ThemeMode>(
+                          segments: const <ButtonSegment<ThemeMode>>[
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              icon: Icon(Icons.light_mode_outlined, size: 16),
+                              label: Text('Light'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              icon: Icon(Icons.dark_mode_outlined, size: 16),
+                              label: Text('Dark'),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              icon: Icon(
+                                Icons.brightness_auto_outlined,
+                                size: 16,
+                              ),
+                              label: Text('System'),
+                            ),
+                          ],
+                          selected: <ThemeMode>{themeMode},
+                          onSelectionChanged: (selection) {
+                            if (selection.isNotEmpty) {
+                              ref
+                                  .read(themeModeProvider.notifier)
+                                  .setThemeMode(selection.first);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.xs,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      'WORKSPACE & PREFERENCES',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  ExpressiveGroupedSection(children: preferenceTiles),
+                  const SizedBox(height: AppSpacing.xl),
+                  HackMateCard(
+                    backgroundColor: colorScheme.surfaceContainerHigh,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text('Session', style: textTheme.titleMedium),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                user == null
+                                    ? 'Not signed in'
+                                    : 'Signed in as ${user.displayName} (${user.email})',
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        FilledButton.tonalIcon(
+                          onPressed: () => _confirmSignOut(context, ref),
+                          icon: const Icon(Icons.logout, size: 16),
+                          label: const Text('Sign out'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
