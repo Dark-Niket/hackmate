@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
+import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 
 /// Lists all hackathons with status filtering and search.
@@ -82,9 +83,25 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
               ),
               const SizedBox(height: 16),
               TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search, size: 20),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search, size: 20),
                   hintText: 'Filter by hackathon or organizer...',
+                  fillColor: colorScheme.surfaceContainerHigh,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 2,
+                    ),
+                  ),
                 ),
                 onChanged: (value) =>
                     setState(() => _searchQuery = value.trim()),
@@ -94,16 +111,16 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilterChip(
-                    label: const Text('All'),
+                  ExpressiveTogglePill(
+                    label: 'All',
                     selected: _statusFilter == null,
-                    onSelected: (_) => setState(() => _statusFilter = null),
+                    onTap: () => setState(() => _statusFilter = null),
                   ),
                   for (final status in ParticipationStatus.values)
-                    FilterChip(
-                      label: Text(_statusLabel(status)),
+                    ExpressiveTogglePill(
+                      label: _statusLabel(status),
                       selected: _statusFilter == status,
-                      onSelected: (_) => setState(() {
+                      onTap: () => setState(() {
                         _statusFilter = _statusFilter == status ? null : status;
                       }),
                     ),
@@ -114,9 +131,8 @@ class _HackathonListScreenState extends ConsumerState<HackathonListScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: colorScheme.outlineVariant),
+                    color: colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                   child: Column(
                     children: [
@@ -216,18 +232,18 @@ class _HackathonCard extends StatelessWidget {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
+                            horizontal: AppSpacing.sm + 2,
+                            vertical: AppSpacing.xs,
                           ),
                           decoration: BoxDecoration(
                             color: colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
                             hackathon.participationStatus.name.toUpperCase(),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -250,7 +266,13 @@ class _HackathonCard extends StatelessWidget {
                         style: theme.textTheme.bodyMedium,
                       ),
                     ],
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    if (milestones.isNotEmpty) ...[
+                      ExpressiveWavyProgressIndicator(
+                        value: submittedCount / milestones.length,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Row(
                       children: [
                         Text(

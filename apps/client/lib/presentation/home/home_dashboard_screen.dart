@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
+import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/domain/models/models.dart';
 
 /// Primary operational dashboard prioritizing the next critical milestone,
@@ -258,16 +259,20 @@ class _NextUpMilestoneCard extends StatelessWidget {
     final countdownText = _formatCountdown(remaining);
     final deadlineText = '${_formatUtcIsoShort(due)} (${m.timezone})';
 
-    return Material(
-      color:
-          isOverdue ? colorScheme.errorContainer : colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        onTap: () => context.push(
+    void openMilestone() => context.push(
           '/hackathons/${m.hackathonId}/milestones/${m.id}',
-        ),
-        child: Padding(
+        );
+
+    return ExpressivePressable(
+      onTap: openMilestone,
+      child: Material(
+        color:
+            isOverdue ? colorScheme.errorContainer : colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          onTap: openMilestone,
+          child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,16 +343,16 @@ class _NextUpMilestoneCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isOverdue
-                          ? colorScheme.errorContainer
-                          : colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
+                          ? colorScheme.error
+                          : colorScheme.primary,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
                       countdownText,
                       style: AppTypography.monoMd(
                         isOverdue
-                            ? colorScheme.onErrorContainer
-                            : colorScheme.onPrimaryContainer,
+                            ? colorScheme.onError
+                            : colorScheme.onPrimary,
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -357,6 +362,7 @@ class _NextUpMilestoneCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

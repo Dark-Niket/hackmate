@@ -38,6 +38,11 @@ class SettingsScreen extends ConsumerWidget {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
+        secondary: ExpressiveIconBadge(
+          icon: Icons.terminal_rounded,
+          backgroundColor: colorScheme.secondaryContainer,
+          iconColor: colorScheme.onSecondaryContainer,
+        ),
         title: Text('Developer mode', style: textTheme.titleMedium),
         subtitle: Text(
           'Show Git activity, task dependencies, and formal review workflows.',
@@ -54,11 +59,30 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Timezone & schedule', style: textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Deadlines and calendar groups are formatted using this IANA timezone.',
-                style: textTheme.bodySmall,
+              Row(
+                children: <Widget>[
+                  ExpressiveIconBadge(
+                    icon: Icons.public_rounded,
+                    backgroundColor: colorScheme.tertiaryContainer,
+                    iconColor: colorScheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Timezone & schedule',
+                          style: textTheme.titleMedium,
+                        ),
+                        Text(
+                          'Deadlines are formatted in this IANA zone.',
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<String>(
@@ -91,12 +115,17 @@ class SettingsScreen extends ConsumerWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.xs,
           ),
+          secondary: ExpressiveIconBadge(
+            icon: Icons.notifications_active_outlined,
+            backgroundColor: colorScheme.primaryContainer,
+            iconColor: colorScheme.onPrimaryContainer,
+          ),
           title: Text(
             'Deadline & review notifications',
             style: textTheme.titleMedium,
           ),
           subtitle: Text(
-            'Receive reminders for upcoming milestones, review requests, and unlocked handoffs.',
+            'Reminders for upcoming milestones, reviews, and handoffs.',
             style: textTheme.bodySmall,
           ),
           value: user.notificationsEnabled,
@@ -123,50 +152,150 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  if (user != null) ...[
+                    HackMateCard(
+                      backgroundColor: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      child: Row(
+                        children: <Widget>[
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                            child: Text(
+                              user.displayName.isNotEmpty
+                                  ? user.displayName[0].toUpperCase()
+                                  : 'H',
+                              style: textTheme.headlineMedium?.copyWith(
+                                color: colorScheme.onPrimary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.lg),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  user.displayName,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  user.email,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onPrimaryContainer
+                                        .withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.tertiaryContainer,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.full),
+                            ),
+                            child: Text(
+                              user.timezone,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onTertiaryContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpacing.xs,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      'APPEARANCE & THEME',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
                   HackMateCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text('Appearance', style: textTheme.titleMedium),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Choose how HackMate renders on this device.',
-                          style: textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        SegmentedButton<ThemeMode>(
-                          segments: const <ButtonSegment<ThemeMode>>[
-                            ButtonSegment<ThemeMode>(
-                              value: ThemeMode.light,
-                              icon: Icon(Icons.light_mode_outlined, size: 16),
-                              label: Text('Light'),
+                        Row(
+                          children: <Widget>[
+                            ExpressiveIconBadge(
+                              icon: Icons.palette_outlined,
+                              backgroundColor: colorScheme.secondaryContainer,
+                              iconColor: colorScheme.onSecondaryContainer,
                             ),
-                            ButtonSegment<ThemeMode>(
-                              value: ThemeMode.dark,
-                              icon: Icon(Icons.dark_mode_outlined, size: 16),
-                              label: Text('Dark'),
-                            ),
-                            ButtonSegment<ThemeMode>(
-                              value: ThemeMode.system,
-                              icon: Icon(
-                                Icons.brightness_auto_outlined,
-                                size: 16,
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'Theme mode',
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    'Switch between light, dark, or system.',
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
                               ),
-                              label: Text('System'),
                             ),
                           ],
-                          selected: <ThemeMode>{themeMode},
-                          onSelectionChanged: (selection) {
-                            if (selection.isNotEmpty) {
-                              ref
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: <Widget>[
+                            ExpressiveTogglePill(
+                              label: 'Light',
+                              icon: Icons.light_mode_outlined,
+                              selected: themeMode == ThemeMode.light,
+                              onTap: () => ref
                                   .read(themeModeProvider.notifier)
-                                  .setThemeMode(selection.first);
-                            }
-                          },
+                                  .setThemeMode(ThemeMode.light),
+                            ),
+                            ExpressiveTogglePill(
+                              label: 'Dark',
+                              icon: Icons.dark_mode_outlined,
+                              selected: themeMode == ThemeMode.dark,
+                              onTap: () => ref
+                                  .read(themeModeProvider.notifier)
+                                  .setThemeMode(ThemeMode.dark),
+                            ),
+                            ExpressiveTogglePill(
+                              label: 'System',
+                              icon: Icons.brightness_auto_outlined,
+                              selected: themeMode == ThemeMode.system,
+                              onTap: () => ref
+                                  .read(themeModeProvider.notifier)
+                                  .setThemeMode(ThemeMode.system),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
+                          secondary: ExpressiveIconBadge(
+                            icon: Icons.wallpaper_rounded,
+                            backgroundColor: colorScheme.tertiaryContainer,
+                            iconColor: colorScheme.onTertiaryContainer,
+                          ),
                           title: Text(
                             'Material You dynamic colors',
                             style: textTheme.titleSmall,
@@ -227,16 +356,22 @@ class SettingsScreen extends ConsumerWidget {
                     backgroundColor: colorScheme.surfaceContainerHigh,
                     child: Row(
                       children: <Widget>[
+                        ExpressiveIconBadge(
+                          icon: Icons.logout_rounded,
+                          backgroundColor: colorScheme.errorContainer,
+                          iconColor: colorScheme.onErrorContainer,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text('Session', style: textTheme.titleMedium),
-                              const SizedBox(height: AppSpacing.xs),
+                              const SizedBox(height: 2),
                               Text(
                                 user == null
                                     ? 'Not signed in'
-                                    : 'Signed in as ${user.displayName} (${user.email})',
+                                    : 'Signed in as ${user.displayName}',
                                 style: textTheme.bodySmall,
                               ),
                             ],
@@ -287,17 +422,12 @@ class SettingsScreen extends ConsumerWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: cs.errorContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                    child: Icon(
-                      Icons.logout_rounded,
-                      color: cs.onErrorContainer,
-                    ),
+                  ExpressiveIconBadge(
+                    icon: Icons.logout_rounded,
+                    backgroundColor: cs.errorContainer,
+                    iconColor: cs.onErrorContainer,
+                    size: 48,
+                    iconSize: 24,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hackmate/application/providers/app_providers.dart';
 import 'package:hackmate/core/theme/app_spacing.dart';
 import 'package:hackmate/core/theme/app_typography.dart';
+import 'package:hackmate/core/widgets/widgets.dart';
 import 'package:hackmate/data/repositories/supabase_hackathon_repository.dart';
 import 'package:hackmate/domain/models/models.dart';
 
@@ -300,39 +301,44 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      color: colorScheme.tertiaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
-                            Icon(
-                              Icons.auto_awesome_outlined,
-                              size: 18,
-                              color: colorScheme.primary,
+                            ExpressiveIconBadge(
+                              icon: Icons.auto_awesome_rounded,
+                              backgroundColor: colorScheme.tertiary,
+                              iconColor: colorScheme.onTertiary,
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppSpacing.md),
                             Expanded(
-                              child: Text(
-                                'Auto-fill deadlines from URL (AI)',
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Auto-fill deadlines from URL',
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      color: colorScheme.onTertiaryContainer,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Paste an Unstop, Devpost, or event link.',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onTertiaryContainer
+                                          .withValues(alpha: 0.8),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Paste an Unstop, Devpost, or event link to auto-fill '
-                          'dates.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
                         ),
                         const SizedBox(height: 12),
                         TextField(
@@ -483,55 +489,38 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                                   'Track, theme, or judging criteria notes...',
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          Row(
+                          const SizedBox(height: 16),
+                          Text('Format', style: theme.textTheme.titleSmall),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
                             children: [
-                              Expanded(
-                                child: DropdownButtonFormField<EventFormat>(
-                                  value: _format,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Format',
-                                  ),
-                                  items: EventFormat.values
-                                      .map(
-                                        (f) => DropdownMenuItem(
-                                          value: f,
-                                          child: Text(f.name),
-                                        ),
-                                      )
-                                      .toList(),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() => _format = value);
-                                    }
-                                  },
+                              for (final f in EventFormat.values)
+                                ExpressiveTogglePill(
+                                  label: f.name.toUpperCase(),
+                                  selected: _format == f,
+                                  onTap: () => setState(() => _format = f),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: DropdownButtonFormField<
-                                    ParticipationStatus>(
-                                  value: _participationStatus,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Participation',
-                                  ),
-                                  items: ParticipationStatus.values
-                                      .map(
-                                        (s) => DropdownMenuItem(
-                                          value: s,
-                                          child: Text(s.name),
-                                        ),
-                                      )
-                                      .toList(),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(
-                                        () => _participationStatus = value,
-                                      );
-                                    }
-                                  },
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Participation',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final s in ParticipationStatus.values)
+                                ExpressiveTogglePill(
+                                  label: s.name.toUpperCase(),
+                                  selected: _participationStatus == s,
+                                  onTap: () =>
+                                      setState(() => _participationStatus = s),
                                 ),
-                              ),
                             ],
                           ),
                           if (_format != EventFormat.online) ...[
@@ -623,37 +612,50 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                             ),
                             validator: _validateOptionalUrl,
                           ),
-                          const SizedBox(height: 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              TextButton(
-                                onPressed: _isSubmitting
-                                    ? null
-                                    : () => context.go('/hackathons'),
-                                child: const Text('Cancel'),
-                              ),
-                              const SizedBox(width: 12),
-                              FilledButton(
-                                onPressed: _isSubmitting ? null : _submit,
-                                child: _isSubmitting
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Text('Create hackathon'),
-                              ),
-                            ],
-                          ),
                         ],
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: Material(
+        color: colorScheme.surfaceContainerHigh,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonal(
+                    onPressed:
+                        _isSubmitting ? null : () => context.go('/hackathons'),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    onPressed: _isSubmitting ? null : _submit,
+                    icon: _isSubmitting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.rocket_launch_rounded, size: 18),
+                    label: const Text('Create hackathon'),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

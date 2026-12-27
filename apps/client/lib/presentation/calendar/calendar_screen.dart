@@ -109,13 +109,52 @@ class CalendarScreen extends ConsumerWidget {
             ...sortedDays.map((day) {
               final dayEntries = grouped[day]!;
               final dayLabel = DateFormat('EEEE, MMM d, yyyy').format(day);
+              final monthShort = DateFormat('MMM').format(day).toUpperCase();
+              final dayNum = DateFormat('dd').format(day);
+              final cs = Theme.of(context).colorScheme;
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(dayLabel, style: textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Text(
+                                monthShort,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: cs.onPrimaryContainer,
+                                  fontSize: 10,
+                                  height: 1.0,
+                                ),
+                              ),
+                              Text(
+                                dayNum,
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: cs.onPrimaryContainer,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(dayLabel, style: textTheme.titleMedium),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     ...dayEntries.map((entry) {
                       final timeStr =
                           DateFormat('HH:mm').format(entry.dueAt.toLocal());

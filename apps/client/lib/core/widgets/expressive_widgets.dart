@@ -6,6 +6,79 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 
+/// Tactile Material 3 Expressive press-scale wrapper (`0.97` squeeze on press,
+/// spatial spring-back on release). Respects reduced-motion settings.
+class ExpressivePressable extends StatefulWidget {
+  const ExpressivePressable({
+    super.key,
+    required this.child,
+    this.onTap,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  State<ExpressivePressable> createState() => _ExpressivePressableState();
+}
+
+class _ExpressivePressableState extends State<ExpressivePressable> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTap == null) return widget.child;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: (!disableAnimations && _pressed) ? 0.97 : 1.0,
+        duration: AppMotion.duration(context, AppMotion.fastDuration),
+        curve: AppMotion.curve(context, AppMotion.spatialCurve),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Squircle tonal icon medallion for Material 3 Expressive rows and headers.
+class ExpressiveIconBadge extends StatelessWidget {
+  const ExpressiveIconBadge({
+    super.key,
+    required this.icon,
+    this.backgroundColor,
+    this.iconColor,
+    this.size = 44.0,
+    this.iconSize = 22.0,
+  });
+
+  final IconData icon;
+  final Color? backgroundColor;
+  final Color? iconColor;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: backgroundColor ?? cs.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Icon(
+        icon,
+        size: iconSize,
+        color: iconColor ?? cs.onPrimaryContainer,
+      ),
+    );
+  }
+}
+
 /// Material 3 Expressive grouped list container.
 ///
 /// Replaces `Divider`-separated lists with `2px` gaps and asymmetric outer/inner

@@ -119,6 +119,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      const ExpressiveWavyProgressIndicator(value: 0.75),
                       const SizedBox(height: 24),
                       Text(
                         '1. Local timezone',

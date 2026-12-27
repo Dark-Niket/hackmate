@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import 'expressive_widgets.dart';
 
 /// Material 3 Expressive tonal surface card with zero drop shadow.
 ///
@@ -39,7 +40,7 @@ class HackMateCard extends StatelessWidget {
       child: child,
     );
 
-    return Material(
+    final card = Material(
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
@@ -56,5 +57,9 @@ class HackMateCard extends StatelessWidget {
             )
           : content,
     );
+
+    return onTap != null
+        ? ExpressivePressable(onTap: onTap, child: card)
+        : card;
   }
 }
