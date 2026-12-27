@@ -78,7 +78,7 @@ abstract final class AppTheme {
 
     final OutlineInputBorder defaultInputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.md),
-      borderSide: BorderSide(color: tokens.outlineVariant, width: 1),
+      borderSide: BorderSide.none,
     );
 
     const transitions = PageTransitionsTheme(
@@ -155,7 +155,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: tokens.surfaceContainerLow,
+        fillColor: tokens.surfaceContainerHigh,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,

@@ -224,111 +224,128 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  HackMateCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
+                  ExpressiveGroupedSection(
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Icon(
-                              Icons.palette_outlined,
-                              color: colorScheme.primary,
+                            Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.palette_outlined,
+                                  color: colorScheme.primary,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        'Theme mode',
+                                        style: textTheme.titleMedium,
+                                      ),
+                                      Text(
+                                        'Switch between light, dark, or system.',
+                                        style: textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    'Theme mode',
-                                    style: textTheme.titleMedium,
-                                  ),
-                                  Text(
-                                    'Switch between light, dark, or system.',
-                                    style: textTheme.bodySmall,
-                                  ),
+                            const SizedBox(height: AppSpacing.md),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: <Widget>[
+                                ExpressiveTogglePill(
+                                  label: 'Light',
+                                  icon: Icons.light_mode_outlined,
+                                  selected: themeMode == ThemeMode.light,
+                                  onTap: () => ref
+                                      .read(themeModeProvider.notifier)
+                                      .setThemeMode(ThemeMode.light),
+                                ),
+                                ExpressiveTogglePill(
+                                  label: 'Dark',
+                                  icon: Icons.dark_mode_outlined,
+                                  selected: themeMode == ThemeMode.dark,
+                                  onTap: () => ref
+                                      .read(themeModeProvider.notifier)
+                                      .setThemeMode(ThemeMode.dark),
+                                ),
+                                ExpressiveTogglePill(
+                                  label: 'System',
+                                  icon: Icons.brightness_auto_outlined,
+                                  selected: themeMode == ThemeMode.system,
+                                  onTap: () => ref
+                                      .read(themeModeProvider.notifier)
+                                      .setThemeMode(ThemeMode.system),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.xs,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              secondary: Icon(
+                                Icons.wallpaper_rounded,
+                                color: colorScheme.primary,
+                              ),
+                              title: Text(
+                                'Material You dynamic colors',
+                                style: textTheme.titleSmall,
+                              ),
+                              subtitle: Text(
+                                'Adapt surface and accent shades to your wallpaper (Android 12+).',
+                                style: textTheme.bodySmall,
+                              ),
+                              value: useDynamicColor,
+                              onChanged: (enabled) {
+                                ref
+                                    .read(useDynamicColorProvider.notifier)
+                                    .setEnabled(enabled);
+                              },
+                            ),
+                            if (!useDynamicColor) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                'Theme palette',
+                                style: textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Wrap(
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.sm,
+                                children: [
+                                  for (final palette in AppThemePalette.values)
+                                    _PaletteChip(
+                                      palette: palette,
+                                      selected: palette == selectedPalette,
+                                      onTap: () => ref
+                                          .read(themePaletteProvider.notifier)
+                                          .setPalette(palette),
+                                    ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: <Widget>[
-                            ExpressiveTogglePill(
-                              label: 'Light',
-                              icon: Icons.light_mode_outlined,
-                              selected: themeMode == ThemeMode.light,
-                              onTap: () => ref
-                                  .read(themeModeProvider.notifier)
-                                  .setThemeMode(ThemeMode.light),
-                            ),
-                            ExpressiveTogglePill(
-                              label: 'Dark',
-                              icon: Icons.dark_mode_outlined,
-                              selected: themeMode == ThemeMode.dark,
-                              onTap: () => ref
-                                  .read(themeModeProvider.notifier)
-                                  .setThemeMode(ThemeMode.dark),
-                            ),
-                            ExpressiveTogglePill(
-                              label: 'System',
-                              icon: Icons.brightness_auto_outlined,
-                              selected: themeMode == ThemeMode.system,
-                              onTap: () => ref
-                                  .read(themeModeProvider.notifier)
-                                  .setThemeMode(ThemeMode.system),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          secondary: Icon(
-                            Icons.wallpaper_rounded,
-                            color: colorScheme.primary,
-                          ),
-                          title: Text(
-                            'Material You dynamic colors',
-                            style: textTheme.titleSmall,
-                          ),
-                          subtitle: Text(
-                            'Adapt surface and accent shades to your wallpaper (Android 12+).',
-                            style: textTheme.bodySmall,
-                          ),
-                          value: useDynamicColor,
-                          onChanged: (enabled) {
-                            ref
-                                .read(useDynamicColorProvider.notifier)
-                                .setEnabled(enabled);
-                          },
-                        ),
-                        if (!useDynamicColor) ...[
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            'Theme palette',
-                            style: textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final palette in AppThemePalette.values)
-                                _PaletteChip(
-                                  palette: palette,
-                                  selected: palette == selectedPalette,
-                                  onTap: () => ref
-                                      .read(themePaletteProvider.notifier)
-                                      .setPalette(palette),
-                                ),
+                              const SizedBox(height: AppSpacing.md),
                             ],
-                          ),
-                        ],
-                      ],
-                    ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Padding(
