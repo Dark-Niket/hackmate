@@ -190,6 +190,18 @@ final authUserProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(
   AuthNotifier.new,
 );
 
+/// Keeps `/sign-in` active while the post-login Lottie celebration plays.
+class LoginAnimationNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setPlaying(bool playing) => state = playing;
+}
+
+final loginAnimationProvider = NotifierProvider<LoginAnimationNotifier, bool>(
+  LoginAnimationNotifier.new,
+);
+
 /// True when running in Demo Workspace or when Supabase client key is not
 /// configured (e.g. offline/tests).
 final isDemoSessionProvider = Provider<bool>((ref) {
@@ -207,13 +219,13 @@ class HackathonsNotifier extends Notifier<List<Hackathon>> {
   @override
   List<Hackathon> build() {
     final isDemo = ref.watch(isDemoSessionProvider);
-    final mock = List<Hackathon>.from(
-      ref.watch(hackathonRepositoryProvider).getHackathons(),
-    );
     if (!isDemo) {
       unawaited(_hydrateFromSupabase());
+      return const <Hackathon>[];
     }
-    return mock;
+    return List<Hackathon>.from(
+      ref.watch(hackathonRepositoryProvider).getHackathons(),
+    );
   }
 
   Future<void> _hydrateFromSupabase() async {
@@ -266,13 +278,13 @@ class MilestonesNotifier extends Notifier<List<Milestone>> {
   @override
   List<Milestone> build() {
     final isDemo = ref.watch(isDemoSessionProvider);
-    final mock = List<Milestone>.from(
-      ref.watch(hackathonRepositoryProvider).getMilestones(),
-    );
     if (!isDemo) {
       unawaited(_hydrateFromSupabase());
+      return const <Milestone>[];
     }
-    return mock;
+    return List<Milestone>.from(
+      ref.watch(hackathonRepositoryProvider).getMilestones(),
+    );
   }
 
   Future<void> _hydrateFromSupabase() async {
@@ -356,13 +368,13 @@ class TasksNotifier extends Notifier<List<HackTask>> {
   @override
   List<HackTask> build() {
     final isDemo = ref.watch(isDemoSessionProvider);
-    final mock = List<HackTask>.from(
-      ref.watch(taskRepositoryProvider).getTasks(),
-    );
     if (!isDemo) {
       unawaited(_hydrateFromSupabase());
+      return const <HackTask>[];
     }
-    return mock;
+    return List<HackTask>.from(
+      ref.watch(taskRepositoryProvider).getTasks(),
+    );
   }
 
   Future<void> _hydrateFromSupabase() async {
@@ -686,13 +698,13 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
   @override
   List<NotificationItem> build() {
     final isDemo = ref.watch(isDemoSessionProvider);
-    final mock = List<NotificationItem>.from(
-      ref.watch(notificationRepositoryProvider).getNotifications(),
-    );
     if (!isDemo) {
       unawaited(_hydrateFromSupabase());
+      return const <NotificationItem>[];
     }
-    return mock;
+    return List<NotificationItem>.from(
+      ref.watch(notificationRepositoryProvider).getNotifications(),
+    );
   }
 
   Future<void> _hydrateFromSupabase() async {

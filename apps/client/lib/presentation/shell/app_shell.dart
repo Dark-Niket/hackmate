@@ -187,7 +187,7 @@ class _DesktopShell extends ConsumerWidget {
     final user = ref.watch(authUserProvider).valueOrNull;
     final unreadCount =
         ref.watch(notificationsProvider).where((n) => !n.isRead).length;
-    final isDemo = ref.watch(hackathonsProvider).any((h) => h.isDemo);
+    final isDemo = ref.watch(isDemoSessionProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark ||
         (themeMode == ThemeMode.system && theme.brightness == Brightness.dark);
@@ -477,7 +477,7 @@ class _MobileShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDemo = ref.watch(hackathonsProvider).any((h) => h.isDemo);
+    final isDemo = ref.watch(isDemoSessionProvider);
     final unreadCount =
         ref.watch(notificationsProvider).where((n) => !n.isRead).length;
 

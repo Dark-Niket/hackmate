@@ -23,7 +23,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authUserProvider).valueOrNull;
     final developerMode = ref.watch(developerModeProvider);
     final hackathons = ref.watch(hackathonsProvider);
-    final isDemo = hackathons.any((h) => h.isDemo);
+    final isDemo = ref.watch(isDemoSessionProvider);
     final milestones = ref.watch(milestonesProvider);
     final tasks = ref.watch(tasksProvider);
 
