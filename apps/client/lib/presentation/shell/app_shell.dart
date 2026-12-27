@@ -683,7 +683,9 @@ class _MobileShell extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               ListTile(
                 leading: Icon(
-                  isDark ? Symbols.light_mode_rounded : Symbols.dark_mode_rounded,
+                  isDark
+                      ? Symbols.light_mode_rounded
+                      : Symbols.dark_mode_rounded,
                 ),
                 title: Text(
                   isDark ? 'Switch to light theme' : 'Switch to dark theme',

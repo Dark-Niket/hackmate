@@ -186,7 +186,9 @@ class _NotificationRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Icon(
-                item.isRead ? Symbols.mark_email_read_rounded : Symbols.circle_rounded,
+                item.isRead
+                    ? Symbols.mark_email_read_rounded
+                    : Symbols.circle_rounded,
                 size: item.isRead ? 16 : 10,
                 color: item.isRead ? colors.onSurfaceVariant : colors.primary,
               ),

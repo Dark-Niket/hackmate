@@ -388,7 +388,10 @@ class _HackathonFormScreenState extends ConsumerState<HackathonFormScreen> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Icon(Symbols.auto_awesome_rounded, size: 16),
+                                  : const Icon(
+                                      Symbols.auto_awesome_rounded,
+                                      size: 16,
+                                    ),
                               label: Text(
                                 _isExtracting
                                     ? 'Extracting...'

@@ -235,7 +235,9 @@ class _GitEventCard extends StatelessWidget {
               StatusBadge(
                 label: isPullRequest ? 'Pull request' : 'Push',
                 tone: isPullRequest ? StatusTone.primary : StatusTone.info,
-                icon: isPullRequest ? Symbols.merge_type_rounded : Symbols.upload_rounded,
+                icon: isPullRequest
+                    ? Symbols.merge_type_rounded
+                    : Symbols.upload_rounded,
               ),
               const SizedBox(width: AppSpacing.sm),
               if (event.pullRequestNumber != null) ...<Widget>[

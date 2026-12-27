@@ -341,7 +341,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                       decoration: const InputDecoration(
                                         labelText: 'Your name',
                                         hintText: 'Alex',
-                                        prefixIcon: const Icon(
+                                        prefixIcon: Icon(
                                           Symbols.person_rounded,
                                         ),
                                       ),
@@ -356,7 +356,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                     decoration: const InputDecoration(
                                       labelText: 'Email',
                                       hintText: 'you@team.dev',
-                                      prefixIcon: const Icon(
+                                      prefixIcon: Icon(
                                         Symbols.mail_rounded,
                                       ),
                                     ),
